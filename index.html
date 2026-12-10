@@ -309,6 +309,21 @@
             .topbar, .pub-toolbar, .project-toolbar { display: none; }
         }
     </style>
+    <!-- Christmas season (Dec 1 - Jan 6): ?xmas=1 / ?xmas=0 forces it on or off. -->
+    <script>
+        (function () {
+            var d = new Date(), m = d.getMonth(), q = location.search;
+            var season = m === 11 || (m === 0 && d.getDate() <= 6);
+            if (/[?&]xmas=1/.test(q)) season = true;
+            if (/[?&]xmas=0/.test(q)) season = false;
+            var pref = null;
+            try { pref = localStorage.getItem('xmas'); } catch (e) {}
+            window.__xmasSeason = season;
+            if (season && pref !== 'off') document.documentElement.classList.add('xmas');
+        })();
+    </script>
+    <link rel="stylesheet" href="xmas.css">
+    <script src="xmas.js" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">

@@ -1,0 +1,128 @@
+/* Christmas season theme (Dec 1 - Jan 6). Everything is scoped to html.xmas,
+   which a small script in <head> sets; delete this file and xmas.js to retire it. */
+
+html.xmas {
+    --paper: #0c2018;
+    --ink: #f7f0e1;
+    --text: #e8e0cd;
+    --soft: #bcb5a2;
+    --faint: #a49f8f;
+    --rule: rgba(247, 240, 225, 0.14);
+    --tint: rgba(247, 240, 225, 0.08);
+    --award: #e6be66;
+    --open: #e6be66;
+    --gold: #d9ae55;
+    --gold-hi: #f7dd97;
+    --gold-lo: #94702a;
+    --holly: #c8303e;
+    color-scheme: dark;
+}
+
+/* Night-time fir glow behind everything */
+html.xmas body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+        radial-gradient(1100px 620px at 78% -8%, rgba(42, 104, 74, 0.55), transparent 62%),
+        radial-gradient(900px 640px at -6% 104%, rgba(30, 82, 58, 0.5), transparent 60%),
+        radial-gradient(700px 420px at 50% 110%, rgba(120, 30, 40, 0.18), transparent 70%);
+}
+html.xmas .page { position: relative; z-index: 1; }
+
+/* Links and small controls on the dark ground */
+html.xmas a, html.xmas .text-btn, html.xmas .pub-summary-trigger,
+html.xmas .photo-btn, html.xmas button.challenge-code-link { text-decoration-color: rgba(247, 240, 225, 0.32); }
+html.xmas a:hover, html.xmas .text-btn:hover, html.xmas .pub-summary-trigger:hover { text-decoration-color: var(--gold-hi); }
+html.xmas .pub-filter-btn.active, html.xmas .project-filter[aria-pressed="true"] { background: var(--gold); color: #1a1406; }
+html.xmas .skip { color: #101114; }
+html.xmas ::selection { background: rgba(217, 174, 85, 0.45); color: #fff; }
+
+/* Popups and dialogs keep their light paper and dark text */
+html.xmas .pub-summary-popup, html.xmas .event-photo-dialog {
+    --ink: #101114; --text: #24272d; --soft: #575c66; --faint: #6f7480; --rule: #dcdfe3;
+    color: var(--text); background: #fbf7ec;
+}
+html.xmas .pub-summary-popup { border-color: rgba(217, 174, 85, 0.7); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); }
+
+/* Profile rail: gilt frame, status dots become little lights */
+html.xmas .rail-photo { box-shadow: 0 0 0 1px rgba(217, 174, 85, 0.75), 0 0 0 5px rgba(12, 32, 24, 0.9), 0 0 0 6px rgba(217, 174, 85, 0.35), 0 18px 40px rgba(0, 0, 0, 0.45); }
+html.xmas .rail-status::before { background: var(--gold-hi); box-shadow: 0 0 6px 2px rgba(247, 221, 151, 0.65); animation: xmas-twinkle 2.6s ease-in-out infinite; }
+html.xmas .rail-now::before { background: #ff6b6b; box-shadow: 0 0 6px 2px rgba(255, 90, 90, 0.6); animation-delay: -1.3s; }
+html.xmas .topbar { background: rgba(12, 32, 24, 0.92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* Section headings: holly sprig and a gold tinsel line */
+html.xmas .section-header { border-bottom: 0; position: relative; padding-bottom: 14px; }
+html.xmas .section-header::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px;
+    background:
+        linear-gradient(90deg, transparent, rgba(255, 250, 230, 0.9) 50%, transparent) -40% 0 / 30% 100% no-repeat,
+        repeating-linear-gradient(90deg, var(--gold-hi) 0 2px, var(--gold) 2px 5px, var(--gold-lo) 5px 7px);
+    box-shadow: 0 0 8px rgba(217, 174, 85, 0.45);
+    animation: xmas-tinsel 6s linear infinite;
+}
+html.xmas .section-header h2 { display: flex; align-items: center; gap: 8px; color: var(--gold-hi); letter-spacing: 0.01em; }
+html.xmas .section-header h2::before {
+    content: ""; width: 22px; height: 22px; flex: none; margin: -4px 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232f7d4f' d='M12 13.5C9.6 12.3 6.4 13.4 2.6 10.6c1.4-.5 1.2-1.7 2-2.6.7 1 1.9.8 2.5.1.4 1.2 1.6 1.2 2.2.8 0 1.4 1.2 2.4 2.7 4.6Z'/%3E%3Cpath fill='%23246541' d='M12 13.5c2.4-1.2 5.6-.1 9.4-2.9-1.4-.5-1.2-1.7-2-2.6-.7 1-1.9.8-2.5.1-.4 1.2-1.6 1.2-2.2.8 0 1.4-1.2 2.4-2.7 4.6Z'/%3E%3Ccircle cx='10.6' cy='15' r='1.9' fill='%23c8303e'/%3E%3Ccircle cx='13.6' cy='14.7' r='1.9' fill='%23d93a48'/%3E%3Ccircle cx='12.1' cy='17.4' r='1.9' fill='%23b2202f'/%3E%3Ccircle cx='10.1' cy='14.4' r='.55' fill='%23fff' fill-opacity='.8'/%3E%3Ccircle cx='13.1' cy='14.1' r='.55' fill='%23fff' fill-opacity='.8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html.xmas .citation-number { color: var(--gold-hi); text-shadow: 0 0 14px rgba(247, 221, 151, 0.35); }
+
+/* Publications: a bauble hangs beside every paper */
+html.xmas .pub-thumb { box-shadow: 0 0 0 1px rgba(217, 174, 85, 0.45); }
+html.xmas .pub-card { position: relative; }
+html.xmas .pub-card::after {
+    --b1: #ff5a62; --b2: #8c0f1f; --len: 58px;
+    content: ""; position: absolute; top: -1px; left: -58px; width: 30px; height: var(--len);
+    pointer-events: none; transform-origin: 50% 0;
+    background:
+        radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.95) 0 1.6px, rgba(255, 255, 255, 0.35) 3px, transparent 6px) 50% 100% / 26px 26px no-repeat,
+        radial-gradient(circle at 40% 36%, var(--b1), var(--b2) 70%, transparent 72%) 50% 100% / 26px 26px no-repeat,
+        linear-gradient(var(--gold-hi), var(--gold-lo)) 50% calc(100% - 24px) / 8px 5px no-repeat,
+        linear-gradient(rgba(247, 221, 151, 0.9), rgba(217, 174, 85, 0.9)) 50% 0 / 1px calc(100% - 28px) no-repeat;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+    animation: xmas-sway 4.8s ease-in-out infinite alternate;
+}
+html.xmas .pub-card:nth-child(4n+2)::after { --b1: #ffe7a3; --b2: #a07418; --len: 84px; animation-delay: -1.2s; }
+html.xmas .pub-card:nth-child(4n+3)::after { --b1: #5fd394; --b2: #0d5a32; --len: 46px; animation-delay: -2.6s; }
+html.xmas .pub-card:nth-child(4n)::after { --b1: #f4f1ea; --b2: #8d8a84; --len: 72px; animation-delay: -3.7s; }
+
+/* Strings of fairy lights drawn by xmas.js */
+.xmas-garland { display: none; }
+html.xmas .xmas-garland { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 70px; pointer-events: none; overflow: visible; z-index: 2; }
+html.xmas .xmas-garland .hang { animation: xmas-sway 4.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+@media (min-width: 900px) {
+    html.xmas .rail { padding-top: 92px; }
+    html.xmas main { padding-top: 100px; }
+}
+html.xmas .xmas-garland .bulb { animation: xmas-twinkle 3.2s ease-in-out infinite; }
+html.xmas .xmas-garland .halo { animation: xmas-twinkle 3.2s ease-in-out infinite; }
+
+/* Falling snow canvas drawn by xmas.js */
+.xmas-snow { display: none; }
+html.xmas .xmas-snow { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+/* On/off switch (shown all season) */
+.xmas-toggle {
+    position: fixed; right: 18px; bottom: 18px; z-index: 70; width: 44px; height: 44px; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+    border: 1px solid rgba(217, 174, 85, 0.7); background: rgba(12, 32, 24, 0.88); color: #f7dd97;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+}
+html:not(.xmas) .xmas-toggle { background: #fff; color: #2f6f4a; border-color: #dcdfe3; }
+.xmas-toggle svg { width: 20px; height: 20px; }
+.xmas-toggle:focus-visible { outline: 2px solid #f7dd97; outline-offset: 3px; }
+
+@keyframes xmas-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes xmas-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes xmas-tinsel { from { background-position: -40% 0, 0 0; } to { background-position: 140% 0, 0 0; } }
+
+@media (max-width: 1140px) and (min-width: 900px) {
+    html.xmas .pub-card::after { left: -41px; transform: scale(0.85); }
+}
+@media (max-width: 899px) {
+    html.xmas .pub-card::after { display: none; }
+    html.xmas .xmas-garland { height: 46px; }
+    html.xmas .rail { padding-top: 50px; }
+}
+@media print {
+    .xmas-snow, .xmas-garland, .xmas-toggle { display: none !important; }
+}
