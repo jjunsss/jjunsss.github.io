@@ -104,15 +104,28 @@ html.xmas .xmas-garland .halo { animation: xmas-twinkle 3.2s ease-in-out infinit
 .xmas-snow { display: none; }
 html.xmas .xmas-snow { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
-/* Big tree standing behind the page */
-.xmas-tree { display: none; }
+/* Big tree standing behind the page, snow piling up, a wandering reindeer (drawn by xmas.js) */
+.xmas-tree, .xmas-pile, .xmas-deer { display: none; }
 html.xmas .xmas-tree {
     display: block; position: fixed; z-index: 0; bottom: 0; pointer-events: none;
     height: min(88vh, 980px); width: auto; aspect-ratio: 600 / 920;
-    right: calc(max(0px, (100vw - 1240px) / 2) - 130px); opacity: 0.45;
+    right: calc(max(0px, (100vw - 1240px) / 2) - 130px); opacity: 0.58;
 }
-html.xmas .xmas-tree .tl { animation: xmas-twinkle 3.4s ease-in-out infinite; }
-html.xmas .xmas-tree .star-glow { animation: xmas-twinkle 5s ease-in-out infinite; transform-origin: center; }
+html.xmas .xmas-tree-lights { opacity: 0.85; }
+html.xmas .xmas-pile { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+html.xmas .xmas-deer {
+    display: block; position: fixed; left: 0; bottom: 0; z-index: 0; width: 118px; pointer-events: none;
+    transform-origin: 50% 100%; will-change: transform;
+}
+.xmas-deer svg { display: block; width: 100%; height: auto; overflow: visible; }
+.xmas-deer .leg { transform-box: fill-box; transform-origin: 50% 4%; animation: deer-step 0.8s ease-in-out infinite alternate; }
+.xmas-deer .leg.b { animation-delay: -0.8s; }
+.xmas-deer .bob { animation: deer-bob 0.4s ease-in-out infinite alternate; }
+.xmas-deer .head { transform-box: view-box; transform-origin: 148px 80px; transition: transform 0.9s ease; }
+.xmas-deer.rest .leg, .xmas-deer.rest .bob { animation: none; }
+.xmas-deer.graze .head { transform: rotate(40deg); }
+@keyframes deer-step { from { transform: rotate(-15deg); } to { transform: rotate(15deg); } }
+@keyframes deer-bob { from { transform: translateY(0); } to { transform: translateY(1.6px); } }
 
 /* On/off switch (shown all season) */
 .xmas-toggle {
@@ -131,10 +144,12 @@ html:not(.xmas) .xmas-toggle { background: #fff; color: #2f6f4a; border-color: #
 @keyframes xmas-tinsel { from { background-position: -40% 0, 0 0; } to { background-position: 140% 0, 0 0; } }
 
 @media (max-width: 899px) {
-    html.xmas .xmas-tree { height: 62vh; right: -18vw; opacity: 0.4; }
+    html.xmas .xmas-tree { height: 62vh; right: -18vw; opacity: 0.42; }
+    html.xmas .xmas-tree-lights { opacity: 0.75; }
+    html.xmas .xmas-deer { width: 84px; }
     html.xmas .xmas-garland { height: 46px; }
     html.xmas .rail { padding-top: 50px; }
 }
 @media print {
-    .xmas-snow, .xmas-garland, .xmas-toggle, .xmas-tree { display: none !important; }
+    .xmas-snow, .xmas-garland, .xmas-toggle, .xmas-tree, .xmas-pile, .xmas-deer { display: none !important; }
 }

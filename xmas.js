@@ -1,4 +1,4 @@
-// Christmas season decorations: fairy lights, falling snow and an on/off switch.
+// Christmas season decorations: garland, a painted tree, falling and piling snow, a reindeer, and an on/off switch.
 // The <head> script decides whether html.xmas is on; this file only draws.
 (function () {
     var root = document.documentElement;
@@ -70,139 +70,292 @@
     }
 
 
-    // ---------- A big snowy tree standing behind the page ----------
-    function drawTree() {
-        var rand = rng(1225);
-        var t = el('svg', { class: 'xmas-tree', viewBox: '0 0 600 920', 'aria-hidden': 'true', preserveAspectRatio: 'xMidYMax meet' });
-        var defs = el('defs', {}, t);
-        var g1 = el('linearGradient', { id: 'xt-fir', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-        el('stop', { offset: 0, 'stop-color': '#2f7550' }, g1);
-        el('stop', { offset: 1, 'stop-color': '#0f3a28' }, g1);
-        var g2 = el('linearGradient', { id: 'xt-side', x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
-        el('stop', { offset: 0, 'stop-color': '#000', 'stop-opacity': 0 }, g2);
-        el('stop', { offset: 0.55, 'stop-color': '#000', 'stop-opacity': 0 }, g2);
-        el('stop', { offset: 1, 'stop-color': '#000', 'stop-opacity': 0.35 }, g2);
-        var g3 = el('radialGradient', { id: 'xt-glow' }, defs);
-        el('stop', { offset: 0, 'stop-color': '#ffe7a3', 'stop-opacity': 0.75 }, g3);
-        el('stop', { offset: 1, 'stop-color': '#ffe7a3', 'stop-opacity': 0 }, g3);
-        var g4 = el('linearGradient', { id: 'xt-gold', x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
-        el('stop', { offset: 0, 'stop-color': '#fff1bf' }, g4);
-        el('stop', { offset: 0.5, 'stop-color': '#e6bb58' }, g4);
-        el('stop', { offset: 1, 'stop-color': '#9c6f1d' }, g4);
-        var sh = el('filter', { id: 'xt-shadow', x: '-10%', y: '-10%', width: '120%', height: '130%' }, defs);
-        el('feDropShadow', { dx: 0, dy: 7, stdDeviation: 6, 'flood-color': '#020b07', 'flood-opacity': 0.55 }, sh);
+    // ---------- Background layers, back to front: tree, its lights, snow on the ground, reindeer, falling snow ----------
+    function layer(tag, cls) {
+        var e = document.createElement(tag);
+        e.className = cls;
+        e.setAttribute('aria-hidden', 'true');
+        return e;
+    }
+    var tree = layer('canvas', 'xmas-tree');
+    var glow = layer('canvas', 'xmas-tree xmas-tree-lights');
+    var pileCv = layer('canvas', 'xmas-pile');
+    var deer = layer('div', 'xmas-deer');
+    var canvas = layer('canvas', 'xmas-snow');
+    deer.innerHTML =
+        '<svg viewBox="0 -32 205 196">' +
+        '<defs><linearGradient id="dr-coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f4430"/><stop offset=".6" stop-color="#7a5a40"/><stop offset="1" stop-color="#b59c7e"/></linearGradient></defs>' +
+        '<ellipse cx="106" cy="159" rx="58" ry="4" fill="#0a1a12" opacity=".28"/>' +
+        '<g class="leg"><path d="M131 96h10l-1 22c0 6 2 14 3 22l1 14h-6l-3-14c-2-10-3-18-3-24z" fill="#47301f"/><path d="M136 152h8l1 5h-10z" fill="#21160f"/></g>' +
+        '<g class="leg b"><path d="M72 92l16 2c0 12-2 22-6 30l2 16 1 14h-6l-3-14c-2-10-2-18-2-24z" fill="#47301f"/><path d="M78 152h8l1 5h-10z" fill="#21160f"/></g>' +
+        '<g class="bob">' +
+        '<path d="M52 88c-2-16 14-26 40-26s48 2 60 10c10 7 10 24 0 32-12 8-48 10-74 8-16-2-24-10-26-24z" fill="url(#dr-coat)"/>' +
+        '<ellipse cx="50" cy="82" rx="6" ry="5" fill="#e9dcc4"/>' +
+        '<g class="head">' +
+        '<path d="M140 72c6-12 12-24 20-34l10 4c-4 12-8 26-12 38z" fill="#6a4c35"/>' +
+        '<path d="M152 52c-2 12 0 26 6 36l4-8c-2-10-2-20 0-32z" fill="#dccdb1"/>' +
+        '<path d="M156 34c4-8 14-12 22-8l14 10c4 3 3 8-2 9l-12 1c-6 2-12 2-16 0-5-3-8-7-6-12z" fill="#6f5039"/>' +
+        '<ellipse cx="191" cy="40" rx="3.2" ry="2.6" fill="#2a1c14"/>' +
+        '<circle cx="172" cy="32" r="1.7" fill="#140d08"/>' +
+        '<path d="M162 30c-4-6-6-10-4-12 4 2 7 7 7 12z" fill="#57402c"/>' +
+        '<g fill="none" stroke-linecap="round" stroke-width="3.2">' +
+        '<path stroke="#a48c68" d="M168 24c2-12 6-22 4-34-1-6-4-10-8-14M172 0c6-4 10-10 12-16M170-10c4-4 6-10 6-16"/>' +
+        '<path stroke="#cdb48b" d="M164 24c-4-12-6-22-14-32-4-6-10-10-16-12M158 4c4-6 8-12 10-20M152-4c-2-6 0-12 4-18M162 18c6-4 10-8 10-14"/>' +
+        '</g></g>' +
+        '</g>' +
+        '<g class="leg b"><path d="M139 96h10l-1 22c0 6 2 14 3 22l1 14h-6l-3-14c-2-10-3-18-3-24z" fill="#6a4c35"/><path d="M144 152h8l1 5h-10z" fill="#2a1c14"/></g>' +
+        '<g class="leg"><path d="M62 92l16 2c0 12-2 22-6 30l2 16 1 14h-6l-3-14c-2-10-2-18-2-24z" fill="#6a4c35"/><path d="M68 152h8l1 5h-10z" fill="#2a1c14"/></g>' +
+        '</svg>';
+    var frag = document.createDocumentFragment();
+    [tree, glow, pileCv, deer, canvas].forEach(function (e) { frag.appendChild(e); });
+    document.body.insertBefore(frag, document.body.firstChild);
 
-        // trunk and snow bank
-        el('rect', { x: 278, y: 800, width: 44, height: 90, fill: '#3b2416' }, t);
-        el('path', { d: 'M0 920C60 872 150 868 240 884 330 900 430 866 520 874 560 878 590 890 600 900V920Z', fill: '#e9f0f4', opacity: 0.9 }, t);
-        el('path', { d: 'M40 920C120 896 230 900 300 906 390 912 470 892 600 912V920Z', fill: '#ffffff' }, t);
+    // Glow sprites for lights, painted once
+    function sprite(rgb, core) {
+        var s = document.createElement('canvas'); s.width = s.height = 64;
+        var g = s.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        var c = rgb.join(',');
+        r.addColorStop(0, 'rgba(255,255,255,1)');
+        r.addColorStop(core, 'rgba(' + c + ',1)');
+        r.addColorStop(core * 2.6, 'rgba(' + c + ',0.32)');
+        r.addColorStop(1, 'rgba(' + c + ',0)');
+        g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+        return s;
+    }
+    var WARM = [[255, 238, 205], [255, 214, 140], [255, 244, 222], [255, 190, 105], [255, 150, 120]];
+    var sprites = WARM.map(function (c) { return sprite(c, 0.12); });
+    var starSprite = sprite([255, 226, 150], 0.08);
+    var bead = (function () {
+        var s = document.createElement('canvas'); s.width = s.height = 16;
+        var g = s.getContext('2d'), r = g.createRadialGradient(6, 5, 0, 8, 8, 8);
+        r.addColorStop(0, '#fff8dc'); r.addColorStop(0.35, '#ebc062'); r.addColorStop(0.8, '#94681c'); r.addColorStop(1, 'rgba(90,60,10,0)');
+        g.fillStyle = r; g.beginPath(); g.arc(8, 8, 8, 0, Math.PI * 2); g.fill();
+        return s;
+    })();
 
-        var tiers = 6, lights = '', snow = '', needles = ['', ''], beads = [];
-        var shapes = [];
-        for (var i = 0; i < tiers; i++) {
-            var apex = 92 + i * 112, base = apex + 168 + i * 10, half = 64 + i * 45;
-            var k = 4 + i, d = 'M300 ' + apex;
-            d += ' Q' + (300 + half * 0.32) + ' ' + (apex + (base - apex) * 0.55) + ' ' + (300 + half) + ' ' + base;
-            var edge = [];
-            for (var s = 0; s < k; s++) {
-                var xa = 300 + half - (2 * half) * s / k, xb = 300 + half - (2 * half) * (s + 1) / k;
-                var droop = 16 + i * 2 + rand() * 6, tip = base - 6 + rand() * 6;
-                d += ' Q' + ((xa + xb) / 2) + ' ' + (base + droop) + ' ' + xb + ' ' + (s === k - 1 ? base : tip);
-                edge.push({ xa: xa, xb: xb, y: base, droop: droop });
+    // ---------- Paint the tree: thousands of needles on drooping branches, back to front ----------
+    var treeLights = [], treeSize = '';
+    function paintTree() {
+        var box = tree.getBoundingClientRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var pw = Math.round(box.width * dpr), ph = Math.round(box.height * dpr);
+        if (!pw || !ph || treeSize === pw + 'x' + ph) return;
+        treeSize = pw + 'x' + ph;
+        tree.width = glow.width = pw; tree.height = glow.height = ph;
+        var c = tree.getContext('2d'), S = ph / 920;
+        c.setTransform(S, 0, 0, S, 0, 0);
+        var rand = rng(1225), TOP = 98, BASE = 846, MAXH = 282;
+        function half(y) { return MAXH * Math.pow(Math.max(0, (y - TOP) / (BASE - TOP)), 0.9); }
+
+        var core = c.createLinearGradient(0, TOP, 0, BASE);
+        core.addColorStop(0, '#0e3022'); core.addColorStop(1, '#061710');
+        c.fillStyle = core; c.beginPath(); c.moveTo(300, TOP + 12);
+        for (var yy = TOP + 12; yy <= BASE; yy += 8) c.lineTo(300 + half(yy) * 0.76, yy);
+        for (yy = BASE; yy >= TOP + 12; yy -= 8) c.lineTo(300 - half(yy) * 0.76, yy);
+        c.fill();
+        c.fillStyle = '#2a1a10'; c.fillRect(291, BASE - 30, 18, 80);
+
+        var br = [];
+        for (var y = TOP + 12; y < BASE - 4; y += 6.5 + (y - TOP) * 0.006) {
+            var h = half(y), n = 4 + Math.round(h / 30);
+            for (var k = 0; k < n; k++) {
+                var phi = rand() * Math.PI * 2;
+                br.push({ y: y + (rand() - 0.5) * 4, dx: Math.cos(phi), z: Math.sin(phi), L: h * (0.72 + rand() * 0.34) + 8, snow: rand() < 0.55, light: rand() });
             }
-            d += ' Q' + (300 - half * 0.32) + ' ' + (apex + (base - apex) * 0.55) + ' 300 ' + apex + 'Z';
-            shapes.push({ d: d, apex: apex, base: base, half: half, edge: edge });
         }
-        // draw bottom tier first so upper tiers overlap it
-        for (var n = tiers - 1; n >= 0; n--) {
-            var sp = shapes[n];
-            var g = el('g', { filter: 'url(#xt-shadow)' }, t);
-            el('path', { d: sp.d, fill: 'url(#xt-fir)' }, g);
-            el('path', { d: sp.d, fill: 'url(#xt-side)' }, g);
-            var tn = '', tl = '';
-            // needles on the drooping branch tips
-            sp.edge.forEach(function (e) {
-                var sx = e.xa + (e.xb - e.xa) * 0.12, ex = e.xa + (e.xb - e.xa) * 0.88;
-                snow += 'M' + sx.toFixed(1) + ' ' + (e.y - 12).toFixed(1) + 'Q' + ((e.xa + e.xb) / 2).toFixed(1) + ' ' + (e.y - 12 + e.droop * 1.5).toFixed(1) + ' ' + ex.toFixed(1) + ' ' + (e.y - 12).toFixed(1);
-                for (var q = 0; q <= 14; q++) {
-                    var u = q / 14, x = e.xa + (e.xb - e.xa) * u, y = e.y + e.droop * 2 * u * (1 - u) * 1.9 - 2;
-                    for (var r = 0; r < 3; r++) {
-                        var ang = Math.PI * (0.25 + rand() * 0.5), len = 7 + rand() * 9;
-                        tn += 'M' + x.toFixed(1) + ' ' + (y - 6).toFixed(1) + 'l' + (Math.cos(ang) * len * (rand() < 0.5 ? -1 : 1)).toFixed(1) + ' ' + (Math.sin(ang) * len).toFixed(1);
+        br.sort(function (a, b) { return a.z - b.z; });
+        var PAL = 14, palette = [];
+        for (var q = 0; q < PAL; q++) {
+            var f = q / (PAL - 1);
+            palette.push('rgb(' + Math.round(8 + f * 92) + ',' + Math.round(30 + f * 136) + ',' + Math.round(20 + f * 86) + ')');
+        }
+        var SL = 8, per = Math.ceil(br.length / SL);
+        treeLights = [];
+        for (var si = 0; si < SL; si++) {
+            var slice = br.slice(si * per, (si + 1) * per);
+            var buckets = [], twigs = new Path2D(), snow = new Path2D(), backLights = [];
+            for (q = 0; q < PAL; q++) buckets.push(new Path2D());
+            slice.forEach(function (b) {
+                var zf = (b.z + 1) / 2;
+                var droop = b.L * (0.14 + 0.24 * (1 - Math.abs(b.dx)) * zf) + 6;
+                var x0 = 300, y0 = b.y, x2 = 300 + b.L * b.dx, y2 = b.y + droop;
+                var x1 = 300 + b.L * b.dx * 0.55, y1 = b.y + droop * 0.12;
+                twigs.moveTo(x0, y0); twigs.quadraticCurveTo(x1, y1, x2, y2);
+                var steps = Math.max(6, Math.round(b.L / 3));
+                for (var i = 2; i <= steps; i++) {
+                    var t = i / steps, u = 1 - t;
+                    var px = u * u * x0 + 2 * u * t * x1 + t * t * x2, py = u * u * y0 + 2 * u * t * y1 + t * t * y2;
+                    var tx = 2 * u * (x1 - x0) + 2 * t * (x2 - x1), ty = 2 * u * (y1 - y0) + 2 * t * (y2 - y1), tl = Math.hypot(tx, ty) || 1;
+                    tx /= tl; ty /= tl;
+                    for (var sd = -1; sd <= 1; sd += 2) {
+                        for (var m = 0; m < 2; m++) {
+                            var ax = tx * 0.55 - ty * sd * 0.85, ay = ty * 0.55 + tx * sd * 0.85 + 0.3;
+                            var al = Math.hypot(ax, ay) || 1; ax /= al; ay /= al;
+                            var len = (5 + rand() * 5.5) * (1 - 0.3 * t);
+                            var bright = 0.1 + 0.55 * zf + 0.24 * t + (ay < 0 ? 0.1 : -0.04) + (rand() - 0.5) * 0.2;
+                            var bi = Math.max(0, Math.min(PAL - 1, Math.round(bright * (PAL - 1))));
+                            var ox = px + (rand() - 0.5) * 2.4, oy = py + (rand() - 0.5) * 2.4;
+                            buckets[bi].moveTo(ox, oy); buckets[bi].lineTo(ox + ax * len, oy + ay * len);
+                        }
+                    }
+                    if (b.snow && b.z > -0.4 && t > 0.45 && t < 0.97 && rand() < 0.55) {
+                        // clumps of snow resting on the upper side of the branch
+                        var sx = px + (rand() - 0.5) * 3, sy = py - 3 - rand() * 1.5, sr = 1.4 + rand() * 1.9 * (1 - t * 0.4);
+                        snow.moveTo(sx + sr * 1.5, sy); snow.ellipse(sx, sy, sr * 1.5, sr, 0, 0, Math.PI * 2);
                     }
                 }
+                if (b.light < 0.62) {
+                    var lt = 0.5 + b.light * 0.7, lu = 1 - lt;
+                    var lx = lu * lu * x0 + 2 * lu * lt * x1 + lt * lt * x2, ly = lu * lu * y0 + 2 * lu * lt * y1 + lt * lt * y2 + 2;
+                    var L = { x: lx, y: ly, c: (rand() * sprites.length) | 0, r: 8 + rand() * 5, ph: rand() * 6.28, sp: 0.6 + rand() * 1.6, steady: rand() < 0.55 };
+                    if (b.z < -0.1) backLights.push(L); else treeLights.push(L);
+                }
             });
-            // a few inner sprigs for texture
-            for (var m = 0; m < 70 + n * 30; m++) {
-                var yy = sp.apex + 30 + rand() * (sp.base - sp.apex - 30), w2 = sp.half * (yy - sp.apex) / (sp.base - sp.apex);
-                var xx = 300 + (rand() * 2 - 1) * w2 * 0.92, ln = 6 + rand() * 8;
-                tl += 'M' + xx.toFixed(1) + ' ' + yy.toFixed(1) + 'l' + ((rand() - 0.5) * ln).toFixed(1) + ' ' + ln.toFixed(1);
+            c.lineCap = 'round';
+            c.strokeStyle = 'rgba(36,26,16,0.85)'; c.lineWidth = 1.5; c.stroke(twigs);
+            c.lineWidth = 1.2;
+            for (q = 0; q < PAL; q++) { c.strokeStyle = palette[q]; c.stroke(buckets[q]); }
+            c.save();
+            c.shadowColor = 'rgba(255,255,255,0.55)'; c.shadowBlur = 3 * S;
+            c.fillStyle = 'rgba(242,247,250,0.95)'; c.fill(snow);
+            c.restore();
+            if (backLights.length) {
+                c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5;
+                backLights.forEach(function (l) { c.drawImage(sprites[l.c], l.x - l.r, l.y - l.r, l.r * 2, l.r * 2); });
+                c.restore();
             }
-            el('path', { d: tn, stroke: '#3f8c60', 'stroke-width': 2, 'stroke-linecap': 'round', fill: 'none', opacity: 0.85 }, g);
-            el('path', { d: tl, stroke: '#123f2c', 'stroke-width': 1.6, 'stroke-linecap': 'round', fill: 'none', opacity: 0.7 }, g);
-            // swag of lights and a gold bead strand across this tier
-            var y0 = sp.apex + (sp.base - sp.apex) * 0.45, w0 = sp.half * 0.45 * 0.92;
-            var y1 = sp.apex + (sp.base - sp.apex) * 0.82, w1 = sp.half * 0.82 * 0.95;
-            beads.push('M' + (300 - w0) + ' ' + y0 + ' Q300 ' + (y0 + 34 + n * 3) + ' ' + (300 + w0) + ' ' + y0);
-            for (var b = 0; b < 12 + n * 6; b++) {
-                var fy = 0.3 + rand() * 0.62, ly = sp.apex + (sp.base - sp.apex) * fy;
-                var lx = 300 + (rand() * 2 - 1) * sp.half * fy * 0.9;
-                lights += lx.toFixed(1) + ',' + ly.toFixed(1) + ';';
+            if (si === SL - 3) {
+                // gold bead strands, partly tucked behind the front-most branches
+                [0.27, 0.45, 0.63, 0.82].forEach(function (lv, j) {
+                    var ly0 = TOP + (BASE - TOP) * lv, hw = half(ly0) * 0.9, tilt = j % 2 ? 16 : -16;
+                    for (var xx = -hw; xx <= hw; xx += 5.2) {
+                        var xn = xx / hw, by = ly0 + 26 * (1 - xn * xn) + tilt * xn;
+                        c.drawImage(bead, 300 + xx - 2.6, by - 2.6, 5.2, 5.2);
+                    }
+                });
             }
         }
-        var blur = el('filter', { id: 'xt-soft' }, defs);
-        el('feGaussianBlur', { stdDeviation: 1.4 }, blur);
-        el('path', { d: snow, fill: 'none', stroke: '#f4f8fb', 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0.6, filter: 'url(#xt-soft)' }, t);
-        beads.forEach(function (d) {
-            el('path', { d: d, fill: 'none', stroke: '#8a6420', 'stroke-width': 1.2 }, t);
-            el('path', { d: d, fill: 'none', stroke: 'url(#xt-gold)', 'stroke-width': 4.5, 'stroke-linecap': 'round', 'stroke-dasharray': '0.1 8' }, t);
-        });
-        var warm = ['#fff3cf', '#ffd77a', '#fff8e6', '#ffc85a', '#ff8a7a'];
-        lights.split(';').forEach(function (p, idx) {
-            if (!p) return;
-            var xy = p.split(','), c = warm[(rand() * warm.length) | 0], delay = (-rand() * 3.4).toFixed(2) + 's';
-            var h = el('circle', { class: 'tl', cx: xy[0], cy: xy[1], r: 7, fill: c, opacity: 0.2 }, t);
-            var l = el('circle', { class: 'tl', cx: xy[0], cy: xy[1], r: 2.6, fill: c }, t);
-            h.style.animationDelay = delay; l.style.animationDelay = delay;
-        });
-        // star on top
-        var glow = el('circle', { class: 'star-glow', cx: 300, cy: 66, r: 92, fill: 'url(#xt-glow)' }, t);
-        var star = '';
+        // star
+        c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.55;
+        c.drawImage(starSprite, 300 - 70, 80 - 70, 140, 140);
+        c.strokeStyle = 'rgba(255,230,160,0.35)'; c.lineWidth = 1.2;
+        for (var r = 0; r < 8; r++) {
+            var an = r * Math.PI / 4 + Math.PI / 8, rl = r % 2 ? 50 : 78;
+            c.beginPath(); c.moveTo(300 + Math.cos(an) * 26, 80 + Math.sin(an) * 26); c.lineTo(300 + Math.cos(an) * rl, 80 + Math.sin(an) * rl); c.stroke();
+        }
+        c.restore();
+        var sg = c.createLinearGradient(272, 52, 328, 108);
+        sg.addColorStop(0, '#fff3c4'); sg.addColorStop(0.45, '#e8bd5b'); sg.addColorStop(1, '#8f6418');
+        c.beginPath();
         for (var p = 0; p < 10; p++) {
-            var rad = p % 2 ? 15 : 36, an = -Math.PI / 2 + p * Math.PI / 5;
-            star += (p ? 'L' : 'M') + (300 + rad * Math.cos(an)).toFixed(1) + ' ' + (68 + rad * Math.sin(an)).toFixed(1);
+            var rad = p % 2 ? 12.5 : 31, a2 = -Math.PI / 2 + p * Math.PI / 5;
+            c[p ? 'lineTo' : 'moveTo'](300 + rad * Math.cos(a2), 82 + rad * Math.sin(a2));
         }
-        el('path', { d: star + 'Z', fill: 'url(#xt-gold)', stroke: '#fff4cc', 'stroke-width': 1.2 }, t);
-        document.body.insertBefore(t, document.body.firstChild);
-        return t;
+        c.closePath(); c.fillStyle = sg; c.fill(); c.strokeStyle = '#fff1c2'; c.lineWidth = 1; c.stroke();
     }
-    var treeEl = drawTree();
+    function drawLights(now) {
+        if (!glow.width) return;
+        var g = glow.getContext('2d'), S = glow.height / 920;
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, glow.width, glow.height);
+        g.setTransform(S, 0, 0, S, 0, 0); g.globalCompositeOperation = 'lighter';
+        var s = now / 1000;
+        for (var i = 0; i < treeLights.length; i++) {
+            var l = treeLights[i];
+            g.globalAlpha = l.steady ? 0.9 : 0.5 + 0.5 * Math.max(0, Math.sin(s * l.sp + l.ph));
+            g.drawImage(sprites[l.c], l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
+        }
+        g.globalAlpha = 0.45 + 0.2 * Math.sin(s * 0.9);
+        g.drawImage(starSprite, 300 - 95, 82 - 95, 190, 190);
+        g.globalAlpha = 1;
+    }
 
-    // ---------- Falling snow ----------
-    var canvas = document.createElement('canvas');
-    canvas.className = 'xmas-snow';
-    canvas.setAttribute('aria-hidden', 'true');
-    document.body.insertBefore(canvas, treeEl.nextSibling);  // snow falls in front of the tree
-    var ctx = canvas.getContext('2d');
-    var flakes = [], W = 0, H = 0, raf = 0, last = 0;
-
+    // ---------- Falling snow that piles up at the bottom the longer you stay ----------
+    var ctx = canvas.getContext('2d'), pctx = pileCv.getContext('2d');
+    var flakes = [], W = 0, H = 0, raf = 0, last = 0, lastLights = 0;
+    var BIN = 3, pile = [], pileCap = 120, pileDirty = true, lastSmooth = 0;
+    function pileAt(x) { var i = Math.max(0, Math.min(pile.length - 1, Math.round(x / BIN))); return pile[i] || 0; }
     function sizeSnow() {
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var oldW = W, old = pile.slice();
         W = window.innerWidth; H = window.innerHeight;
-        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var want = Math.min(160, Math.round(W * H / 9000));
+        [canvas, pileCv].forEach(function (cv) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); });
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        pileCap = W < 600 ? Math.min(H * 0.12, 90) : Math.min(H * 0.15, 140);
+        var n = Math.ceil(W / BIN) + 1;
+        pile = [];
+        for (var i = 0; i < n; i++) {
+            var src = oldW && old.length ? old[Math.min(old.length - 1, Math.round(i * BIN * oldW / W / BIN))] : 5 + Math.random() * 3;
+            pile.push(Math.min(src, pileCap));
+        }
+        pileDirty = true;
+        var want = Math.min(170, Math.round(W * H / 8500));
         while (flakes.length < want) flakes.push(newFlake(true));
         flakes.length = want;
     }
     function newFlake(anywhere) {
         var depth = Math.random(), big = Math.random() < 0.12;
         return {
-            x: Math.random() * W, y: anywhere ? Math.random() * H : -10,
+            x: Math.random() * W, y: anywhere ? Math.random() * H : -10, big: big,
             r: big ? 4 + Math.random() * 4 : 0.8 + depth * 2.8, vy: big ? 14 + Math.random() * 10 : 18 + depth * 42,
             drift: Math.random() * Math.PI * 2, sway: 6 + Math.random() * 16, a: big ? 0.16 + Math.random() * 0.14 : 0.35 + depth * 0.55
         };
     }
+    function deposit(x, r) {
+        var c = Math.round(x / BIN), amt = (3.4 + r * 2.2);
+        for (var k = -6; k <= 6; k++) {
+            var i = c + k;
+            if (i < 0 || i >= pile.length) continue;
+            var room = Math.max(0, 1 - pile[i] / pileCap);
+            pile[i] += amt * Math.exp(-(k * k) / 10) * room;
+        }
+        pileDirty = true;
+    }
+    function smoothPile() {
+        var p = pile.slice();
+        for (var i = 1; i < p.length - 1; i++) pile[i] = p[i] + 0.22 * (p[i - 1] + p[i + 1] - 2 * p[i]);
+    }
+    function drawPile() {
+        pctx.clearRect(0, 0, W, H);
+        var top = H - pileCap;
+        var g = pctx.createLinearGradient(0, top, 0, H);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#d4e0e8');
+        pctx.beginPath(); pctx.moveTo(0, H);
+        for (var i = 0; i < pile.length; i++) pctx.lineTo(i * BIN, H - pile[i]);
+        pctx.lineTo(W, H); pctx.closePath();
+        pctx.fillStyle = g; pctx.shadowColor = 'rgba(255,255,255,0.6)'; pctx.shadowBlur = 8; pctx.fill();
+        pctx.shadowBlur = 0;
+        pctx.beginPath();
+        for (i = 0; i < pile.length; i++) pctx[i ? 'lineTo' : 'moveTo'](i * BIN, H - pile[i] + 2.5);
+        pctx.strokeStyle = 'rgba(170,192,210,0.35)'; pctx.lineWidth = 2; pctx.stroke();
+        pileDirty = false;
+    }
+
+    // ---------- A reindeer wandering along the snow ----------
+    var dState = { x: 0, dir: 1, mode: 'walk', until: 0, lift: 0, placed: false };
+    function moveDeer(now, dt) {
+        var dw = deer.offsetWidth || 120;
+        if (!dState.placed) { dState.x = W * 0.12; dState.placed = true; dState.until = now + 8000; }
+        if (dState.mode === 'walk') {
+            dState.x += dState.dir * (W < 600 ? 24 : 34) * dt;
+            if (dState.x < 6) { dState.x = 6; dState.dir = 1; }
+            if (dState.x > W - dw - 6) { dState.x = W - dw - 6; dState.dir = -1; }
+            if (now > dState.until) {
+                dState.mode = Math.random() < 0.6 ? 'graze' : 'look';
+                dState.until = now + 2500 + Math.random() * 3500;
+                deer.classList.add('rest');
+                deer.classList.toggle('graze', dState.mode === 'graze');
+            }
+        } else if (now > dState.until) {
+            dState.mode = 'walk';
+            if (Math.random() < 0.4) dState.dir = -dState.dir;
+            dState.until = now + 7000 + Math.random() * 9000;
+            deer.classList.remove('rest', 'graze');
+        }
+        var ground = Math.max(pileAt(dState.x + dw * 0.35), pileAt(dState.x + dw * 0.65)) - 3;
+        dState.lift += (ground - dState.lift) * Math.min(1, dt * 4);
+        deer.style.transform = 'translate(' + dState.x.toFixed(1) + 'px,' + (-dState.lift).toFixed(1) + 'px) scaleX(' + dState.dir + ')';
+    }
+
     function frame(now) {
         var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
         ctx.clearRect(0, 0, W, H);
@@ -210,23 +363,28 @@
             var f = flakes[i];
             f.y += f.vy * dt; f.drift += dt * 0.8;
             var x = f.x + Math.sin(f.drift) * f.sway;
+            if (!f.big && f.y >= H - pileAt(x)) { deposit(x, f.r); flakes[i] = newFlake(false); continue; }
             if (f.y > H + 8) { flakes[i] = newFlake(false); continue; }
             ctx.globalAlpha = f.a;
             ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = '#fffaf0'; ctx.fill();
         }
         ctx.globalAlpha = 1;
+        if (now - lastSmooth > 120) { smoothPile(); lastSmooth = now; pileDirty = true; }
+        if (pileDirty) drawPile();
+        if (now - lastLights > 50) { drawLights(now); lastLights = now; }
+        moveDeer(now, dt);
         raf = requestAnimationFrame(frame);
     }
     function start() {
         if (raf || !root.classList.contains('xmas') || document.hidden) return;
-        sizeSnow(); drawGarland(); last = 0; raf = requestAnimationFrame(frame);
+        sizeSnow(); drawGarland(); paintTree(); last = 0; raf = requestAnimationFrame(frame);
     }
     function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, W, H); }
 
     var resizeTimer = 0;
     window.addEventListener('resize', function () {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(function () { if (raf) { sizeSnow(); drawGarland(); } }, 150);
+        resizeTimer = setTimeout(function () { if (raf) { sizeSnow(); drawGarland(); paintTree(); } }, 150);
     });
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
 
