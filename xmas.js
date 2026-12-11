@@ -272,15 +272,20 @@
     // ---------- Falling snow that piles up at the bottom the longer you stay ----------
     var ctx = canvas.getContext('2d'), pctx = pileCv.getContext('2d');
     var flakes = [], W = 0, H = 0, raf = 0, last = 0, lastLights = 0;
-    var BIN = 3, pile = [], pileCap = 120, pileDirty = true, lastSmooth = 0;
+    var BIN = 3, pile = [], pileCap = 120, PH = 160, VH = window.innerHeight, pileDirty = true, lastSmooth = 0;
     function pileAt(x) { var i = Math.max(0, Math.min(pile.length - 1, Math.round(x / BIN))); return pile[i] || 0; }
     function sizeSnow() {
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var oldW = W, old = pile.slice();
-        W = window.innerWidth; H = window.innerHeight;
-        [canvas, pileCv].forEach(function (cv) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); });
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        // The snow canvas spans the largest viewport (100lvh) and the pile canvas is a fixed-height
+        // strip pinned to the bottom, so mobile toolbars sliding in and out never stretch either one.
+        W = window.innerWidth; H = canvas.clientHeight || window.innerHeight; VH = window.innerHeight;
         pileCap = W < 600 ? Math.min(H * 0.12, 90) : Math.min(H * 0.15, 140);
+        PH = Math.ceil(pileCap + 24);
+        pileCv.style.height = PH + 'px';
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        pileCv.width = Math.round(W * dpr); pileCv.height = Math.round(PH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         var n = Math.ceil(W / BIN) + 1;
         pile = [];
         for (var i = 0; i < n; i++) {
@@ -315,17 +320,16 @@
         for (var i = 1; i < p.length - 1; i++) pile[i] = p[i] + 0.22 * (p[i - 1] + p[i + 1] - 2 * p[i]);
     }
     function drawPile() {
-        pctx.clearRect(0, 0, W, H);
-        var top = H - pileCap;
-        var g = pctx.createLinearGradient(0, top, 0, H);
+        pctx.clearRect(0, 0, W, PH);
+        var g = pctx.createLinearGradient(0, PH - pileCap, 0, PH);
         g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#d4e0e8');
-        pctx.beginPath(); pctx.moveTo(0, H);
-        for (var i = 0; i < pile.length; i++) pctx.lineTo(i * BIN, H - pile[i]);
-        pctx.lineTo(W, H); pctx.closePath();
+        pctx.beginPath(); pctx.moveTo(0, PH);
+        for (var i = 0; i < pile.length; i++) pctx.lineTo(i * BIN, PH - pile[i]);
+        pctx.lineTo(W, PH); pctx.closePath();
         pctx.fillStyle = g; pctx.shadowColor = 'rgba(255,255,255,0.6)'; pctx.shadowBlur = 8; pctx.fill();
         pctx.shadowBlur = 0;
         pctx.beginPath();
-        for (i = 0; i < pile.length; i++) pctx[i ? 'lineTo' : 'moveTo'](i * BIN, H - pile[i] + 2.5);
+        for (i = 0; i < pile.length; i++) pctx[i ? 'lineTo' : 'moveTo'](i * BIN, PH - pile[i] + 2.5);
         pctx.strokeStyle = 'rgba(170,192,210,0.35)'; pctx.lineWidth = 2; pctx.stroke();
         pileDirty = false;
     }
@@ -363,7 +367,7 @@
             var f = flakes[i];
             f.y += f.vy * dt; f.drift += dt * 0.8;
             var x = f.x + Math.sin(f.drift) * f.sway;
-            if (!f.big && f.y >= H - pileAt(x)) { deposit(x, f.r); flakes[i] = newFlake(false); continue; }
+            if (!f.big && f.y >= VH - pileAt(x)) { deposit(x, f.r); flakes[i] = newFlake(false); continue; }
             if (f.y > H + 8) { flakes[i] = newFlake(false); continue; }
             ctx.globalAlpha = f.a;
             ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = '#fffaf0'; ctx.fill();
@@ -383,6 +387,9 @@
 
     var resizeTimer = 0;
     window.addEventListener('resize', function () {
+        VH = window.innerHeight;
+        // Height-only changes are mobile toolbars appearing and disappearing while scrolling: ignore them.
+        if (window.innerWidth === W) return;
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(function () { if (raf) { sizeSnow(); drawGarland(); paintTree(); } }, 150);
     });
