@@ -272,7 +272,7 @@
     // ---------- Falling snow that piles up at the bottom the longer you stay ----------
     var ctx = canvas.getContext('2d'), pctx = pileCv.getContext('2d');
     var flakes = [], W = 0, H = 0, raf = 0, last = 0, lastLights = 0;
-    var BIN = 3, pile = [], pileCap = 120, PH = 160, VH = window.innerHeight, pileDirty = true, lastSmooth = 0;
+    var readBox = null, BIN = 3, pile = [], pileCap = 120, PH = 160, VH = window.innerHeight, pileDirty = true, lastSmooth = 0;
     function pileAt(x) { var i = Math.max(0, Math.min(pile.length - 1, Math.round(x / BIN))); return pile[i] || 0; }
     function sizeSnow() {
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -293,6 +293,9 @@
             pile.push(Math.min(src, pileCap));
         }
         pileDirty = true;
+        // Where the main text column sits: snow is thinned out behind it so reading stays easy.
+        var mainEl = document.querySelector('main');
+        if (mainEl && W >= 900) { var mr = mainEl.getBoundingClientRect(); readBox = { l: mr.left - 24, r: mr.right + 24 }; } else readBox = null;
         var want = Math.min(1100, Math.round(W * H / 1400));
         while (flakes.length < want) flakes.push(newFlake(true));
         flakes.length = want;
@@ -425,6 +428,14 @@
             ctx.drawImage(flakeSprite, x - f.r * 1.4, f.y - f.r * 1.4, f.r * 2.8, f.r * 2.8);
         }
         ctx.globalAlpha = 1;
+        if (readBox) {
+            var fg = ctx.createLinearGradient(readBox.l, 0, readBox.r, 0), edge = 48 / (readBox.r - readBox.l);
+            fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(edge, 'rgba(0,0,0,0.5)');
+            fg.addColorStop(1 - edge, 'rgba(0,0,0,0.5)'); fg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = fg;
+            ctx.fillRect(readBox.l, 0, readBox.r - readBox.l, H);
+            ctx.globalCompositeOperation = 'source-over';
+        }
         if (now - lastSmooth > 120) { smoothPile(); lastSmooth = now; pileDirty = true; }
         if (pileDirty) drawPile();
         if (now - lastLights > 50) { drawLights(now); lastLights = now; }

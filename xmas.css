@@ -4,9 +4,9 @@
 html.xmas {
     --paper: #0c2018;
     --ink: #f7f0e1;
-    --text: #e8e0cd;
-    --soft: #bcb5a2;
-    --faint: #a49f8f;
+    --text: #f2ebda;
+    --soft: #d2cbb8;
+    --faint: #b5af9e;
     --rule: rgba(247, 240, 225, 0.14);
     --tint: rgba(247, 240, 225, 0.08);
     --award: #e6be66;
@@ -27,7 +27,9 @@ html.xmas body::before {
         radial-gradient(700px 420px at 50% 110%, rgba(120, 30, 40, 0.18), transparent 70%);
 }
 html.xmas .page { position: relative; z-index: 1; }
-html.xmas main { text-shadow: 0 1px 3px rgba(4, 18, 12, 0.85); }
+/* A dark halo around every letter so the snow behind it never touches the strokes */
+html.xmas main, html.xmas .rail { text-shadow: 0 0 2px rgba(4, 16, 10, 0.95), 0 0 6px rgba(4, 16, 10, 0.9), 0 1px 10px rgba(4, 16, 10, 0.7); }
+html.xmas .pub-summary-popup, html.xmas .event-photo-dialog { text-shadow: none; }
 
 /* Links and small controls on the dark ground */
 html.xmas a, html.xmas .text-btn, html.xmas .pub-summary-trigger,
