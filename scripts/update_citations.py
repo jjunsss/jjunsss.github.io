@@ -107,30 +107,7 @@ def apply(src: str, total: int, papers: list[dict]) -> tuple[str, list[str]]:
         log.append(f"total -> {total}")
     src = new
 
-    for p in papers:
-        if not p["cites_ids"] or p["count"] <= 0:
-            continue
-        # 1) existing badge whose cites= id matches any id Scholar lists for this paper
-        ids = "|".join(re.escape(i) for i in p["cites_ids"])
-        pat = re.compile(r'<a class="pub-citations" href="[^"]*cites=(' + ids + r')"[^>]*>\d+ citations?</a>')
-        if pat.search(src):
-            new = pat.sub(lambda m: badge(m.group(1), p["count"]), src)
-            if new != src:
-                log.append(f'{p["count"]:>4}  {p["title"][:60]}')
-            src = new
-            continue
-        # 2) no badge yet: find the card by title and insert one after the venue chip
-        key = norm(p["title"])
-        for m in re.finditer(r'<div class="pub-meta">(.*?)</div>\s*<div class="pub-title">(.*?)</div>', src, re.S):
-            card_key = norm(re.sub(r"<[^>]+>", "", m.group(2)))
-            if key and (card_key == key or card_key.startswith(key) or key.startswith(card_key)):
-                if "pub-citations" in m.group(1):
-                    break  # card already has a (different-id) badge; leave it alone
-                meta = m.group(1)
-                insert = meta.rstrip() + "\n                    " + badge(p["cites_ids"][0], p["count"]) + "\n                "
-                src = src[:m.start(1)] + insert + src[m.end(1):]
-                log.append(f'{p["count"]:>4}  {p["title"][:60]}  (new badge)')
-                break
+    # Per-paper badges were removed from the site on purpose; only the total is kept up to date.
     return src, log
 
 
