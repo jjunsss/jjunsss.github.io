@@ -293,21 +293,31 @@
             pile.push(Math.min(src, pileCap));
         }
         pileDirty = true;
-        var want = Math.min(360, Math.round(W * H / 4000));
+        var want = Math.min(1100, Math.round(W * H / 1400));
         while (flakes.length < want) flakes.push(newFlake(true));
         flakes.length = want;
     }
+    // Heavy, fluffy snowfall in three depths plus a few out-of-focus flakes up close.
+    var flakeSprite = (function () {
+        var c = document.createElement('canvas'); c.width = c.height = 64;
+        var g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.42, 'rgba(255,253,248,0.9)');
+        r.addColorStop(0.72, 'rgba(250,250,255,0.35)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+        return c;
+    })();
     function newFlake(anywhere) {
-        var depth = Math.random(), big = Math.random() < 0.12;
-        return {
-            x: Math.random() * W, y: anywhere ? Math.random() * H : -10, big: big,
-            r: big ? 4 + Math.random() * 4 : 0.8 + depth * 2.8, vy: big ? 14 + Math.random() * 10 : 18 + depth * 42,
-            drift: Math.random() * Math.PI * 2, sway: 6 + Math.random() * 16, a: big ? 0.16 + Math.random() * 0.14 : 0.35 + depth * 0.55,
-            vx: 0, uy: 0
-        };
+        var q = Math.random(), f;
+        if (q < 0.05) f = { big: true, r: 10 + Math.random() * 8, vy: 30 + Math.random() * 20, a: 0.12 + Math.random() * 0.1, sway: 30 + Math.random() * 30 };
+        else if (q < 0.3) f = { r: 4.5 + Math.random() * 4.5, vy: 48 + Math.random() * 26, a: 0.78 + Math.random() * 0.2, sway: 18 + Math.random() * 26 };
+        else if (q < 0.72) f = { r: 2.2 + Math.random() * 2.2, vy: 36 + Math.random() * 22, a: 0.6 + Math.random() * 0.25, sway: 10 + Math.random() * 18 };
+        else f = { r: 0.9 + Math.random() * 1.2, vy: 22 + Math.random() * 16, a: 0.4 + Math.random() * 0.25, sway: 6 + Math.random() * 10 };
+        f.x = Math.random() * W; f.y = anywhere ? Math.random() * H : -20 - Math.random() * 40;
+        f.drift = Math.random() * Math.PI * 2; f.spin = 0.5 + Math.random() * 0.8; f.vx = 0; f.uy = 0;
+        return f;
     }
     function deposit(x, r) {
-        var c = Math.round(x / BIN), amt = (3.4 + r * 2.2);
+        var c = Math.round(x / BIN), amt = (1.2 + r * 0.5);
         for (var k = -6; k <= 6; k++) {
             var i = c + k;
             if (i < 0 || i >= pile.length) continue;
@@ -406,13 +416,13 @@
             f.vx *= drag; f.uy *= drag;
             f.x += (f.vx + wind.gust * (0.4 + f.r / 6)) * dt;
             if (f.x < -40) f.x += W + 80; else if (f.x > W + 40) f.x -= W + 80;
-            f.y += (f.vy + f.uy) * dt; f.drift += dt * 0.8;
+            f.y += (f.vy + f.uy) * dt; f.drift += dt * f.spin;
             if (f.y < -60) f.y = -60;
             var x = f.x + Math.sin(f.drift) * f.sway;
             if (!f.big && f.y >= VH - pileAt(x)) { deposit(x, f.r); flakes[i] = newFlake(false); continue; }
             if (f.y > H + 8) { flakes[i] = newFlake(false); continue; }
             ctx.globalAlpha = f.a;
-            ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = '#fffaf0'; ctx.fill();
+            ctx.drawImage(flakeSprite, x - f.r * 1.4, f.y - f.r * 1.4, f.r * 2.8, f.r * 2.8);
         }
         ctx.globalAlpha = 1;
         if (now - lastSmooth > 120) { smoothPile(); lastSmooth = now; pileDirty = true; }
