@@ -302,7 +302,8 @@
         return {
             x: Math.random() * W, y: anywhere ? Math.random() * H : -10, big: big,
             r: big ? 4 + Math.random() * 4 : 0.8 + depth * 2.8, vy: big ? 14 + Math.random() * 10 : 18 + depth * 42,
-            drift: Math.random() * Math.PI * 2, sway: 6 + Math.random() * 16, a: big ? 0.16 + Math.random() * 0.14 : 0.35 + depth * 0.55
+            drift: Math.random() * Math.PI * 2, sway: 6 + Math.random() * 16, a: big ? 0.16 + Math.random() * 0.14 : 0.35 + depth * 0.55,
+            vx: 0, uy: 0
         };
     }
     function deposit(x, r) {
@@ -360,12 +361,53 @@
         deer.style.transform = 'translate(' + dState.x.toFixed(1) + 'px,' + (-dState.lift).toFixed(1) + 'px) scaleX(' + dState.dir + ')';
     }
 
+    // ---------- Wind from the mouse (desktop only): flakes near the cursor are blown along its path ----------
+    var wind = { on: window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches, x: -999, y: -999, vx: 0, vy: 0, t: 0, gust: 0 };
+    if (wind.on) {
+        window.addEventListener('pointermove', function (e) {
+            if (e.pointerType && e.pointerType !== 'mouse') return;
+            var now = performance.now(), dtm = Math.max(8, now - wind.t);
+            if (wind.t && now - wind.t < 200) {
+                var k = Math.min(1, dtm / 60);
+                wind.vx += ((e.clientX - wind.x) / dtm * 1000 - wind.vx) * k;
+                wind.vy += ((e.clientY - wind.y) / dtm * 1000 - wind.vy) * k;
+                wind.vx = Math.max(-2600, Math.min(2600, wind.vx));
+                wind.vy = Math.max(-2600, Math.min(2600, wind.vy));
+            }
+            wind.x = e.clientX; wind.y = e.clientY; wind.t = now;
+        }, { passive: true });
+        document.addEventListener('mouseleave', function () { wind.vx = wind.vy = 0; wind.x = wind.y = -999; });
+    }
+    function blow(f, x, dt) {
+        var R = 170, dx = x - wind.x, dy = f.y - wind.y, d2 = dx * dx + dy * dy;
+        if (d2 < R * R) {
+            var w = 1 - Math.sqrt(d2) / R, push = w * w * (f.big ? 4.5 : 7) * dt;
+            f.vx += wind.vx * push;
+            f.uy += wind.vy * push * 0.7;
+            // a little swirl so the snow scatters instead of sliding as a block
+            f.vx += -dy * w * 0.9 * dt * Math.min(1, Math.abs(wind.vx) / 400);
+        }
+    }
+
     function frame(now) {
         var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
         ctx.clearRect(0, 0, W, H);
+        var windy = false;
+        if (wind.on) {
+            var calm = Math.exp(-dt * 6);
+            wind.vx *= calm; wind.vy *= calm;
+            windy = Math.abs(wind.vx) + Math.abs(wind.vy) > 30;
+            wind.gust += (wind.vx * 0.05 - wind.gust) * Math.min(1, dt * 2);
+        }
+        var drag = Math.exp(-dt * 1.4);
         for (var i = 0; i < flakes.length; i++) {
             var f = flakes[i];
-            f.y += f.vy * dt; f.drift += dt * 0.8;
+            if (windy) blow(f, f.x + Math.sin(f.drift) * f.sway, dt);
+            f.vx *= drag; f.uy *= drag;
+            f.x += (f.vx + wind.gust * (0.4 + f.r / 6)) * dt;
+            if (f.x < -40) f.x += W + 80; else if (f.x > W + 40) f.x -= W + 80;
+            f.y += (f.vy + f.uy) * dt; f.drift += dt * 0.8;
+            if (f.y < -60) f.y = -60;
             var x = f.x + Math.sin(f.drift) * f.sway;
             if (!f.big && f.y >= VH - pileAt(x)) { deposit(x, f.r); flakes[i] = newFlake(false); continue; }
             if (f.y > H + 8) { flakes[i] = newFlake(false); continue; }
