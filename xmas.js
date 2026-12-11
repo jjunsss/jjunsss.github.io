@@ -293,7 +293,7 @@
             pile.push(Math.min(src, pileCap));
         }
         pileDirty = true;
-        var want = Math.min(170, Math.round(W * H / 8500));
+        var want = Math.min(360, Math.round(W * H / 4000));
         while (flakes.length < want) flakes.push(newFlake(true));
         flakes.length = want;
     }
