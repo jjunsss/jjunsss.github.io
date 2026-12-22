@@ -153,8 +153,10 @@ footer{padding:0 var(--gut) 36px}.end{min-height:4.4em}.mail{margin:0 0 .3em -.0
 .y{grid-template-columns:minmax(0,1fr)}.y h3{position:static;padding-top:16px}.r h3{padding-top:18px}.r li{padding:12px 0 18px}li{grid-template-columns:minmax(0,1fr) 34%;gap:16px;padding:16px 0 20px}h4{font-size:19px}.au,.ve,.su{font-size:16px}.au{margin-top:.5em}
 #about{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:34px}#about>img{width:62%}.pj{grid-template-columns:minmax(0,1fr);gap:44px;padding-top:40px}.ga button{flex-basis:calc(var(--r)*150px)}
 .end{min-height:5.4em;font-size:52px}.end .fig{bottom:calc(.76em - var(--y)*var(--m));left:calc(100% - 1.5em - var(--x)*var(--m))}.mail{display:block;font-size:clamp(26px,8.6vw,46px);margin-bottom:.5em}
-.fin div{gap:6px 16px}
+.fin{font-size:16px}.fin div{width:100%;justify-content:space-between;gap:6px 10px}
 }
+/* fingers: small links get a taller area to press, the text stays where it is */
+@media(hover:none){.ve{row-gap:6px}.ve a,.ve .ph1{padding:6px 0;margin:-6px 0}.also a,.cr a,.au a,.bio a,.cite a{padding:5px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media print{.hero canvas,.boxes,.ask,.bar,.fig{display:none!important}.hero{height:auto;min-height:0}.hero h1,.top,.foot{position:static}main{padding:0}}
 </style>
