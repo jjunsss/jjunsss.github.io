@@ -1,11 +1,11 @@
-import {Figures} from './figures.js?v=137d1ef3';
-import {RIG} from './rig.js?v=137d1ef3';
+import {Figures} from './figures.js?v=bdd5873e';
+import {RIG} from './rig.js?v=bdd5873e';
 const U=new URLSearchParams(location.search),still=U.has('still'),V=k=>U.get(k)?.split(',').map(Number);
 const hero=document.querySelector('.hero'),c=hero.querySelector('canvas'),say=hero.querySelector('.say'),words=hero.querySelector('.words'),pauseB=hero.querySelector('.pause'),h1=hero.querySelector('h1'),foot=hero.querySelector('.foot'),layer=hero.querySelector('.boxes');
 // the works. Each one is acted out by the figures: name, what you see, venue, link
 const WORK=[,['STAND','Teaching students to stand on their own','ArXiv 2026','https://arxiv.org/abs/2611.33749'],['HumanSkill-4D','“Select the upper clothing while both arms lift”','ArXiv 2026','https://arxiv.org/abs/2610.24452'],['Diffusion-FSCIL','Few-shot learning from diffusion features','ArXiv 2025','https://arxiv.org/abs/2503.23402'],['SDDGR','Learns new classes, still detects the old','CVPR 2024 Highlight','https://arxiv.org/abs/2402.17323'],['Where Is the Bee?','1st place, ECCV 2026 BuzzSpot Challenge','','https://arxiv.org/abs/2608.08580']];
 const ROW=[4,3,5,2,1],NEXT=[1,2,3,4,5],LEN=[0,5.9,4.6,4.6,5.2,6.2],q=Math.PI/180;       // order they were made, order they play, seconds each
-const FOCUS=[0,-1.72,.12,1.34,1.0,0];        // where a phone looks
+const FOCUS=[0,-1.72,.12,1.34,1.0,-1.09];        // where a phone looks
 const HB=RIG.hold,J=RIG.J,PAR=[-1,0,1,2,3,2,5,6,7,2,9,10,11,0,13,14,0,16,17],CATP=[-1,0,0,2,3];
 const hand=(k,b,a,d)=>[J[k][b][0]+a[0]*d,J[k][b][1]+a[1]*d,J[k][b][2]+a[2]*d];
 const person=(k,x,z,yaw,work,o={})=>({k,x,z,yaw:yaw*q,work,rig:J[k],par:PAR,p:[{f:k,J:1,c:o.c||0,cl:o.cl,way:o.way}],...o});
@@ -20,7 +20,7 @@ const CAST=[
  person('shooter',-.86,-1.75,-72,5,{see:0}),
  {k:'cat',x:.80,z:.10,yaw:-.16,work:4,rig:J.cat,par:CATP,see:1,p:[{f:'cat',J:1,c:4,s:.96}]},
  person('child',-1.34,.02,38,1,{c:1,see:.8,way:take}),
- {k:'bee',x:0,z:0,yaw:0,work:5,p:[{f:'bee',c:5,s:.30}]}];
+ {k:'bee',x:0,z:0,yaw:0,work:5,p:[{f:'bee',J:1,c:5,s:.30}]}];
 {const B=CAST[2].p,b=(f,b,t,y,s,m)=>B.push({f,c:3,b,t,r:[y*q,0,0],s,m});
  b('bird',12,hand('birder',12,[-.5,.16,.85],.10),150,.74); b('bird',8,hand('birder',8,[.7,.12,.7],.10),-120,.74); b('bird',5,[J.birder[6][0]-.03,J.birder[6][1]+.055,-.02],-35,.62); b('wing',0,[-.70,1.80,.12],70,.78,1); b('wing',0,[.62,1.60,.05],-62,.70,2);
  CAST[3].p.push({f:'camera',c:0,b:8,t:[(J.shooter[8][0]+J.shooter[12][0])/2+.012,1.585,.262],r:[0,0,0]});}
@@ -39,28 +39,32 @@ function size(){const b=hero.getBoundingClientRect(); if(!b.width)return; w=b.wi
   F.eye=[0,3.4,13]; F.tgt=[0,1,0]; const S=Math.min((feet-head)/1.83,narrow?w/1.9:9e9),dist=Math.hypot(13,2.4); ppm=S; F.fov=2*Math.atan(h/2/(S*dist)); const p=Math.atan2(2.4,13),cz=13*Math.cos(p)+3.4*Math.sin(p),cy=-3.4*Math.cos(p)+13*Math.sin(p); F.off=[0,(h/2-feet-cy/cz*S*dist)*D]; dirty=true; }
 function tell(i){say.innerHTML=i?`<a href="${WORK[i][3]}" target="_blank" rel="noopener">${WORK[i][1]}</a>${WORK[i][2]?`<span class="v">, ${WORK[i][2]}</span>`:''}`:''}
 // ---- one colour, handed on: when a scene is over the bee takes the blue from its figure, carries it to the next one, and it spreads from where the bee touches
-const CLS=[[],[6,1],[2],[3],[4],[]],REACH=[0,9,1.15,2.7,1.05,0],R=new Float32Array(8).fill(-1); let want=0,from=0,phase=0,pt=0,carry=0,d0=1;       // phase: 0 a scene plays, 1 taking the colour, 2 under way
+const CLS=[[],[6,1],[2],[3],[4],[]],REACH=[0,9,1.15,2.7,1.05,0],R=new Float32Array(8).fill(-1); let want=0,from=0,phase=0,pt=0,carry=0;       // phase: 0 a scene plays, 1 taking the colour, 2 under way
 const joint=(k,b,x=0,y=0,z=0)=>{const f=fig[k];if(!f||!f.rig)return null;const j=f.rig[b],M=f.J,o=b*12;x+=j[0];y+=j[1];z+=j[2];const X=M[o]*x+M[o+1]*y+M[o+2]*z+M[o+3],Y=M[o+4]*x+M[o+5]*y+M[o+6]*z+M[o+7],Z=M[o+8]*x+M[o+9]*y+M[o+10]*z+M[o+11],a=Math.cos(f.yaw),q=Math.sin(f.yaw);return[a*X+q*Z+f.x,Y,-q*X+a*Z+f.z]};
 const touch=(i,out)=>(i===1?out?joint('child',4,0,.13,.03):joint('teacher',4,0,.15,.02):i===2?joint('lifter',2,.05,.07,.17):i===3?joint('birder',12,-.02,.17,.05):i===4?joint('cat',1,-.05,.12,0):null)||bee.p.slice();
-const perch=i=>i===1?since<1.7?joint('teacher',4,.02,.36,.06):joint('child',4,.05,.40,.10):i===2?since>2.7&&since<9?joint('lifter',2,.05,.09,.26):joint('lifter',4,.36,.20,.14):i===3?joint('birder',12,-.17,.42,.12):i===4?joint('cat',1,-.18,.44,.10):null;
+const perch=i=>i===1?since<1.35?joint('teacher',4,.02,.36,.06):joint('child',4,.05,.40,.10):i===2?since>2.55&&since<9?joint('lifter',2,.05,.09,.26):joint('lifter',4,.36,.20,.14):i===3?joint('birder',12,-.17,.42,.12):i===4?joint('cat',1,-.18,.44,.10):null;
 const place=(c,p,r)=>{F.T.set([p[0],p[1],p[2],r],c*4);R[c]=r};
 function show(i,soft){ for(const b of words.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.i==i); if(soft){say.style.opacity=0;setTimeout(()=>{tell(want);say.style.opacity=1},190)}else tell(i) }
-function arrive(i){ cur=want=i; since=0; phase=0; const p=touch(i); for(const c of CLS[i])place(c,p,i===1||calm?99:.02); F.S[1]=F.S[2]=F.S[3]=F.S[4]=F.S[6]=1; nx=(NEXT.indexOf(i)+1)%5; next=t+LEN[i]; dirty=true }
-function ask(i,now,soft=true){ if(calm||now){ for(let c=1;c<7;c++)place(c,[0,0,0],-1); from=0;show(i);if(!calm)bee.p=touch(i);arrive(i);if(calm&&ready)still1();return }
-  want=i; if(phase===2)return show(i,soft); show(i,soft); if(phase===1)return;
-  from=cur; phase=1; pt=0; if(from===1){ const p=touch(1,1); place(1,p,Math.min(R[1],1.1)); F.T[27]=R[6]=F.S[6]<.5?-1:Math.min(R[6],1.5) } cur=0; since=0; if(!from||from===5)go() }
-function go(){ phase=2; pt=0; const p=touch(want); d0=Math.max(.3,Math.hypot(p[0]-bee.p[0],p[1]-bee.p[1],p[2]-bee.p[2])); if(want===5)arrive(5) }
+function arrive(i,hit){ cur=want=i; since=0; phase=0; punch=+!!hit; const p=touch(i); if(hit){puff(p);bee.v=[-.2*bee.v[0],.9,.8]} for(const c of CLS[i])place(c,p,i===1||calm?99:.02); F.S[1]=F.S[2]=F.S[3]=F.S[4]=F.S[6]=1; nx=(NEXT.indexOf(i)+1)%5; next=t+LEN[i]; dirty=true }
+function ask(i,now,soft=true){ if(calm||now){ fl=null; for(let c=1;c<7;c++)place(c,[0,0,0],-1); from=0;show(i);if(!calm){bee.p=i===5?home():touch(i);bee.v=[0,0,0]}arrive(i);if(calm&&ready)still1();return }
+  want=i; show(i,soft); if(phase===2)return go(); if(phase===1)return;
+  from=cur; phase=1; pt=0; if(from===1){ const p=touch(1,1); place(1,p,Math.min(R[1],1.1)); F.T[27]=R[6]=F.S[6]<.5?-1:Math.min(R[6],1.5) } cur=0; since=0; pan0=pan; if(!from||from===5)go(); else fly(()=>touch(from,1),TAKE,0) }
+function go(){ phase=2; pt=0; pan0=pan; const to=want===5?home:()=>touch(want),p=to(),d=Math.max(.3,Math.hypot(p[0]-bee.p[0],p[1]-bee.p[1],p[2]-bee.p[2])),T=.54+.18*Math.min(d,2.8); if(want===5)arrive(5); for(let i=0;i<3;i++)bee.v[i]-=.5*(p[i]-bee.p[i])/T; fly(to,T,want===5?0:.9,.20*d,.36*d,1) }
+// the bee's flight: a curve that starts with the speed it has (a short dip backwards first) and meets its goal at full speed, with a bow upwards and towards you
+const TAKE=.24; let fl=null,pan0=0,punch=0; const fly=(to,T,end,up=0,out=0,trip=0)=>{fl={to,T,t:0,a:bee.p.slice(),v:bee.v.slice(),end,up,out,trip}};
+const home=()=>{const T=t*.55;return[-1.44+.07*Math.sin(T*2.1),1.48+.05*Math.sin(T*3.1+1),-1.35+.08*Math.cos(T*1.7)]};
 // how far the colour reaches, class by class
-function colour(dt){ const on=CLS[cur]; for(const c of[1,2,3,4,6]){ const w=c===6?1:c; if(on.includes(c)){ if(c===2)R[c]=REACH[2]*(since<2.6?ss(13,52,lift.a):ss(20,64,lift.a))-.02; else if(w!==1)R[c]=Math.min(REACH[w],R[c]+dt*REACH[w]/(c===3?.55:.85)) } else if(R[c]>-1){ if(R[c]>3)R[c]=3; R[c]-=dt*(REACH[Math.min(w,4)]>3?1.1:REACH[w])/.36; if(R[c]<-.1)R[c]=-1 } F.T[c*4+3]=R[c] }
-  const full=phase>0?(from&&from!==5&&phase===1?ss(.1,.34,pt):1):cur===5?1:cur===2&&since>2.9?1-ss(20,64,lift.a):0; carry+=(full-carry)*(1-Math.exp(-dt*(phase?14:7))); F.S[5]=carry; F.T.set([0,0,0,99],20); F.B[7]=1;
-  if(phase===1&&(pt+=dt)>.42)go(); else if(phase===2){ pt+=dt; const p=touch(want),e=Math.hypot(p[0]-bee.p[0],p[1]-bee.p[1],p[2]-bee.p[2]); if(e<.085||pt>2)arrive(want) } }
+function colour(dt){ const on=CLS[cur]; for(const c of[1,2,3,4,6]){ const w=c===6?1:c; if(on.includes(c)){ if(c===2)R[c]=since<2.4?Math.max(punch*.36*ss(0,.16,since),REACH[2]*ss(13,46,lift.a))-.02:REACH[2]*ss(20,64,lift.a)-.02; else if(w!==1)R[c]=Math.min(REACH[w],R[c]+dt*REACH[w]/(c===3?.40:.50)) } else if(R[c]>-1){ if(R[c]>3)R[c]=3; R[c]-=dt*(REACH[Math.min(w,4)]>3?1.1:REACH[w])/.24; if(R[c]<-.1)R[c]=-1 } F.T[c*4+3]=R[c] }
+  const full=phase>0?(from&&from!==5&&phase===1?ss(.06,.22,pt):1):cur===5?1:cur===2&&since>2.7?1-ss(20,64,lift.a):0; carry+=(full-carry)*(1-Math.exp(-dt*(phase?14:7))); F.S[5]=carry; F.T.set([0,0,0,99],20); F.B[7]=1;
+  if(phase===1&&(pt+=dt)>TAKE)go() }
 // pollen: what falls off on the way
-const N=170,grain=Array.from({length:N},()=>({a:9,l:1,p:[0,0,0],v:[0,0,0],s:.005})); let dust=null,gi=0,owe=0,alive=false;
-function pollen(dt){ if(!dust)return; const v=Math.hypot(...bee.v); if(carry>.6&&v>.35&&(phase===2||cur===5&&since<1.4)){ for(owe+=dt*105;owe>1;owe--){const g=grain[gi=(gi+1)%N],n=()=>Math.random()-.5;g.a=0;g.l=.8+Math.random()*.6;g.s=.0034+.0042*Math.random();for(let i=0;i<3;i++){g.p[i]=bee.p[i]+n()*.05;g.v[i]=bee.v[i]*.10+n()*.16}} alive=true }
+const N=230,grain=Array.from({length:N},()=>({a:9,l:1,p:[0,0,0],v:[0,0,0],s:.005})); let dust=null,gi=0,owe=0,alive=false;
+const puff=p=>{for(let n=0;n<42;n++){const g=grain[gi=(gi+1)%N],a=Math.random()*6.283,u=Math.random()*2-1,q=Math.sqrt(1-u*u),v=.25+.55*Math.random();g.a=0;g.l=.45+Math.random()*.5;g.s=.004+.0045*Math.random();g.p=p.slice();g.v=[q*Math.cos(a)*v,u*v+.25,Math.abs(q*Math.sin(a))*v+.15]}alive=true};
+function pollen(dt){ if(!dust)return; const v=Math.hypot(...bee.v); if(carry>.6&&v>.35&&fl?.trip){ for(owe+=dt*v*88;owe>1;owe--){const g=grain[gi=(gi+1)%N],n=()=>Math.random()-.5;g.a=0;g.l=.8+Math.random()*.6;g.s=.0034+.0042*Math.random();for(let i=0;i<3;i++){g.p[i]=bee.p[i]+n()*.05;g.v[i]=bee.v[i]*.10+n()*.16}} alive=true }
   if(!alive)return; alive=false; for(let i=0;i<N;i++){const g=grain[i]; if(g.a<g.l){g.a+=dt;g.v[1]-=.42*dt;for(let k=0;k<3;k++)g.p[k]+=g.v[k]*dt;alive=true} dust.put(i,g.p[0],Math.max(.004,g.p[1]),g.p[2],g.s,g.a<g.l?.95*Math.pow(1-g.a/g.l,.8):0)} dust.dust.x=bee.p[0];dust.dust.z=bee.p[2];dust.send() }
 // reduced motion: jump to the end of a scene, nothing moves
 const sun=(turn,el)=>{const az=-2.16+turn;F.L=[Math.cos(el)*Math.sin(az),Math.sin(el),Math.cos(el)*Math.cos(az)]};
-const view=i=>{const half=w/ppm/2;return half<2.2?cl(i===5?bee.p[0]+.35:FOCUS[i],Math.min(0,half-2.72),Math.max(0,2.62-half)):0};
+const view=i=>{const half=w/ppm/2;return half<2.2?cl(FOCUS[i],Math.min(0,half-2.72),Math.max(0,2.62-half)):0};
 function still1(){since=9;pan=F.eye[0]=F.tgt[0]=view(cur||want||1);sun(0,.67);F.fpk=null;if(fig.bee)fig.bee.yaw=-1.05;F.G.fill(1);live(0);for(let c=1;c<7;c++)F.T[c*4+3]=CLS[cur].includes(c)?99:-1;F.S[5]=+(cur===5);F.T.set([0,0,0,99],20);F.S[6]=0;for(const f of F.figs)if(f.rig)F.settle(f)}
 // the opening is over: every work has arrived
 function open(){born=1e3;F.B.fill(0);F.B[7]=1;F.G.fill(1);for(const x of words.querySelectorAll('button')){x.classList.add('in');x.classList.remove('new')}}
@@ -77,23 +81,33 @@ const lift={a:14,down:1}; let held=0,low=0,gone=1; const bee={p:[-1.55,1.62,-1.5
 function live(dt){ // breathing, glances and the five scenes
   const s=since,to=(x,y,k)=>calm||!dt?y:x+(y-x)*(1-Math.exp(-dt*k));
   // teaching to stand: down on bent knees, hands held; the colour flows over while the child gets up; then the hands let go
-  { const on=cur===1; low=to(low,on?1-ss(1.35,2.7,s):phase===2&&want===1?1:0,on?16:5.5); held=to(held,on?ss(1.35,2.7,s)*(1-ss(3.15,3.85,s)):0,on?16:5.5); F.flow=on&&s<3.2?-.12+1.2*ss(0,1.35,s)+1.25*ss(1.25,2.9,s):99; if(on)F.S[6]=1-ss(3.2,4.1,s); }
-  { const a=cur===2?calm?2.4:s:9,up=ss(.15,1.75,a)*(1-ss(2.95,4.25,a)); lift.a=to(lift.a,14+76*up,cur===2?18:6); }
+  { const on=cur===1; low=to(low,on?1-ss(1.1,2.25,s):phase===2&&want===1?1:0,on?16:7); held=to(held,on?ss(1.1,2.25,s)*(1-ss(2.7,3.4,s)):0,on?16:7); F.flow=on&&s<2.75?-.12+1.2*ss(0,1.0,s)+1.25*ss(.95,2.4,s):99; if(on)F.S[6]=1-ss(2.75,3.6,s); }
+  { const a=cur===2?calm?2.4:s:9,up=ss(.05,1.3,a)*(1-ss(2.75,4.0,a)); lift.a=to(lift.a,14+76*up,cur===2?18:6); }
   if(cur===3)gone=s<.55?1-.93*ss(0,.55,s):.07+.93*Math.pow(cl((s-.75)/2.1),.8); else gone=to(gone,1,6);
+  const nod=punch&&!calm&&s<1.4?Math.exp(-4.6*s)*Math.sin(12.5*s):0;      // what the bee hits gives way a little
   for(const f of F.figs){ if(!f.rig)continue; const k=f.k,R=f.q,e=f.x*2.7+f.z; R.fill(0); f.root.fill(0);
+    if(nod){if(k==='lifter'&&cur===2){add(f,1,-.05*nod,0,0);add(f,2,-.13*nod,0,0);add(f,4,.12*nod,0,0)}if(k==='birder'&&cur===3){add(f,10,0,0,.16*nod);add(f,2,0,0,.03*nod)}if(k==='cat'&&cur===4)add(f,1,0,0,.30*nod);if(k==='teacher'&&cur===1){add(f,4,.20*nod,0,0);add(f,2,.05*nod,0,0)}}
     if(k==='cat'){ add(f,2,.10*Math.sin(t*.9),0,.05*Math.sin(t*.7+1)); add(f,3,.16*Math.sin(t*.9-.6),0,.07*Math.sin(t*.7)); add(f,4,.24*Math.sin(t*.9-1.2),0,.10*Math.sin(t*.7-.8)); add(f,1,f.ly*0,f.lx*.8,f.ly*.4+.03*Math.sin(t*.6)); }
     else { const br=Math.sin(t*1.55+e),sw=Math.sin(t*.43+e*2); add(f,1,-.006*br,0,.010*sw); add(f,2,-.012*br,.02*Math.sin(t*.31+e),-.006*sw); add(f,5,0,0,.014*br); add(f,9,0,0,-.014*br); add(f,3,.01*br+f.ly*.35,f.lx*.35,0); add(f,4,f.ly*.45+.012*Math.sin(t*.7+e),f.lx*.45+.03*Math.sin(t*.37+e*3),.01*sw); add(f,2,0,f.lx*.20,0); add(f,6,.012*br,0,.010*sw); add(f,10,.012*br,0,.010*sw); }
     if(k==='teacher'){mixin(f,HB.teacher,held);mixin(f,HB.teacherLow,low); const g=1-held-low; add(f,7,0,.05*g*Math.sin(t*1.3),0)}
-    if(k==='child'){mixin(f,HB.child,held);mixin(f,HB.childLow,low);for(let i=0;i<3;i++)f.root[i]=HB.root[i]*low; const g=(1-held-low)*(cur===1?.35+.75*Math.exp(-cl(s-4.2,0,9)*.5):.35); const a=Math.sin(t*3.1)*g,b=Math.sin(t*2.3+1)*g; add(f,0,.03*b,0,.055*a); add(f,1,-.02*b,0,-.04*a); add(f,6,0,.05*b,.16*a+.05*b); add(f,10,0,-.05*b,.16*a-.05*b); add(f,7,0,0,.10*a); add(f,11,0,0,.10*a)}
+    if(k==='child'){mixin(f,HB.child,held);mixin(f,HB.childLow,low);for(let i=0;i<3;i++)f.root[i]=HB.root[i]*low; const g=(1-held-low)*(cur===1?.35+.75*Math.exp(-cl(s-3.75,0,9)*.5):.35); const a=Math.sin(t*3.1)*g,b=Math.sin(t*2.3+1)*g; add(f,0,.03*b,0,.055*a); add(f,1,-.02*b,0,-.04*a); add(f,6,0,.05*b,.16*a+.05*b); add(f,10,0,-.05*b,.16*a-.05*b); add(f,7,0,0,.10*a); add(f,11,0,0,.10*a)}
     if(k==='lifter'){const d=(lift.a-80)*q; add(f,6,0,0,d*.86);add(f,5,0,0,d*.14);add(f,10,0,0,-d*.86);add(f,9,0,0,-d*.14); add(f,7,0,0,-.10*Math.sin((lift.a-14)/76*Math.PI));add(f,11,0,0,.10*Math.sin((lift.a-14)/76*Math.PI)); add(f,4,-.10*(lift.a-14)/76,0,0)}
     fk(f); }
   // the bee: wanders during the opening, waits next to the figure that has the colour, carries it over, or is itself what the scene is about
-  { const f=fig.bee,T=t*.55,B=bee; if(f){ let a=null,k=5; const free=()=>[-.2+1.75*Math.sin(T*.42),1.86+.20*Math.sin(T*1.1),-.9+.5*Math.cos(T*.6)];
-      if(phase===1){a=touch(from,1);k=34} else if(phase===2){ a=touch(want); const e=Math.hypot(a[0]-B.p[0],a[1]-B.p[1],a[2]-B.p[2]),x=cl(1-e/d0),u=1.7*Math.sin(Math.PI*x)*(1-x); a=[a[0]+.05*Math.sin(t*11)*u,a[1]+.24*d0*u+.04*Math.sin(t*8.3)*u,a[2]+.42*u]; k=9+13*ss(0,.55,pt) }
-      else if(cur===5){a=[-1.44+.09*Math.sin(T*2.1),1.48+.06*Math.sin(T*3.1+1),-1.35+.10*Math.cos(T*1.7)];if(since<1.3)a[2]+=1.75*(1-ss(.6,1.3,since));k=5.5} else if(cur){a=perch(cur);if(a){a[0]+=.05*Math.sin(t*1.7);a[1]+=.035*Math.sin(t*2.3+1);a[2]+=.04*Math.cos(t*1.3)}k=9} a=a||free();
-      const d=2*Math.sqrt(k)*(phase===2?.94:1); for(let i=0;i<3;i++){B.v[i]+=((a[i]-B.p[i])*k-B.v[i]*d)*dt;B.p[i]+=B.v[i]*dt}
-      const j=[.012*Math.sin(t*23),.014*Math.sin(t*29),.010*Math.sin(t*19)]; f.x=B.p[0]+j[0]; f.z=B.p[2]+j[2]; const v=Math.hypot(B.v[0],B.v[2]),g=cur===5&&!phase?-1.05+.25*Math.sin(t*.8):v>.12?Math.atan2(B.v[0],B.v[2]):f.yaw; let z=(g-f.yaw)%6.2832;if(z>3.1416)z-=6.2832;if(z<-3.1416)z+=6.2832;f.yaw+=z*(1-Math.exp(-dt*(phase===2?9:3)));
-      const M=f.J,p=-.25-.2*cl(v/2),q=1+.45*carry*(cur===5?0:1); M[0]=q;M[5]=Math.cos(p)*q;M[6]=-Math.sin(p)*q;M[9]=Math.sin(p)*q;M[10]=Math.cos(p)*q;M[7]=B.p[1]+j[1];f.sk=null } }
+  { const f=fig.bee,T=t*.55,B=bee,v0=[B.v[0],B.v[2]]; let hit=false;
+    if(fl){ if(dt){ const L=fl; L.t+=dt; const u=Math.min(1,L.t/L.T),b=L.to(),uu=u*u,U=uu*u,h=[2*U-3*uu+1,(U-2*uu+u)*L.T,3*uu-2*U,U-uu],n=Math.sin(Math.PI*u),W=Math.sin(4.7*u)*n*.05*L.trip;
+        for(let k=0;k<3;k++){const p=h[0]*L.a[k]+h[1]*L.v[k]+h[2]*b[k]+h[3]*L.end*(b[k]-L.a[k])+(k===1?L.up*n+W:k===2?L.out*n:0);B.v[k]=(p-B.p[k])/dt;B.p[k]=p} if(u>=1){fl=null;hit=phase===2} } }
+    else { let a=cur===5?home():cur?perch(cur):null; const k=cur===5?6:cur&&punch&&since<.9?20:9; if(a&&cur!==5){a[0]+=.05*Math.sin(t*1.7);a[1]+=.035*Math.sin(t*2.3+1);a[2]+=.04*Math.cos(t*1.3)} a=a||[-.2+1.75*Math.sin(T*.42),1.86+.20*Math.sin(T*1.1),-.9+.5*Math.cos(T*.6)];
+      const d=2*Math.sqrt(k); for(let i=0;i<3;i++){B.v[i]+=((a[i]-B.p[i])*k-B.v[i]*d)*dt;B.p[i]+=B.v[i]*dt} }
+    if(f){ const air=!!fl?.trip,v=Math.hypot(B.v[0],B.v[2]),g=cur===5&&!air?-1.05+.25*Math.sin(t*.8):v>.14?Math.atan2(B.v[0],B.v[2]):f.yaw; let z=(g-f.yaw)%6.2832;if(z>3.1416)z-=6.2832;if(z<-3.1416)z+=6.2832;const y=z*(1-Math.exp(-dt*(air?13:3)));f.yaw+=y;
+      // it leans into the flight and into its turns, stretches a little with the speed, and beats its wings
+      const V=cl((Math.hypot(...B.v)-.5)/2.8),e=1-Math.exp(-dt*12); f.roll=(f.roll||0)+((dt&&air?cl(-y/dt*.10,-.7,.7):0)-(f.roll||0))*e; f.lean=(f.lean??.25)+(.25+.42*V-(f.lean??.25))*e; f.beat=(f.beat||0)+Math.min(dt*6.283*(air?21:15),2.3);
+      const M=f.J,p=-f.lean,q=1+.45*carry*(cur===5?0:1),l=1+.26*V*(air?1:0),x=q/Math.sqrt(l),cp=Math.cos(p),sp=Math.sin(p),cr=Math.cos(f.roll),sr=Math.sin(f.roll),A=[cr*x,-sr*x,0,cp*sr*x,cp*cr*x,-sp*q*l,sp*sr*x,sp*cr*x,cp*q*l];
+      f.x=B.p[0]+.004*Math.sin(t*9.1); f.z=B.p[2]+.004*Math.sin(t*7.9); const Y=B.p[1]+.006*Math.sin(t*11.7);
+      for(let b=0;b<3;b++){ const a=b?(b===1?1:-1)*(-.30+.52*Math.sin(f.beat)):0,cw=Math.cos(a),sw=Math.sin(a),hx=b?(b===1?.0123:-.0123):0,hy=b?-.0135:0,dx=hx-(cw*hx-sw*hy),dy=hy-(sw*hx+cw*hy),o=b*12;      // 0 body, 1 and 2 the wings, turning at their roots
+        for(let r=0;r<3;r++){const a0=A[r*3],a1=A[r*3+1];M[o+r*4]=a0*cw+a1*sw;M[o+r*4+1]=-a0*sw+a1*cw;M[o+r*4+2]=A[r*3+2];M[o+r*4+3]=a0*dx+a1*dy+(r===1?Y:0)} }
+      f.sk=null }
+    if(hit)arrive(want,1) }
 }
 // ---- detection boxes, drawn by the page over the canvas
 const boxes=[]; function box(name,g,part){const e=document.createElement('div');e.innerHTML=`<span>${name}</span>`;layer.append(e);const b={e,g,part,on:0,r:null};boxes.push(b);return b}
@@ -115,11 +129,11 @@ let turnAt=0; function step(dt){ t+=dt; since+=dt; let busy=learn(dt);
   if(calm||paused)return busy;
   if(cur&&!phase&&t>next&&t>hold&&ready)ask(NEXT[nx]);
   sun(.24*Math.sin(t*.12)-lean*.34,.2+.47*(1-Math.pow(1-cl(t/2.6),3)));
-  const half=w/ppm/2,narrow=half<2.2,see=(phase?want:cur)||(born<T0?2:ARR[cl(Math.floor((born-T0)/GAP),0,4)]); const goal=view(see)+(narrow?tug:0); pan+=(goal-pan)*(1-Math.exp(-dt*(tug?14:cur?1.7:3.2)));
+  const half=w/ppm/2,narrow=half<2.2,see=(phase?want:cur)||(born<T0?2:ARR[cl(Math.floor((born-T0)/GAP),0,4)]); let goal=view(see)+(narrow?tug:0),rate=tug?14:cur?2.4:3.2; if(narrow&&(phase||fl?.trip)){const g=view(want);goal=pan0+(g-pan0)*(fl?.trip?ss(.06,1.2,fl.t/fl.T):.05);rate=fl?.trip?13:5} pan+=(goal-pan)*(1-Math.exp(-dt*rate));
   lean+=((t-tiltAt<2.5?-tiltX:px!==null&&narrow?-px*.7:narrow?.45*Math.sin(t*.42):0)-lean)*(1-Math.exp(-dt*4));
-  const down=scrollY/h,auto=pan+Math.max(2,half)*Math.sin(t*.29),gx=phase===2?bee.p[0]:px===null?auto:pan+px*half*(narrow?2.4:1),gy=(phase===2?bee.p[1]:px===null?1.55:2.4-py*2.2)-3.2*cl(down*1.6); // eyes on the bee when it flies, down when the page moves on
-  for(const f of F.figs){ if(!f.rig)continue; const a=cl(Math.atan2(gx-f.x,3.2-f.z)-f.yaw,-1.05,1.05)*f.see,b=cl((1.5-gy)*.22,-.35,.35)*f.see,k=1-Math.exp(-dt*(1.9+.7*Math.sin(f.x*5))); f.lx+=(a-f.lx)*k; f.ly+=(b-f.ly)*k }
-  { const k=narrow?lean*.24:cl(gx,-3,3)*.05; F.eye[0]+=(pan+k*2.2-F.eye[0])*(1-Math.exp(-dt*3)); F.tgt[0]=pan+(F.eye[0]-pan)*.16; }
+  const down=scrollY/h,auto=pan+Math.max(2,half)*Math.sin(t*.29),air=!!fl?.trip,gx=air?bee.p[0]:px===null?auto:pan+px*half*(narrow?2.4:1),gy=(air?bee.p[1]:px===null?1.55:2.4-py*2.2)-3.2*cl(down*1.6); // eyes on the bee when it flies, down when the page moves on
+  for(const f of F.figs){ if(!f.rig)continue; const a=cl(Math.atan2(gx-f.x,3.2-f.z)-f.yaw,-1.05,1.05)*f.see,b=cl((1.5-gy)*.22,-.35,.35)*f.see,k=1-Math.exp(-dt*(1.9+.7*Math.sin(f.x*5))*(air?2.4:1)); f.lx+=(a-f.lx)*k; f.ly+=(b-f.ly)*k }
+  { const k=narrow?lean*.24:cl(gx,-3,3)*.05; F.eye[0]+=(pan+k*2.2-F.eye[0])*(1-Math.exp(-dt*(narrow&&air?5:3))); F.tgt[0]=pan+(F.eye[0]-pan)*.16; }
   live(dt); colour(dt); pollen(dt); F.G[3]=born<1e2?F.G[3]:gone; 
   // two figures per frame get their depth order refreshed
   for(let i=0;i<2&&F.figs.length;i++){const f=F.figs[turnAt++%F.figs.length];if(f.rig)F.settle(f)}
