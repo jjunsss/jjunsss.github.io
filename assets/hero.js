@@ -1,5 +1,5 @@
-import {Figures} from './figures.js?v=9cc0ca7b';
-import {RIG} from './rig.js?v=9cc0ca7b';
+import {Figures} from './figures.js?v=098f7d29';
+import {RIG} from './rig.js?v=098f7d29';
 const U=new URLSearchParams(location.search),still=U.has('still'),V=k=>U.get(k)?.split(',').map(Number);
 const hero=document.querySelector('.hero'),c=hero.querySelector('canvas'),say=hero.querySelector('.say'),words=hero.querySelector('.words'),pauseB=hero.querySelector('.pause'),h1=hero.querySelector('h1'),foot=hero.querySelector('.foot'),layer=hero.querySelector('.boxes');
 // the works. Each one is acted out by the figures: name, what you see, venue, link
@@ -25,7 +25,7 @@ const CAST=[
  b('bird',12,hand('birder',12,[-.5,.16,.85],.10),150,.74); b('bird',8,hand('birder',8,[.7,.12,.7],.10),-120,.74); b('bird',5,[J.birder[6][0]-.03,J.birder[6][1]+.055,-.02],-35,.62); b('wing',0,[-.70,1.80,.12],70,.78,1); b('wing',0,[.62,1.60,.05],-62,.70,2);
  CAST[3].p.push({f:'camera',c:0,b:8,t:[(J.shooter[8][0]+J.shooter[12][0])/2+.012,1.585,.262],r:[0,0,0]});}
 const mq=matchMedia('(prefers-reduced-motion:reduce)'); let calm=mq.matches,paused=false;
-words.innerHTML=ROW.map(i=>`<button type="button" aria-pressed="false" data-i="${i}">${WORK[i][0]}</button>`).join(' '); const W=i=>words.querySelector(`[data-i="${i}"]`);
+if(!words.children.length)words.innerHTML=ROW.map(i=>`<button type="button" aria-pressed="false" data-i="${i}">${WORK[i][0]}</button>`).join(' '); const W=i=>words.querySelector(`[data-i="${i}"]`);
 // anything missing or broken (WebGL2, DecompressionStream, the network, the driver): a still picture takes the place of the figures
 let F,off=false; const flat=e=>{ if(off)return; off=true; hero.classList.add('flat'); const i=hero.querySelector('.poster'); i.src=i.dataset.src; if(e)console.warn('figures: still picture shown,',e.message||e) };
 const NIGHT=document.documentElement.classList.contains('night');       // a dark room: the figures are lit from above and stand in a pool of light
