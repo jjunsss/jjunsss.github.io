@@ -1,5 +1,5 @@
-import {Figures} from './figures.js?v=bdd5873e';
-import {RIG} from './rig.js?v=bdd5873e';
+import {Figures} from './figures.js?v=9cc0ca7b';
+import {RIG} from './rig.js?v=9cc0ca7b';
 const U=new URLSearchParams(location.search),still=U.has('still'),V=k=>U.get(k)?.split(',').map(Number);
 const hero=document.querySelector('.hero'),c=hero.querySelector('canvas'),say=hero.querySelector('.say'),words=hero.querySelector('.words'),pauseB=hero.querySelector('.pause'),h1=hero.querySelector('h1'),foot=hero.querySelector('.foot'),layer=hero.querySelector('.boxes');
 // the works. Each one is acted out by the figures: name, what you see, venue, link
@@ -97,7 +97,7 @@ function live(dt){ // breathing, glances and the five scenes
   { const f=fig.bee,T=t*.55,B=bee,v0=[B.v[0],B.v[2]]; let hit=false;
     if(fl){ if(dt){ const L=fl; L.t+=dt; const u=Math.min(1,L.t/L.T),b=L.to(),uu=u*u,U=uu*u,h=[2*U-3*uu+1,(U-2*uu+u)*L.T,3*uu-2*U,U-uu],n=Math.sin(Math.PI*u),W=Math.sin(4.7*u)*n*.05*L.trip;
         for(let k=0;k<3;k++){const p=h[0]*L.a[k]+h[1]*L.v[k]+h[2]*b[k]+h[3]*L.end*(b[k]-L.a[k])+(k===1?L.up*n+W:k===2?L.out*n:0);B.v[k]=(p-B.p[k])/dt;B.p[k]=p} if(u>=1){fl=null;hit=phase===2} } }
-    else { let a=cur===5?home():cur?perch(cur):null; const k=cur===5?6:cur&&punch&&since<.9?20:9; if(a&&cur!==5){a[0]+=.05*Math.sin(t*1.7);a[1]+=.035*Math.sin(t*2.3+1);a[2]+=.04*Math.cos(t*1.3)} a=a||[-.2+1.75*Math.sin(T*.42),1.86+.20*Math.sin(T*1.1),-.9+.5*Math.cos(T*.6)];
+    else { let a=cur===5?home():cur?perch(cur):null; const k=cur===5?6:cur&&punch&&since<.9?20:9; if(a&&cur!==5){a[0]+=.05*Math.sin(t*1.7);a[1]+=.035*Math.sin(t*2.3+1);a[2]+=.04*Math.cos(t*1.3)} a=a||[w/ppm<4.4?pan+.10+.52*Math.sin(t*.8):-.2+1.75*Math.sin(T*.42),1.86+.20*Math.sin(T*1.1),-.9+.5*Math.cos(T*.6)];      // on a phone it keeps you company while the figures arrive
       const d=2*Math.sqrt(k); for(let i=0;i<3;i++){B.v[i]+=((a[i]-B.p[i])*k-B.v[i]*d)*dt;B.p[i]+=B.v[i]*dt} }
     if(f){ const air=!!fl?.trip,v=Math.hypot(B.v[0],B.v[2]),g=cur===5&&!air?-1.05+.25*Math.sin(t*.8):v>.14?Math.atan2(B.v[0],B.v[2]):f.yaw; let z=(g-f.yaw)%6.2832;if(z>3.1416)z-=6.2832;if(z<-3.1416)z+=6.2832;const y=z*(1-Math.exp(-dt*(air?13:3)));f.yaw+=y;
       // it leans into the flight and into its turns, stretches a little with the speed, and beats its wings
