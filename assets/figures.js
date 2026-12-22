@@ -36,6 +36,7 @@ uniform vec2 uV; uniform vec3 uL; uniform mat4 uSM; uniform highp sampler2DShado
 uniform vec4 uT[8]; uniform float uBl[8]; uniform float uS[8]; uniform float uFl; uniform vec3 uTone[3]; uniform vec3 uInk[3]; uniform float uLoc,uKey,uFill,uLift; uniform vec2 uAmb; uniform vec3 uL2;
 out vec2 vq; out vec4 vc;
 float lit(vec3 p){vec4 s=uSM*vec4(p,1.);vec3 c=s.xyz*.5+.5;float r=0.;const vec2 k[6]=vec2[6](vec2(.0,.0),vec2(.9,.3),vec2(-.4,.8),vec2(-.8,-.5),vec2(.5,-.8),vec2(.1,-.35));for(int i=0;i<6;i++)r+=textureLod(uSh,vec3(c.xy+k[i]*.0022,c.z),0.);return r/6.;}
+float pow2(float x){return x*x;}
 vec3 ramp(vec3 c[3],float t){return t<.5?mix(c[0],c[1],t*2.):mix(c[1],c[2],t*2.-1.);}
 void main(){
   Sp s=fetch(aId);
@@ -50,14 +51,14 @@ void main(){
   vec2 a1=vec2(uP.x*(A[1].x-A[1].z*c.x*iz),uP.y*(A[1].y-A[1].z*c.y*iz))*iz*k;
   vec2 a2=vec2(uP.x*(A[2].x-A[2].z*c.x*iz),uP.y*(A[2].y-A[2].z*c.y*iz))*iz*k;
   float xx=a0.x*a0.x+a1.x*a1.x+a2.x*a2.x+.12, yy=a0.y*a0.y+a1.y*a1.y+a2.y*a2.y+.12, xy=a0.x*a0.y+a1.x*a1.y+a2.x*a2.y;
-  float m=.5*(xx+yy), r=length(vec2(.5*(xx-yy),xy)), l1=m+r, l2=max(m-r,.02);
+  float m=.5*(xx+yy), r=length(vec2(.5*(xx-yy),xy)), l1=min(m+r,pow2(uP.x*iz*.10)), l2=clamp(m-r,.02,l1);
   vec2 e=abs(xy)>1e-4?normalize(vec2(xy,l1-xx)):(xx>=yy?vec2(1,0):vec2(0,1));
   vec2 q=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*2.-1.; vq=q*2.5;
   vec2 px=vec2(c.x,c.y)*uP.xy*iz+uP.zw+(e*sqrt(l1)*vq.x+vec2(-e.y,e.x)*sqrt(l2)*vq.y);
   gl_Position=vec4(px/uV*2.,0.,1.);
   // plaster shading, one value per splat
   vec3 V=normalize(uE-p); float nl=dot(s.n,uL); float sh=lit(p+s.n*uLift+uL*.012);
-  float key=max(nl*.9+.1,0.)*sh; float mod_=max(dot(s.n,uL2)*.72+.28,0.); mod_*=mod_; float sky=.5+.5*s.n.y; float rim=pow(1.-max(dot(s.n,V),0.),3.);
+  float key=max(nl*.9+.1,0.)*sh; float mod_=max(dot(s.n,uL2)*.72+.28,0.); mod_*=mod_; float sky=.5+.5*s.n.y; float rim=clamp(1.-dot(s.n,V),0.,1.); rim*=rim*rim;
   float ao=s.ao*s.ao; float amb=ao*(uAmb.x+uAmb.y*sky)+rim*.05*ao;
   float I=(key*uKey+mod_*uFill*ao+amb)*exp(s.loc*uLoc)*mix(.55,1.,s.cr);
   vec3 pl=ramp(uTone,clamp(I,0.,1.)); vec3 bl=ramp(uInk,clamp(I*.94+rim*.12+edge*.45,0.,1.));
@@ -100,31 +101,34 @@ const VSB = VSQ;
 const FSB = `#version 300 es
 precision highp float; uniform sampler2D uTx; uniform vec2 uV; out vec4 o; void main(){vec2 u=gl_FragCoord.xy/uV,d=1.35/vec2(textureSize(uTx,0)); vec4 s=vec4(0.); float w=0.; for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){float k=exp(-.28*float(x*x+y*y)); s+=k*texture(uTx,u+vec2(x,y)*d); w+=k;} o=s/w;}`;
 
+const RING=4;
 export class Figures{
   constructor(canvas,o={}){
     const gl=this.gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:!!o.keep}); if(!gl)throw Error('no webgl2');
-    this.c=canvas; this.figs=[]; this.N=0; this.cap=o.cap||160000; const H=Math.ceil(this.cap/1024);
+    this.c=canvas; this.figs=[]; this.N=0;
     // compile off the main thread where the browser can: read results only once the driver says it is done
     const par=gl.getExtension('KHR_parallel_shader_compile'),jobs=[];
     const pr=(v,f)=>{const p=gl.createProgram(),q={p,u:{}},sh=[];for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h);sh.push(h)}gl.linkProgram(p);jobs.push({p,done:()=>{if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(sh.map(h=>gl.getShaderInfoLog(h)||'').join('')+gl.getProgramInfoLog(p));for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name.replace('[0]','');q.u[a]=gl.getUniformLocation(p,a)}}});return q};
     this.ready=async()=>{for(const j of jobs){while(par&&!gl.getProgramParameter(j.p,par.COMPLETION_STATUS_KHR))await new Promise(r=>setTimeout(r,8));j.done();await 0} this.ok=true};
     this.pr=pr; this.P={s:pr(VS,FS),d:pr(VSH,FSH)}; if(!o.wall)Object.assign(this.P,{f:pr(VSF,FSF),g:pr(VSQ,FSG),b:pr(VSB,FSB)});
     const tex=(ifmt,w,h,fmt,type,flt)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,ifmt,w,h);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,flt);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return t};
-    this.tex=tex; this.T0=tex(gl.RGBA32UI,1024,H,0,0,gl.NEAREST); this.T1=tex(gl.RG32UI,1024,H,0,0,gl.NEAREST);
+    this.tex=tex;
     this.SR=o.shadow||1536; this.sh=tex(gl.DEPTH_COMPONENT24,this.SR,this.SR,0,0,gl.LINEAR); 
     this.sc=gl.createSampler(); for(const[k,v]of[[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.samplerParameteri(this.sc,k,v);
     this.sn=gl.createSampler(); for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.samplerParameteri(this.sn,k,v);
     const fb=(t,at)=>{const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,at,gl.TEXTURE_2D,t,0);return f};
     this.fsh=fb(this.sh,gl.DEPTH_ATTACHMENT); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
     this.fw=768;this.fh=384;this.fp=tex(gl.RGBA8,this.fw,this.fh,0,0,gl.LINEAR);this.ffp=fb(this.fp,gl.COLOR_ATTACHMENT0);
-    this.fb=fb; this.idx=new Uint32Array(this.cap); this.vb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,this.vb); gl.bufferData(gl.ARRAY_BUFFER,this.idx.byteLength,gl.DYNAMIC_DRAW);
-    this.va=gl.createVertexArray(); this.ev=gl.createVertexArray(); this.cnt=new Uint32Array(4096); this.key=new Uint16Array(this.cap);
+    this.fb=fb;
+    this.va=gl.createVertexArray(); this.ev=gl.createVertexArray(); this.cnt=new Uint32Array(4096); this.key=new Uint16Array(0);
     this.eye=[0,2,12]; this.tgt=[0,1,0]; this.fov=.35; this.L=[-.6,.6,.5]; this.T=new Float32Array(32).fill(-1); this.off=[0,0]; this.G=new Float32Array(8).fill(1); this.B=new Float32Array(8); this.flow=99; this.M=new Float32Array(24); this.S=new Float32Array(8).fill(1); this.I=new Float32Array(228); for(let i=0;i<19;i++){this.I[i*12]=this.I[i*12+5]=this.I[i*12+10]=1}
     this.opt={shade:[.06,.07,.11],str:[.5,.62],loc:.6,lift:.034,key:.5,fill:.62,amb:[.1,.16],L2:[-.62,.5,.6],fade:[3.2,6.5],span:9,tone:[[.36,.38,.43],[.80,.81,.83],[1,.995,.985]],ink:[[0,.02,.22],[.02,.14,.72],[.32,.47,1]],gscale:.6,...o.look};
   }
+  // Each figure keeps its own textures and its own order. Whatever changes while it is on screen (the order, the pollen, falling pages) is written in turn into one of RING copies,
+  // so nothing is ever overwritten that the graphics chip may still be reading for an earlier frame: some phones show torn figures otherwise
   // parts: [{u:Uint8Array written by pack3.py, c:class, m:motion slot, s:scale, r:[yaw,pitch,roll], t:[x,y,z]}]
   add(parts,pose,turn=1){
-    const gl=this.gl,o=this.N,rows=Math.ceil(this.cap/1024),w0=this.w0||(this.w0=new Uint32Array(rows*4096)),w1=this.w1||(this.w1=new Uint32Array(rows*2048)); let total=0; for(const p of parts)total+=p.n=p.u.length/(p.J?19:17); const bon=new Uint8Array(total*2),bwt=new Float32Array(total); const pos=new Float32Array(total*3); let i0=0;
+    let total=0; for(const p of parts)total+=p.n=p.u.length/(p.J?19:17); const o=0,rows=Math.ceil(total/1024),w0=new Uint32Array(rows*4096),w1=new Uint32Array(rows*2048); const bon=new Uint8Array(total*2),bwt=new Float32Array(total); const pos=new Float32Array(total*3); let i0=0;
     const K=[[1,2,3],[0,2,3],[0,1,3],[0,1,2]],e=v=>Math.round(Math.max(-1,Math.min(1,v))*127)&255,c16=(v,o)=>Math.max(0,Math.min(65535,Math.round((v+o)/3.2*65535)));
     for(const part of parts){ const u=part.u,n=part.n,S=part.s||1,[Y,X,Z]=part.r||[0,0,0],T=part.t||[0,0,0],k=j=>j*n,pre=[0,0,0],P=[0,0,0],q=[0,0,0,0],ls=Math.log(S)/Math.log(300)*63;
       // rotation quaternion: yaw * pitch * roll
@@ -139,26 +143,31 @@ export class Figures{
         w0[j]=c16(x,1.6)|c16(y,.2)<<16; w0[j+1]=c16(z,1.6)|Math.round(u[k(14)+i]*255/31)<<16|Math.round(((cc&15)/15*.6+.4)*255)<<24; w0[j+2]=e(Q[0])|e(Q[1])<<8|e(Q[2])<<16|e(Q[3])<<24; w0[j+3]=s6(9)|s6(10)<<8|s6(11)<<16|(cc>>4)*17<<24;
         w1[m]=e(ox)|e(oy)<<8|Math.round(u[k(15)+i]*255/31)<<16; let B0=part.b||0,B1=B0,W5=31,cl=part.c||0; if(part.J){const v=u[k(17)+i]|u[k(18)+i]<<8;B0=v&31;B1=v>>5&31;W5=v>>10&31;if(part.mask?part.mask[i>>3]>>(i&7)&1:v>>15)cl=part.cl??cl} bon[g*2]=B0;bon[g*2+1]=B1;bwt[g]=.5+W5/62; w1[m+1]=cl|(part.m||0)<<3|B0<<6|B1<<11|W5<<16|(part.way?Math.max(1,Math.min(255,Math.round(part.way(x,y,z,B0)*100))):0)<<21; }
       i0+=n; }
-    const n=total,r0=o>>10,r1=(o+n-1)>>10; gl.pixelStorei(gl.UNPACK_ALIGNMENT,4); gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D,this.T0);gl.texSubImage2D(gl.TEXTURE_2D,0,0,r0,1024,r1-r0+1,gl.RGBA_INTEGER,gl.UNSIGNED_INT,w0,r0*4096);
-    gl.bindTexture(gl.TEXTURE_2D,this.T1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,r0,1024,r1-r0+1,gl.RG_INTEGER,gl.UNSIGNED_INT,w1,r0*2048);
-    const f={o,n,pos,p0:pos.slice(),bon,bwt,J:this.I,x:pose[0],z:pose[1],yaw:pose[2]||0,base:pose[2]||0,turn,grow:0,v:0,sk:null}; this.figs.push(f); this.N+=n; return f;
+    const n=total;
+    const f={o,n,pos,p0:pos.slice(),bon,bwt,J:this.I,x:pose[0],z:pose[1],yaw:pose[2]||0,base:pose[2]||0,turn,grow:0,v:0,sk:null,w0,w1,rows,tx:[],tk:0,idx:new Uint32Array(n),vb:[],vk:0}; this.copy2(f); this.figs.push(f); this.N+=n; return f;
   }
+  // one more copy of a figure's data on the card
+  copy2(f){ const gl=this.gl,a=this.tex(gl.RGBA32UI,1024,f.rows,0,0,gl.NEAREST),b=this.tex(gl.RG32UI,1024,f.rows,0,0,gl.NEAREST); f.tx.push([a,b]); this.fill(f,f.tx.length-1,0) }
+  fill(f,k,r0){ const gl=this.gl,h=f.rows-r0; gl.pixelStorei(gl.UNPACK_ALIGNMENT,4); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,f.tx[k][0]);gl.texSubImage2D(gl.TEXTURE_2D,0,0,r0,1024,h,gl.RGBA_INTEGER,gl.UNSIGNED_INT,f.w0,r0*4096); gl.bindTexture(gl.TEXTURE_2D,f.tx[k][1]);gl.texSubImage2D(gl.TEXTURE_2D,0,0,r0,1024,h,gl.RG_INTEGER,gl.UNSIGNED_INT,f.w1,r0*2048) }
+  // its data has changed from splat i0 on
+  send(f,i0=0){ while(f.tx.length<RING)this.copy2(f); f.tk=(f.tk+1)%RING; this.fill(f,f.tk,i0>>10); f.sk=null }
   // a cloud of n small round splats whose places, sizes and strengths change every frame: put(i,x,y,z,size,alpha), then send()
-  dust(n,c){ const u=new Uint8Array(n*17); for(let i=0;i<n;i++){u[8*n+i]=0;u[6*n+i]=u[7*n+i]=64;u[8*n+i]=64;u[12*n+i]=u[13*n+i]=31;u[14*n+i]=31;u[15*n+i]=18} const f=this.add([{u,c}],[0,0,0],0); f.grow=1; f.dust={x:0,z:0}; const J=f.J=this.I.slice(); for(let i=0;i<19;i++)J[i*12]=J[i*12+5]=J[i*12+10]=2; const w=this.w0,c16=(v,o)=>Math.max(0,Math.min(65535,Math.round((v/2+o)/3.2*65535)));
+  dust(n,c){ const u=new Uint8Array(n*17); for(let i=0;i<n;i++){u[8*n+i]=0;u[6*n+i]=u[7*n+i]=64;u[8*n+i]=64;u[12*n+i]=u[13*n+i]=31;u[14*n+i]=31;u[15*n+i]=18} const f=this.add([{u,c}],[0,0,0],0); f.grow=1; f.dust={x:0,z:0}; const J=f.J=this.I.slice(); for(let i=0;i<19;i++)J[i*12]=J[i*12+5]=J[i*12+10]=2; const w=f.w0,c16=(v,o)=>Math.max(0,Math.min(65535,Math.round((v/2+o)/3.2*65535)));
     f.put=(i,x,y,z,s,a)=>{const j=(f.o+i)*4,k=Math.max(0,Math.min(255,Math.round(Math.log(s/2/4e-4)/5.70378*255))); w[j]=c16(x,1.6)|c16(y,.2)<<16; w[j+1]=c16(z,1.6)|255<<16|255<<24; w[j+3]=k|k<<8|k<<16|Math.round(Math.max(0,Math.min(1,a))*255)<<24; f.pos[i*3]=x;f.pos[i*3+1]=y;f.pos[i*3+2]=z};
-    f.send=()=>{const gl=this.gl,r0=f.o>>10,r1=(f.o+n-1)>>10; gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.T0);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texSubImage2D(gl.TEXTURE_2D,0,0,r0,1024,r1-r0+1,gl.RGBA_INTEGER,gl.UNSIGNED_INT,w,r0*4096); f.sk=null}; for(let i=0;i<n;i++)f.put(i,0,-9,0,.004,0); return f; }
+    f.send=()=>this.send(f); for(let i=0;i<n;i++)f.put(i,0,-9,0,.004,0); return f; }
   // positions for sorting and picking follow the bones; called now and then, not every frame
   settle(f){ const P=f.p0,Q=f.pos,J=f.J,B=f.bon,W=f.bwt; for(let i=0,j=0;i<f.n;i++,j+=3){const x=P[j],y=P[j+1],z=P[j+2],a=B[i*2]*12,b=B[i*2+1]*12,w=W[i],v=1-w; Q[j]=w*(J[a]*x+J[a+1]*y+J[a+2]*z+J[a+3])+v*(J[b]*x+J[b+1]*y+J[b+2]*z+J[b+3]); Q[j+1]=w*(J[a+4]*x+J[a+5]*y+J[a+6]*z+J[a+7])+v*(J[b+4]*x+J[b+5]*y+J[b+6]*z+J[b+7]); Q[j+2]=w*(J[a+8]*x+J[a+9]*y+J[a+10]*z+J[a+11])+v*(J[b+8]*x+J[b+9]*y+J[b+10]*z+J[b+11]);} f.sk=null; }
   cam(){ const e=this.eye,t=this.tgt; let f=[t[0]-e[0],t[1]-e[1],t[2]-e[2]],l=Math.hypot(...f); f=f.map(v=>v/l); let r=[-f[2],0,f[0]]; l=Math.hypot(...r); r=r.map(v=>v/l); const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]]; this.r=r;this.u=u;this.f=f; return new Float32Array([r[0],u[0],f[0],r[1],u[1],f[1],r[2],u[2],f[2]]); }
   sort(f){ const c=Math.cos(f.yaw),s=Math.sin(f.yaw),e=this.eye; // view direction in figure space (forward = away from eye)
     const dx=f.x-e[0],dy=1-e[1],dz=f.z-e[2],l=Math.hypot(dx,dy,dz); const vx=dx/l,vy=dy/l,vz=dz/l; const a=c*vx-s*vz,b=vy,d=s*vx+c*vz;
     if(f.sk&&Math.abs(f.sk[0]-a)+Math.abs(f.sk[1]-b)+Math.abs(f.sk[2]-d)<.012)return false; f.sk=[a,b,d];
-    const n=f.n,p=f.pos,K=this.key,C=this.cnt; C.fill(0); for(let i=0,j=0;i<n;i++,j+=3){const k=4095-Math.max(0,Math.min(4095,((p[j]*a+p[j+1]*b+p[j+2]*d)+2.9)*706|0)); K[i]=k; C[k]++;} let t=0; for(let i=0;i<4096;i++){const v=C[i];C[i]=t;t+=v;} const out=this.idx,o=f.o; for(let i=0;i<n;i++)out[o+C[K[i]]++]=o+i;
-    const gl=this.gl; gl.bindBuffer(gl.ARRAY_BUFFER,this.vb); gl.bufferSubData(gl.ARRAY_BUFFER,o*4,out,o,n); return true; }
-  draws(P,quad){ const gl=this.gl; gl.bindVertexArray(this.va); gl.bindBuffer(gl.ARRAY_BUFFER,this.vb); gl.enableVertexAttribArray(0); gl.vertexAttribDivisor(0,quad?1:0);
-    for(const f of this.order){ if(f.grow<=0||(quad?f.out:f.dust))continue; gl.vertexAttribIPointer(0,1,gl.UNSIGNED_INT,4,f.o*4); gl.uniform4f(P.u.uF,f.x,f.z,Math.cos(f.yaw),Math.sin(f.yaw)); gl.uniform4fv(P.u.uJ,f.J); if(P.u.uGrow)gl.uniform1f(P.u.uGrow,f.grow); if(quad){const k=f.cut!=null;if(k){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,f.cut,9e3,9e3)} gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,f.n); if(k)gl.disable(gl.SCISSOR_TEST)} else gl.drawArrays(gl.POINTS,0,f.n); } }
-  bindData(P){const gl=this.gl; gl.useProgram(P.p); gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.T0);gl.uniform1i(P.u.D0,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.T1);gl.uniform1i(P.u.D1,1);gl.uniform1fv(P.u.uG,this.G);gl.uniform3fv(P.u.uM,this.M);if(P.u.uBl){gl.uniform1fv(P.u.uBl,this.B);gl.uniform1fv(P.u.uS,this.S);gl.uniform1f(P.u.uFl,this.flow);gl.uniform4fv(P.u.uT,this.T)}}
+    const n=f.n,p=f.pos,C=this.cnt; if(this.key.length<n)this.key=new Uint16Array(n); const K=this.key; C.fill(0); for(let i=0,j=0;i<n;i++,j+=3){const k=4095-Math.max(0,Math.min(4095,((p[j]*a+p[j+1]*b+p[j+2]*d)+2.9)*706|0)); K[i]=k; C[k]++;} let t=0; for(let i=0;i<4096;i++){const v=C[i];C[i]=t;t+=v;} const out=f.idx; for(let i=0;i<n;i++)out[C[K[i]]++]=i;
+    const gl=this.gl,k=f.vk=(f.vk+1)%RING; if(f.vb[k]){gl.bindBuffer(gl.ARRAY_BUFFER,f.vb[k]);gl.bufferSubData(gl.ARRAY_BUFFER,0,out)}else{gl.bindBuffer(gl.ARRAY_BUFFER,f.vb[k]=gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,out,gl.DYNAMIC_DRAW)} return true; }
+  // everything the shaders need to know about one figure; step: only every so many of its splats
+  bind(P,f,step=1){ const gl=this.gl,t=f.tx[f.tk]; gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t[0]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,t[1]); gl.bindBuffer(gl.ARRAY_BUFFER,f.vb[f.vk]); gl.vertexAttribIPointer(0,1,gl.UNSIGNED_INT,4*step,0); gl.uniform4f(P.u.uF,f.x,f.z,Math.cos(f.yaw),Math.sin(f.yaw)); gl.uniform4fv(P.u.uJ,f.J) }
+  draws(P,quad){ const gl=this.gl; gl.bindVertexArray(this.va); gl.enableVertexAttribArray(0); gl.vertexAttribDivisor(0,quad?1:0);
+    for(const f of this.order){ if(f.grow<=0||(quad?f.out:f.dust))continue; this.bind(P,f); if(P.u.uGrow)gl.uniform1f(P.u.uGrow,f.grow); if(quad){const k=f.cut!=null;if(k){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,f.cut,9e3,9e3)} gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,f.n); if(k)gl.disable(gl.SCISSOR_TEST)} else gl.drawArrays(gl.POINTS,0,f.n); } }
+  bindData(P){const gl=this.gl; gl.useProgram(P.p);gl.uniform1i(P.u.D0,0);gl.uniform1i(P.u.D1,1);gl.uniform1fv(P.u.uG,this.G);gl.uniform3fv(P.u.uM,this.M);if(P.u.uBl){gl.uniform1fv(P.u.uBl,this.B);gl.uniform1fv(P.u.uS,this.S);gl.uniform1f(P.u.uFl,this.flow);gl.uniform4fv(P.u.uT,this.T)}}
   light(){ // depth as the light sees it
     const gl=this.gl,O=this.opt;
     let L=this.L,l=Math.hypot(...L); L=L.map(v=>v/l); let r=[L[2],0,-L[0]];l=Math.hypot(...r);r=r.map(v=>v/l); const u=[L[1]*r[2]-L[2]*r[1],L[2]*r[0]-L[0]*r[2],L[0]*r[1]-L[1]*r[0]]; const S=O.span,c=O.center||[0,.8,0]; const dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; const sx=2/S,sy=2/(O.spanY||S),sz=2/S;
@@ -186,6 +195,6 @@ export class Figures{
     P=this.paint(W,H,R,fx,L,SM);
     // a second, closer look at one figure inside a rectangle: {f, c:[x,y,z] centre, r:[x,y,w,h] in device pixels from the bottom left, k: magnification, bg}
     const Z=this.Z; if(Z&&Z.f){ const d=[Z.c[0]-e[0],Z.c[1]-e[1],Z.c[2]-e[2]],m=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],zz=m(this.f,d),fz=fx*Z.k,[x,y,a,b]=Z.r; gl.enable(gl.SCISSOR_TEST); gl.scissor(x,y,a,b); gl.clearColor(...Z.bg,1); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform4f(P.u.uP,fz,fz,x+a/2-W/2-m(this.r,d)/zz*fz,y+b/2-H/2-m(this.u,d)/zz*fz); gl.uniform1f(P.u.uLift,.5); const o=this.order; this.order=[Z.f]; this.draws(P,true); this.order=o; gl.disable(gl.SCISSOR_TEST); }
-    gl.bindSampler(2,null);
+    for(const n of[2,3,4])bt(n,null);
   }
 }

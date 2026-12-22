@@ -1,5 +1,5 @@
-import {Figures} from './figures.js?v=a407d191';
-import {RIG} from './rig.js?v=a407d191';
+import {Figures} from './figures.js?v=c7446732';
+import {RIG} from './rig.js?v=c7446732';
 const U=new URLSearchParams(location.search),still=U.has('still'),V=k=>U.get(k)?.split(',').map(Number);
 const hero=document.querySelector('.hero'),c=hero.querySelector('canvas'),say=hero.querySelector('.say'),words=hero.querySelector('.words'),pauseB=hero.querySelector('.pause'),h1=hero.querySelector('h1'),foot=hero.querySelector('.foot'),layer=hero.querySelector('.boxes');
 // the works. Each one is acted out by the figures: name, what you see, venue, link
@@ -29,14 +29,14 @@ if(!words.children.length)words.innerHTML=ROW.map(i=>`<button type="button" aria
 // anything missing or broken (WebGL2, DecompressionStream, the network, the driver): a still picture takes the place of the figures
 let F,off=false; const flat=e=>{ if(off)return; off=true; hero.classList.add('flat'); const i=hero.querySelector('.poster'); i.src=i.dataset.src; if(e)console.warn('figures: still picture shown,',e.message||e) };
 const NIGHT=document.documentElement.classList.contains('night');       // a dark room: the figures are lit from above and stand in a pool of light
-function build(){ F=window.F=new Figures(c,{keep:still,cap:90000}); Object.assign(F.opt,NIGHT?{gscale:.5,key:.86,fill:.30,amb:[.05,.07],tone:[[.10,.105,.13],[.56,.575,.62],[.97,.975,.99]],ink:[[0,.015,.17],[.05,.18,.93],[.52,.64,1]],pool:[.105,.11,.13,1]}:{gscale:.5,key:.76,fill:.39,amb:[.08,.10],tone:[[.29,.31,.37],[.755,.77,.80],[1,.997,.988]],ink:[[0,.02,.24],[.025,.155,.77],[.40,.54,1]]}); F.S[0]=0 }
+function build(){ F=window.F=new Figures(c,{keep:still}); Object.assign(F.opt,NIGHT?{gscale:.5,key:.86,fill:.30,amb:[.05,.07],tone:[[.10,.105,.13],[.56,.575,.62],[.97,.975,.99]],ink:[[0,.015,.17],[.05,.18,.93],[.52,.64,1]],pool:[.105,.11,.13,1]}:{gscale:.5,key:.76,fill:.39,amb:[.08,.10],tone:[[.29,.31,.37],[.755,.77,.80],[1,.997,.988]],ink:[[0,.02,.24],[.025,.155,.77],[.40,.54,1]]}); F.S[0]=0 }
 try{ if(!('DecompressionStream'in self))throw Error('no DecompressionStream'); if(navigator.connection?.saveData)throw Error('data saver is on'); build() }catch(e){ flat(e); throw e } const fig={};
 const PH=matchMedia('(max-width:559px),(max-width:699px) and (orientation:portrait)'); // the same rule as in the page's styles
 let vis=true,dirty=true,w=0,h=0,D=1,Q=1,ppm=200,t=0,cur=0,since=0,nx=0,next=9e9,hold=0,px=null,py=0,pan=0,ready=false;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},ease=x=>x<.5?4*x*x*x:1-Math.pow(2-2*x,3)/2;
-function size(){const b=hero.getBoundingClientRect(); if(!b.width)return; w=b.width;h=b.height; D=(still?devicePixelRatio:Math.min(devicePixelRatio,PH.matches?1.75:1.5))*Q; const X=Math.round(w*D),Y=Math.round(h*D); if(c.width!==X||c.height!==Y){c.width=X;c.height=Y}
+function size(){const b=hero.getBoundingClientRect(); if(!b.width)return; w=b.width;h=b.height; D=(still?devicePixelRatio:Math.min(devicePixelRatio,PH.matches?1.75:1.5))*Q; const X=Math.round(w*D),Y=Math.round(h*D); const fresh=c.width!==X||c.height!==Y; if(fresh){c.width=X;c.height=Y}
   const f=foot.getBoundingClientRect(),narrow=PH.matches,letters=h1.offsetTop+h1.offsetHeight,head=letters-(narrow?-.1:.2)*h1.offsetHeight,feet=f.top-b.top-(narrow?18:26);
-  F.eye=[0,3.4,13]; F.tgt=[0,1,0]; const S=Math.min((feet-head)/1.83,narrow?w/1.9:9e9),dist=Math.hypot(13,2.4); ppm=S; F.fov=2*Math.atan(h/2/(S*dist)); const p=Math.atan2(2.4,13),cz=13*Math.cos(p)+3.4*Math.sin(p),cy=-3.4*Math.cos(p)+13*Math.sin(p); F.off=[0,(h/2-feet-cy/cz*S*dist)*D]; dirty=true; }
+  F.eye=[0,3.4,13]; F.tgt=[0,1,0]; const S=Math.min((feet-head)/1.83,narrow?w/1.9:9e9),dist=Math.hypot(13,2.4); ppm=S; F.fov=2*Math.atan(h/2/(S*dist)); const p=Math.atan2(2.4,13),cz=13*Math.cos(p)+3.4*Math.sin(p),cy=-3.4*Math.cos(p)+13*Math.sin(p); F.off=[0,(h/2-feet-cy/cz*S*dist)*D]; dirty=true; if(fresh&&F.ok&&F.order&&!off)F.render(); }      // a canvas that was resized is empty: draw at once, or the figures blink
 function tell(i){say.innerHTML=i?`<a href="${WORK[i][3]}" target="_blank" rel="noopener">${WORK[i][1]}</a>${WORK[i][2]?`<span class="v">, ${WORK[i][2]}</span>`:''}`:''}
 // ---- one colour, handed on: when a scene is over the bee takes the blue from its figure, carries it to the next one, and it spreads from where the bee touches
 const CLS=[[],[6,1],[2],[3],[4],[]],REACH=[0,9,1.15,2.7,1.05,0],R=new Float32Array(8).fill(-1); let want=0,from=0,phase=0,pt=0,carry=0;       // phase: 0 a scene plays, 1 taking the colour, 2 under way
@@ -124,12 +124,12 @@ function learn(dt){ if(!ready)return false; const was=born; born+=dt; if(was>T0+
 const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),rays=[0,1].map(()=>svg.appendChild(document.createElementNS(NS,'line'))),lens=document.createElement('div'); svg.setAttribute('class','rays');lens.className='lens';layer.append(svg,lens); let zoom=0;
 function closeup(dt){ const b=boxes.find(b=>b.bee),go=b&&b.on&&since>1.9&&cur===5; zoom=calm?+!!go:cl(zoom+(go?dt/.45:-dt/.2)); if(!zoom||!b||!b.r){F.Z=null;lens.classList.remove('on');svg.classList.remove('on');zoom=go?zoom:0;return} const e=ease(zoom),n=PH.matches?118:Math.min(190,h*.185),[x0,y0,x1,y1]=b.r,gap=PH.matches?26:42,s=(x1-x0)+(n-(x1-x0))*e,side=x0-gap-n>8?-1:1,X=side<0?x0-(gap+s)*e:x0+(x1-x0+gap)*e,Y=Math.max(8,y0-(n*.12)*e); const f=fig.bee; F.Z={f,c:[f.x,f.J[7],f.z],r:[Math.round((X+1)*D),Math.round((h-Y-s+1)*D),Math.round((s-2)*D),Math.round((s-2)*D)],k:1+(n/Math.max(12,x1-x0-18)*.80-1)*e,bg:NIGHT?[.17,.175,.2]:[.945,.95,.96]};
   lens.classList.add('on');svg.classList.add('on'); lens.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;lens.style.width=lens.style.height=s.toFixed(1)+'px'; const px0=side<0?x0:x1,qx=side<0?X+s:X; [[y0,Y],[y1,Y+s]].forEach(([a,c],i)=>{const l=rays[i];l.setAttribute('x1',px0);l.setAttribute('y1',a);l.setAttribute('x2',qx);l.setAttribute('y2',c)}) }
-let turnAt=0; function step(dt){ t+=dt; since+=dt; let busy=learn(dt);
+let turnAt=0,aim=0; function step(dt){ t+=dt; since+=dt; let busy=learn(dt);
   for(const f of F.figs)if(f.grow<1){f.grow=calm?1:Math.min(1,f.grow+dt/1.7);busy=true}
   if(calm||paused)return busy;
   if(cur&&!phase&&t>next&&t>hold&&ready)ask(NEXT[nx]);
   sun(.24*Math.sin(t*.12)-lean*.34,.2+.47*(1-Math.pow(1-cl(t/2.6),3)));
-  const half=w/ppm/2,narrow=half<2.2,see=(phase?want:cur)||(born<T0?2:ARR[cl(Math.floor((born-T0)/GAP),0,4)]); let goal=view(see)+(narrow?tug:0),rate=tug?14:cur?2.4:3.2; if(narrow&&(phase||fl?.trip)){const g=view(want);goal=pan0+(g-pan0)*(fl?.trip?ss(.06,1.2,fl.t/fl.T):.05);rate=fl?.trip?13:5} pan+=(goal-pan)*(1-Math.exp(-dt*rate));
+  const half=w/ppm/2,narrow=half<2.2,see=(phase?want:cur)||(born<T0?2:ARR[cl(Math.floor((born-T0)/GAP),0,4)]); let goal=view(see)+(narrow?tug:0),rate=tug?14:cur?2.4:3.2; if(narrow&&(phase||fl?.trip)){const g=view(want);goal=pan0+(g-pan0)*(fl?.trip?ss(.06,1.2,fl.t/fl.T):.05);rate=fl?.trip?13:5} aim=tug||fl?.trip?goal:aim+(goal-aim)*(1-Math.exp(-dt*7)); pan+=(aim-pan)*(1-Math.exp(-dt*rate*(aim===goal?1:1.6)));      // the view sets off softly, too
   lean+=((t-tiltAt<2.5?-tiltX:px!==null&&narrow?-px*.7:narrow?.45*Math.sin(t*.42):0)-lean)*(1-Math.exp(-dt*4));
   const down=scrollY/h,auto=pan+Math.max(2,half)*Math.sin(t*.29),air=!!fl?.trip,gx=air?bee.p[0]:px===null?auto:pan+px*half*(narrow?2.4:1),gy=(air?bee.p[1]:px===null?1.55:2.4-py*2.2)-3.2*cl(down*1.6); // eyes on the bee when it flies, down when the page moves on
   for(const f of F.figs){ if(!f.rig)continue; const a=cl(Math.atan2(gx-f.x,3.2-f.z)-f.yaw,-1.05,1.05)*f.see,b=cl((1.5-gy)*.22,-.35,.35)*f.see,k=1-Math.exp(-dt*(1.9+.7*Math.sin(f.x*5))*(air?2.4:1)); f.lx+=(a-f.lx)*k; f.ly+=(b-f.ly)*k }
