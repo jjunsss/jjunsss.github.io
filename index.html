@@ -25,8 +25,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="assets/figures.js">
-<link rel="modulepreload" href="assets/rig.js">
+<link rel="modulepreload" href="assets/figures.js?v=dbdb5db5">
+<link rel="modulepreload" href="assets/rig.js?v=dbdb5db5">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -150,12 +150,12 @@ footer{padding-bottom:48px}.end{margin-bottom:0}.mail{margin:0 0 .42em -.02em;fo
 .bar{height:52px;margin-bottom:-52px;padding:0}.bar .me{display:none}.bar nav,.bar .ln{position:absolute;inset:0;align-items:center;padding:0 var(--gut);transition:opacity .3s,visibility .3s}.bar nav{transform:none;gap:20px;overflow-x:auto;scrollbar-width:none;opacity:0;visibility:hidden}.bar nav::-webkit-scrollbar{display:none}.bar nav a{flex:none}.bar .ln{justify-content:space-between;gap:8px}.bar.in nav{opacity:1;visibility:visible}.bar.in .ln{opacity:0;visibility:hidden}
 #about{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:72px}#about>img{width:56%}
 .sh{--m:2.45em;margin-top:92px;margin-bottom:26px;font-size:clamp(36px,10vw,44px);min-height:calc(2.3*var(--m))}.sh.tall{min-height:calc(2.9*var(--m))}h2{margin-bottom:.3em}
-.wr{position:relative}.fig{bottom:calc(.95em - var(--y)*var(--m));left:calc(100% + .1em - var(--x)*var(--m))}.sit .fig{bottom:0}
+.wr{position:relative}.fig{bottom:calc(.95em - var(--y)*var(--m));left:calc(100% + .5em - var(--x)*var(--m))}.sit .fig{bottom:0}
 .cite{position:absolute;left:0;bottom:-2.5em;margin:0}#publications .sh{margin-bottom:66px}.pick{gap:2px 20px}
 .y{grid-template-columns:minmax(0,1fr)}.y h3{position:static;margin-bottom:12px;font-size:18px}.y+.y{margin-top:18px}
 li{grid-template-columns:minmax(0,1fr) 30%;gap:0 18px;padding-bottom:34px}h4{font-size:18px}
 .pj{grid-template-columns:minmax(0,1fr);gap:46px}.ga{gap:24px 14px}.ga button{flex-basis:calc(var(--r)*150px)}
-.end{margin-bottom:0;min-height:calc(2.5*var(--m));font-size:44px}.end .fig{bottom:calc(.8em - var(--y)*var(--m));left:calc(100% - 1.3em - var(--x)*var(--m))}.mail{display:block;font-size:clamp(24px,7.4vw,34px);margin-bottom:.6em}
+.end{margin-bottom:0;min-height:calc(2.5*var(--m));font-size:44px}.end .fig{bottom:calc(1.62*clamp(24px,7.4vw,34px) - var(--y)*var(--m));left:calc(100% - 1.3em - var(--x)*var(--m))}.mail{display:block;font-size:clamp(24px,7.4vw,34px);margin-bottom:.6em}
 .fin div{width:100%;justify-content:space-between;gap:6px 10px}
 }
 /* fingers: small links get a taller area to press, the text stays where it is */
@@ -641,5 +641,5 @@ addEventListener('scroll',()=>{r||=requestAnimationFrame(draw)},{passive:true});
 if(innerWidth>699)addEventListener('load',()=>setTimeout(()=>$$('.fig').forEach(i=>{i.loading='eager'}),2500));
 const V=new IntersectionObserver(E=>{for(const e of E){const v=e.target;if(e.isIntersecting&&!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{});else v.pause()}},{rootMargin:'100px'});$$('video').forEach(v=>V.observe(v));}
 </script>
-<script type="module" src="assets/hero.js"></script>
+<script type="module" src="assets/hero.js?v=dbdb5db5"></script>
 </body></html>
