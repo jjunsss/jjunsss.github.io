@@ -1,4 +1,4 @@
-// Real-time plaster renderer for the released HumanSkill-4D avatars (WebGL2, no library).
+// Real-time plaster renderer for posed 3D Gaussian figures (WebGL2, no library).
 const VERT_COMMON = `#version 300 es
 precision highp float; precision highp int; precision highp usampler2D;
 uniform usampler2D D0,D1;
@@ -29,19 +29,19 @@ Sp fetch(uint id){
   s.p=yaw(p)+vec3(uF.x,0.,uF.y)+uM[int((e.y>>3u)&7u)];
   return s;
 }`;
+// uT: per class, the point that was touched and how far the colour has spread from it
 const VS = VERT_COMMON + `
 uniform mat3 uR; uniform vec3 uE; uniform vec4 uP; // view rotation (rows), eye, (fx,fy,cx,cy) in ndc-pixels
 uniform vec2 uV; uniform vec3 uL; uniform mat4 uSM; uniform highp sampler2DShadow uSh;
-uniform int uQa,uQb; uniform float uBl[8]; uniform float uS[8]; uniform float uFl; uniform float uFront; uniform vec3 uTone[3]; uniform vec3 uInk[3]; uniform float uLoc,uKey,uFill,uLift; uniform vec2 uAmb; uniform vec3 uL2;
+uniform vec4 uT[8]; uniform float uBl[8]; uniform float uS[8]; uniform float uFl; uniform vec3 uTone[3]; uniform vec3 uInk[3]; uniform float uLoc,uKey,uFill,uLift; uniform vec2 uAmb; uniform vec3 uL2;
 out vec2 vq; out vec4 vc;
 float lit(vec3 p){vec4 s=uSM*vec4(p,1.);vec3 c=s.xyz*.5+.5;float r=0.;const vec2 k[6]=vec2[6](vec2(.0,.0),vec2(.9,.3),vec2(-.4,.8),vec2(-.8,-.5),vec2(.5,-.8),vec2(.1,-.35));for(int i=0;i<6;i++)r+=textureLod(uSh,vec3(c.xy+k[i]*.0022,c.z),0.);return r/6.;}
 vec3 ramp(vec3 c[3],float t){return t<.5?mix(c[0],c[1],t*2.):mix(c[1],c[2],t*2.-1.);}
 void main(){
   Sp s=fetch(aId);
-  float d=s.p.x-uFront+(s.h-.5)*.16; float now=smoothstep(.05,-.05,d);
-  float wav=exp(-d*d*38.);
-  int wk=s.c==6?1:s.c; float fd=s.way-uFl+(s.h-.5)*.09,flow=s.way>0.?smoothstep(.05,-.05,fd):1.,edge=s.way>0.?exp(-fd*fd*260.)*uS[s.c]*float(wk==uQa):0.;
-  float sel=max(mix(float(wk==uQb),float(wk==uQa),now)*uS[s.c]*flow,uBl[s.c]);
+  vec4 T=uT[s.c]; float q0=T.w-distance(s.p,T.xyz)+(s.h-.5)*.12,cov=smoothstep(0.,.07,q0); float wav=T.w<6.?exp(-q0*q0*90.)*uS[s.c]:0.;
+  float fd=s.way-uFl+(s.h-.5)*.09,flow=s.way>0.?smoothstep(.05,-.05,fd):1.,edge=s.way>0.?exp(-fd*fd*260.)*uS[s.c]*cov:0.;
+  float sel=max(uS[s.c]*cov*flow,uBl[s.c]);
   float g=clamp(s.g*1.55-s.h*.35-s.p.y*.12,0.,1.); g=g*g*(3.-2.*g);
   vec3 p=s.p+s.n*(wav*.012*s.h)+(vec3(s.h-.5,hash(aId+77u)*1.2-.2,hash(aId+991u)-.5)*.9+s.n*.25)*(1.-g)*(1.-g);
   vec3 c=uR*(p-uE); if(c.z<.2){gl_Position=vec4(2.);return;}
@@ -119,7 +119,7 @@ export class Figures{
     this.fw=768;this.fh=384;this.fp=tex(gl.RGBA8,this.fw,this.fh,0,0,gl.LINEAR);this.ffp=fb(this.fp,gl.COLOR_ATTACHMENT0);
     this.fb=fb; this.idx=new Uint32Array(this.cap); this.vb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,this.vb); gl.bufferData(gl.ARRAY_BUFFER,this.idx.byteLength,gl.DYNAMIC_DRAW);
     this.va=gl.createVertexArray(); this.ev=gl.createVertexArray(); this.cnt=new Uint32Array(4096); this.key=new Uint16Array(this.cap);
-    this.eye=[0,2,12]; this.tgt=[0,1,0]; this.fov=.35; this.L=[-.6,.6,.5]; this.qa=9; this.qb=9; this.front=99; this.off=[0,0]; this.G=new Float32Array(8).fill(1); this.B=new Float32Array(8); this.flow=99; this.M=new Float32Array(24); this.S=new Float32Array(8).fill(1); this.I=new Float32Array(228); for(let i=0;i<19;i++){this.I[i*12]=this.I[i*12+5]=this.I[i*12+10]=1}
+    this.eye=[0,2,12]; this.tgt=[0,1,0]; this.fov=.35; this.L=[-.6,.6,.5]; this.T=new Float32Array(32).fill(-1); this.off=[0,0]; this.G=new Float32Array(8).fill(1); this.B=new Float32Array(8); this.flow=99; this.M=new Float32Array(24); this.S=new Float32Array(8).fill(1); this.I=new Float32Array(228); for(let i=0;i<19;i++){this.I[i*12]=this.I[i*12+5]=this.I[i*12+10]=1}
     this.opt={shade:[.06,.07,.11],str:[.5,.62],loc:.6,lift:.034,key:.5,fill:.62,amb:[.1,.16],L2:[-.62,.5,.6],fade:[3.2,6.5],span:9,tone:[[.36,.38,.43],[.80,.81,.83],[1,.995,.985]],ink:[[0,.02,.22],[.02,.14,.72],[.32,.47,1]],gscale:.6,...o.look};
   }
   // parts: [{u:Uint8Array written by pack3.py, c:class, m:motion slot, s:scale, r:[yaw,pitch,roll], t:[x,y,z]}]
@@ -144,6 +144,10 @@ export class Figures{
     gl.bindTexture(gl.TEXTURE_2D,this.T1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,r0,1024,r1-r0+1,gl.RG_INTEGER,gl.UNSIGNED_INT,w1,r0*2048);
     const f={o,n,pos,p0:pos.slice(),bon,bwt,J:this.I,x:pose[0],z:pose[1],yaw:pose[2]||0,base:pose[2]||0,turn,grow:0,v:0,sk:null}; this.figs.push(f); this.N+=n; return f;
   }
+  // a cloud of n small round splats whose places, sizes and strengths change every frame: put(i,x,y,z,size,alpha), then send()
+  dust(n,c){ const u=new Uint8Array(n*17); for(let i=0;i<n;i++){u[8*n+i]=0;u[6*n+i]=u[7*n+i]=64;u[8*n+i]=64;u[12*n+i]=u[13*n+i]=31;u[14*n+i]=31;u[15*n+i]=18} const f=this.add([{u,c}],[0,0,0],0); f.grow=1; f.dust={x:0,z:0}; const J=f.J=this.I.slice(); for(let i=0;i<19;i++)J[i*12]=J[i*12+5]=J[i*12+10]=2; const w=this.w0,c16=(v,o)=>Math.max(0,Math.min(65535,Math.round((v/2+o)/3.2*65535)));
+    f.put=(i,x,y,z,s,a)=>{const j=(f.o+i)*4,k=Math.max(0,Math.min(255,Math.round(Math.log(s/2/4e-4)/5.70378*255))); w[j]=c16(x,1.6)|c16(y,.2)<<16; w[j+1]=c16(z,1.6)|255<<16|255<<24; w[j+3]=k|k<<8|k<<16|Math.round(Math.max(0,Math.min(1,a))*255)<<24; f.pos[i*3]=x;f.pos[i*3+1]=y;f.pos[i*3+2]=z};
+    f.send=()=>{const gl=this.gl,r0=f.o>>10,r1=(f.o+n-1)>>10; gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.T0);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texSubImage2D(gl.TEXTURE_2D,0,0,r0,1024,r1-r0+1,gl.RGBA_INTEGER,gl.UNSIGNED_INT,w,r0*4096); f.sk=null}; for(let i=0;i<n;i++)f.put(i,0,-9,0,.004,0); return f; }
   // positions for sorting and picking follow the bones; called now and then, not every frame
   settle(f){ const P=f.p0,Q=f.pos,J=f.J,B=f.bon,W=f.bwt; for(let i=0,j=0;i<f.n;i++,j+=3){const x=P[j],y=P[j+1],z=P[j+2],a=B[i*2]*12,b=B[i*2+1]*12,w=W[i],v=1-w; Q[j]=w*(J[a]*x+J[a+1]*y+J[a+2]*z+J[a+3])+v*(J[b]*x+J[b+1]*y+J[b+2]*z+J[b+3]); Q[j+1]=w*(J[a+4]*x+J[a+5]*y+J[a+6]*z+J[a+7])+v*(J[b+4]*x+J[b+5]*y+J[b+6]*z+J[b+7]); Q[j+2]=w*(J[a+8]*x+J[a+9]*y+J[a+10]*z+J[a+11])+v*(J[b+8]*x+J[b+9]*y+J[b+10]*z+J[b+11]);} f.sk=null; }
   cam(){ const e=this.eye,t=this.tgt; let f=[t[0]-e[0],t[1]-e[1],t[2]-e[2]],l=Math.hypot(...f); f=f.map(v=>v/l); let r=[-f[2],0,f[0]]; l=Math.hypot(...r); r=r.map(v=>v/l); const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]]; this.r=r;this.u=u;this.f=f; return new Float32Array([r[0],u[0],f[0],r[1],u[1],f[1],r[2],u[2],f[2]]); }
@@ -153,11 +157,11 @@ export class Figures{
     const n=f.n,p=f.pos,K=this.key,C=this.cnt; C.fill(0); for(let i=0,j=0;i<n;i++,j+=3){const k=4095-Math.max(0,Math.min(4095,((p[j]*a+p[j+1]*b+p[j+2]*d)+2.9)*706|0)); K[i]=k; C[k]++;} let t=0; for(let i=0;i<4096;i++){const v=C[i];C[i]=t;t+=v;} const out=this.idx,o=f.o; for(let i=0;i<n;i++)out[o+C[K[i]]++]=o+i;
     const gl=this.gl; gl.bindBuffer(gl.ARRAY_BUFFER,this.vb); gl.bufferSubData(gl.ARRAY_BUFFER,o*4,out,o,n); return true; }
   draws(P,quad){ const gl=this.gl; gl.bindVertexArray(this.va); gl.bindBuffer(gl.ARRAY_BUFFER,this.vb); gl.enableVertexAttribArray(0); gl.vertexAttribDivisor(0,quad?1:0);
-    for(const f of this.order){ if(f.grow<=0)continue; gl.vertexAttribIPointer(0,1,gl.UNSIGNED_INT,4,f.o*4); gl.uniform4f(P.u.uF,f.x,f.z,Math.cos(f.yaw),Math.sin(f.yaw)); gl.uniform4fv(P.u.uJ,f.J); if(P.u.uGrow)gl.uniform1f(P.u.uGrow,f.grow); if(quad)gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,f.n); else gl.drawArrays(gl.POINTS,0,f.n); } }
-  bindData(P){const gl=this.gl; gl.useProgram(P.p); gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.T0);gl.uniform1i(P.u.D0,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.T1);gl.uniform1i(P.u.D1,1);gl.uniform1fv(P.u.uG,this.G);gl.uniform3fv(P.u.uM,this.M);if(P.u.uBl){gl.uniform1fv(P.u.uBl,this.B);gl.uniform1fv(P.u.uS,this.S);gl.uniform1f(P.u.uFl,this.flow)}}
+    for(const f of this.order){ if(f.grow<=0||(f.dust&&!quad))continue; gl.vertexAttribIPointer(0,1,gl.UNSIGNED_INT,4,f.o*4); gl.uniform4f(P.u.uF,f.x,f.z,Math.cos(f.yaw),Math.sin(f.yaw)); gl.uniform4fv(P.u.uJ,f.J); if(P.u.uGrow)gl.uniform1f(P.u.uGrow,f.grow); if(quad)gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,f.n); else gl.drawArrays(gl.POINTS,0,f.n); } }
+  bindData(P){const gl=this.gl; gl.useProgram(P.p); gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.T0);gl.uniform1i(P.u.D0,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.T1);gl.uniform1i(P.u.D1,1);gl.uniform1fv(P.u.uG,this.G);gl.uniform3fv(P.u.uM,this.M);if(P.u.uBl){gl.uniform1fv(P.u.uBl,this.B);gl.uniform1fv(P.u.uS,this.S);gl.uniform1f(P.u.uFl,this.flow);gl.uniform4fv(P.u.uT,this.T)}}
   render(){
     const gl=this.gl,W=this.c.width,H=this.c.height,O=this.opt,R=this.cam(),e=this.eye; const fx=.5*H/Math.tan(this.fov/2);
-    for(const f of this.figs)this.sort(f); this.order=[...this.figs].sort((a,b)=>((b.x-e[0])*this.f[0]+(b.z-e[2])*this.f[2])-((a.x-e[0])*this.f[0]+(a.z-e[2])*this.f[2]));
+    for(const f of this.figs)this.sort(f); const far=f=>((f.dust?f.dust.x:f.x)-e[0])*this.f[0]+((f.dust?f.dust.z:f.z)-e[2])*this.f[2]; this.order=[...this.figs].sort((a,b)=>far(b)-far(a));
     // light camera
     let L=this.L,l=Math.hypot(...L); L=L.map(v=>v/l); let r=[L[2],0,-L[0]];l=Math.hypot(...r);r=r.map(v=>v/l); const u=[L[1]*r[2]-L[2]*r[1],L[2]*r[0]-L[0]*r[2],L[0]*r[1]-L[1]*r[0]]; const S=O.span,c=O.center||[0,.8,0]; const dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; const sx=2/S,sy=2/(O.spanY||S),sz=2/S;
     const SM=new Float32Array([r[0]*sx,u[0]*sy,-L[0]*sz,0,r[1]*sx,u[1]*sy,-L[1]*sz,0,r[2]*sx,u[2]*sy,-L[2]*sz,0,-dt(r,c)*sx,-dt(u,c)*sy,dt(L,c)*sz,1]);
@@ -172,7 +176,7 @@ export class Figures{
     // composite
     gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,W,H); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); P=this.P.b; gl.useProgram(P.p); bt(4,this.gt); gl.uniform1i(P.u.uTx,4); gl.uniform2f(P.u.uV,W,H); gl.drawArrays(gl.TRIANGLES,0,3);
     P=this.P.s; this.bindData(P); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); bt(2,this.sh,this.sc); gl.uniform1i(P.u.uSh,2);
-    gl.uniformMatrix3fv(P.u.uR,false,R);gl.uniform3f(P.u.uE,...e);gl.uniform4f(P.u.uP,fx,fx,off[0],off[1]);gl.uniform2f(P.u.uV,W,H);gl.uniform3f(P.u.uL,...L);gl.uniformMatrix4fv(P.u.uSM,false,SM);gl.uniform1i(P.u.uQa,this.qa);gl.uniform1i(P.u.uQb,this.qb);gl.uniform1f(P.u.uFront,this.front);gl.uniform3fv(P.u.uTone,O.tone.flat());gl.uniform3fv(P.u.uInk,O.ink.flat());gl.uniform1f(P.u.uLoc,O.loc);gl.uniform1f(P.u.uKey,O.key);gl.uniform1f(P.u.uFill,O.fill);gl.uniform1f(P.u.uLift,O.lift);gl.uniform2f(P.u.uAmb,...O.amb);{const m=O.L2,k=Math.hypot(...m);gl.uniform3f(P.u.uL2,m[0]/k,m[1]/k,m[2]/k)} this.draws(P,true);
+    gl.uniformMatrix3fv(P.u.uR,false,R);gl.uniform3f(P.u.uE,...e);gl.uniform4f(P.u.uP,fx,fx,off[0],off[1]);gl.uniform2f(P.u.uV,W,H);gl.uniform3f(P.u.uL,...L);gl.uniformMatrix4fv(P.u.uSM,false,SM);gl.uniform3fv(P.u.uTone,O.tone.flat());gl.uniform3fv(P.u.uInk,O.ink.flat());gl.uniform1f(P.u.uLoc,O.loc);gl.uniform1f(P.u.uKey,O.key);gl.uniform1f(P.u.uFill,O.fill);gl.uniform1f(P.u.uLift,O.lift);gl.uniform2f(P.u.uAmb,...O.amb);{const m=O.L2,k=Math.hypot(...m);gl.uniform3f(P.u.uL2,m[0]/k,m[1]/k,m[2]/k)} this.draws(P,true);
     // a second, closer look at one figure inside a rectangle: {f, c:[x,y,z] centre, r:[x,y,w,h] in device pixels from the bottom left, k: magnification, bg}
     const Z=this.Z; if(Z&&Z.f){ const d=[Z.c[0]-e[0],Z.c[1]-e[1],Z.c[2]-e[2]],m=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],zz=m(this.f,d),fz=fx*Z.k,[x,y,a,b]=Z.r; gl.enable(gl.SCISSOR_TEST); gl.scissor(x,y,a,b); gl.clearColor(...Z.bg,1); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform4f(P.u.uP,fz,fz,x+a/2-W/2-m(this.r,d)/zz*fz,y+b/2-H/2-m(this.u,d)/zz*fz); gl.uniform1f(P.u.uLift,.5); const o=this.order; this.order=[Z.f]; this.draws(P,true); this.order=o; gl.disable(gl.SCISSOR_TEST); }
     gl.bindSampler(2,null);

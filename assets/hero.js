@@ -4,7 +4,7 @@ const U=new URLSearchParams(location.search),still=U.has('still'),V=k=>U.get(k)?
 const hero=document.querySelector('.hero'),c=hero.querySelector('canvas'),say=hero.querySelector('.say'),words=hero.querySelector('.words'),pauseB=hero.querySelector('.pause'),h1=hero.querySelector('h1'),foot=hero.querySelector('.foot'),layer=hero.querySelector('.boxes');
 // the works. Each one is acted out by the figures: name, what you see, venue, link
 const WORK=[,['STAND','Teaching students to stand on their own','ArXiv 2026','https://arxiv.org/abs/2611.33749'],['HumanSkill-4D','“Select the upper clothing while both arms lift”','ArXiv 2026','https://arxiv.org/abs/2610.24452'],['Diffusion-FSCIL','Few-shot learning from diffusion features','ArXiv 2025','https://arxiv.org/abs/2503.23402'],['SDDGR','Learns new classes, still detects the old','CVPR 2024 Highlight','https://arxiv.org/abs/2402.17323'],['Where Is the Bee?','1st place, ECCV 2026 BuzzSpot Challenge','','https://arxiv.org/abs/2608.08580']];
-const ROW=[4,3,5,2,1],NEXT=[1,2,3,4,5],LEN=[0,9,6.2,5.6,6.2,6.4],q=Math.PI/180;       // order they were made, order they play, seconds each
+const ROW=[4,3,5,2,1],NEXT=[1,2,3,4,5],LEN=[0,5.9,4.6,4.6,5.2,6.2],q=Math.PI/180;       // order they were made, order they play, seconds each
 const FOCUS=[0,-1.72,.12,1.34,1.0,0];        // where a phone looks
 const HB=RIG.hold,J=RIG.J,PAR=[-1,0,1,2,3,2,5,6,7,2,9,10,11,0,13,14,0,16,17],CATP=[-1,0,0,2,3];
 const hand=(k,b,a,d)=>[J[k][b][0]+a[0]*d,J[k][b][1]+a[1]*d,J[k][b][2]+a[2]*d];
@@ -31,19 +31,38 @@ let F,off=false; const flat=e=>{ if(off)return; off=true; hero.classList.add('fl
 function build(){ F=window.F=new Figures(c,{keep:still,cap:90000}); Object.assign(F.opt,{gscale:.5,key:.76,fill:.39,amb:[.08,.10],tone:[[.29,.31,.37],[.755,.77,.80],[1,.997,.988]],ink:[[0,.02,.24],[.025,.155,.77],[.40,.54,1]]}); F.S[0]=0 }
 try{ if(!('DecompressionStream'in self))throw Error('no DecompressionStream'); if(navigator.connection?.saveData)throw Error('data saver is on'); build() }catch(e){ flat(e); throw e } const fig={};
 const PH=matchMedia('(max-width:559px),(max-width:699px) and (orientation:portrait)'); // the same rule as in the page's styles
-let dirty=true,w=0,h=0,D=1,Q=1,ppm=200,t=0,wave=1,cur=0,since=0,nx=0,next=9e9,hold=0,px=null,py=0,pan=0,ready=false;
+let dirty=true,w=0,h=0,D=1,Q=1,ppm=200,t=0,cur=0,since=0,nx=0,next=9e9,hold=0,px=null,py=0,pan=0,ready=false;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},ease=x=>x<.5?4*x*x*x:1-Math.pow(2-2*x,3)/2;
 function size(){const b=hero.getBoundingClientRect(); if(!b.width)return; w=b.width;h=b.height; D=(still?devicePixelRatio:Math.min(devicePixelRatio,PH.matches?1.75:1.5))*Q; const X=Math.round(w*D),Y=Math.round(h*D); if(c.width!==X||c.height!==Y){c.width=X;c.height=Y}
-  const a=h1.getBoundingClientRect(),f=foot.getBoundingClientRect(),narrow=PH.matches,letters=a.bottom-b.top,head=letters-(narrow?.30*a.height/2:.2*a.height),feet=f.top-b.top-(narrow?20:26);
+  const f=foot.getBoundingClientRect(),narrow=PH.matches,letters=h1.offsetTop+h1.offsetHeight,head=letters-(narrow?.30*h1.offsetHeight/2:.2*h1.offsetHeight),feet=f.top-b.top-(narrow?20:26);
   F.eye=[0,3.4,13]; F.tgt=[0,1,0]; const S=(feet-head)/1.83,dist=Math.hypot(13,2.4); ppm=S; F.fov=2*Math.atan(h/2/(S*dist)); const p=Math.atan2(2.4,13),cz=13*Math.cos(p)+3.4*Math.sin(p),cy=-3.4*Math.cos(p)+13*Math.sin(p); F.off=[0,(h/2-feet-cy/cz*S*dist)*D]; dirty=true; }
 function tell(i){say.innerHTML=i?`<a href="${WORK[i][3]}" target="_blank" rel="noopener">${WORK[i][1]}</a>${WORK[i][2]?`<span class="v">, ${WORK[i][2]}</span>`:''}`:''}
-function ask(i,now){ if(i===cur&&!now)return; cur=i; since=0; F.qb=F.qa; F.qa=i; wave=calm||now?1:0; F.front=wave?99:-9; if(wave)F.qb=F.qa; for(const b of words.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.i==i); tell(i); nx=(NEXT.indexOf(i)+1)%5; next=t+LEN[i]; if(calm&&ready)still1(); dirty=true; }
+// ---- one colour, handed on: when a scene is over the bee takes the blue from its figure, carries it to the next one, and it spreads from where the bee touches
+const CLS=[[],[6,1],[2],[3],[4],[]],REACH=[0,9,1.15,2.7,1.05,0],R=new Float32Array(8).fill(-1); let want=0,from=0,phase=0,pt=0,carry=0,d0=1;       // phase: 0 a scene plays, 1 taking the colour, 2 under way
+const joint=(k,b,x=0,y=0,z=0)=>{const f=fig[k];if(!f||!f.rig)return null;const j=f.rig[b],M=f.J,o=b*12;x+=j[0];y+=j[1];z+=j[2];const X=M[o]*x+M[o+1]*y+M[o+2]*z+M[o+3],Y=M[o+4]*x+M[o+5]*y+M[o+6]*z+M[o+7],Z=M[o+8]*x+M[o+9]*y+M[o+10]*z+M[o+11],a=Math.cos(f.yaw),q=Math.sin(f.yaw);return[a*X+q*Z+f.x,Y,-q*X+a*Z+f.z]};
+const touch=(i,out)=>(i===1?out?joint('child',4,0,.13,.03):joint('teacher',4,0,.15,.02):i===2?joint('lifter',2,.05,.07,.17):i===3?joint('birder',12,-.02,.17,.05):i===4?joint('cat',1,-.05,.12,0):null)||bee.p.slice();
+const perch=i=>i===1?since<1.7?joint('teacher',4,.02,.36,.06):joint('child',4,.05,.40,.10):i===2?since>2.7&&since<9?joint('lifter',2,.05,.09,.26):joint('lifter',4,.36,.20,.14):i===3?joint('birder',12,-.17,.42,.12):i===4?joint('cat',1,-.18,.44,.10):null;
+const place=(c,p,r)=>{F.T.set([p[0],p[1],p[2],r],c*4);R[c]=r};
+function show(i,soft){ for(const b of words.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.i==i); if(soft){say.style.opacity=0;setTimeout(()=>{tell(want);say.style.opacity=1},190)}else tell(i) }
+function arrive(i){ cur=want=i; since=0; phase=0; const p=touch(i); for(const c of CLS[i])place(c,p,i===1||calm?99:.02); F.S[1]=F.S[2]=F.S[3]=F.S[4]=F.S[6]=1; nx=(NEXT.indexOf(i)+1)%5; next=t+LEN[i]; dirty=true }
+function ask(i,now,soft=true){ if(calm||now){ for(let c=1;c<7;c++)place(c,[0,0,0],-1); from=0;show(i);if(!calm)bee.p=touch(i);arrive(i);if(calm&&ready)still1();return }
+  want=i; if(phase===2)return show(i,soft); show(i,soft); if(phase===1)return;
+  from=cur; phase=1; pt=0; if(from===1){ const p=touch(1,1); place(1,p,Math.min(R[1],1.1)); F.T[27]=R[6]=F.S[6]<.5?-1:Math.min(R[6],1.5) } cur=0; since=0; if(!from||from===5)go() }
+function go(){ phase=2; pt=0; const p=touch(want); d0=Math.max(.3,Math.hypot(p[0]-bee.p[0],p[1]-bee.p[1],p[2]-bee.p[2])); if(want===5)arrive(5) }
+// how far the colour reaches, class by class
+function colour(dt){ const on=CLS[cur]; for(const c of[1,2,3,4,6]){ const w=c===6?1:c; if(on.includes(c)){ if(c===2)R[c]=REACH[2]*(since<2.6?ss(13,52,lift.a):ss(20,64,lift.a))-.02; else if(w!==1)R[c]=Math.min(REACH[w],R[c]+dt*REACH[w]/(c===3?.55:.85)) } else if(R[c]>-1){ if(R[c]>3)R[c]=3; R[c]-=dt*(REACH[Math.min(w,4)]>3?1.1:REACH[w])/.36; if(R[c]<-.1)R[c]=-1 } F.T[c*4+3]=R[c] }
+  const full=phase>0?(from&&from!==5&&phase===1?ss(.1,.34,pt):1):cur===5?1:cur===2&&since>2.9?1-ss(20,64,lift.a):0; carry+=(full-carry)*(1-Math.exp(-dt*(phase?14:7))); F.S[5]=carry; F.T.set([0,0,0,99],20); F.B[7]=1;
+  if(phase===1&&(pt+=dt)>.42)go(); else if(phase===2){ pt+=dt; const p=touch(want),e=Math.hypot(p[0]-bee.p[0],p[1]-bee.p[1],p[2]-bee.p[2]); if(e<.085||pt>2)arrive(want) } }
+// pollen: what falls off on the way
+const N=170,grain=Array.from({length:N},()=>({a:9,l:1,p:[0,0,0],v:[0,0,0],s:.005})); let dust=null,gi=0,owe=0,alive=false;
+function pollen(dt){ if(!dust)return; const v=Math.hypot(...bee.v); if(carry>.6&&v>.35&&(phase===2||cur===5&&since<1.4)){ for(owe+=dt*105;owe>1;owe--){const g=grain[gi=(gi+1)%N],n=()=>Math.random()-.5;g.a=0;g.l=.8+Math.random()*.6;g.s=.0034+.0042*Math.random();for(let i=0;i<3;i++){g.p[i]=bee.p[i]+n()*.05;g.v[i]=bee.v[i]*.10+n()*.16}} alive=true }
+  if(!alive)return; alive=false; for(let i=0;i<N;i++){const g=grain[i]; if(g.a<g.l){g.a+=dt;g.v[1]-=.42*dt;for(let k=0;k<3;k++)g.p[k]+=g.v[k]*dt;alive=true} dust.put(i,g.p[0],Math.max(.004,g.p[1]),g.p[2],g.s,g.a<g.l?.95*Math.pow(1-g.a/g.l,.8):0)} dust.dust.x=bee.p[0];dust.dust.z=bee.p[2];dust.send() }
 // reduced motion: jump to the end of a scene, nothing moves
-function still1(){since=9;F.G.fill(1);live(0);for(const f of F.figs)if(f.rig)F.settle(f)}
+function still1(){since=9;F.G.fill(1);live(0);for(let c=1;c<7;c++)F.T[c*4+3]=CLS[cur].includes(c)?99:-1;F.S[5]=+(cur===5);F.T.set([0,0,0,99],20);F.S[6]=0;for(const f of F.figs)if(f.rig)F.settle(f)}
 // the opening is over: every work has arrived
-function open(){born=1e3;F.B.fill(0);F.G.fill(1);for(const x of words.querySelectorAll('button')){x.classList.add('in');x.classList.remove('new')}}
+function open(){born=1e3;F.B.fill(0);F.B[7]=1;F.G.fill(1);for(const x of words.querySelectorAll('button')){x.classList.add('in');x.classList.remove('new')}}
 // this machine cannot keep up: from here on nothing moves by itself
-function rest(){calm=true;open();for(const f of F.figs)f.grow=1;ask(cur||1,1)}
+function rest(){calm=true;open();for(const f of F.figs)f.grow=1;ask(cur||want||1,1)}
 // ---- skeleton: rotation vectors per joint -> one matrix per bone, relative to the baked pose
 function fk(f){ const R=f.q,P=f.rig,M=f.J; for(let b=0;b<P.length;b++){ const x=R[b*3],y=R[b*3+1],z=R[b*3+2],a=Math.hypot(x,y,z),o=b*12,s=a<1e-6?1:Math.sin(a)/a,k=a<1e-6?.5:(1-Math.cos(a))/(a*a),cs=Math.cos(a);
     const L=[cs+k*x*x,k*x*y-s*z,k*x*z+s*y, k*x*y+s*z,cs+k*y*y,k*y*z-s*x, k*x*z-s*y,k*y*z+s*x,cs+k*z*z],j=P[b],T=[j[0]-L[0]*j[0]-L[1]*j[1]-L[2]*j[2],j[1]-L[3]*j[0]-L[4]*j[1]-L[5]*j[2],j[2]-L[6]*j[0]-L[7]*j[1]-L[8]*j[2]],p=f.par[b]*12;
@@ -53,11 +72,11 @@ const add=(f,b,x,y,z)=>{const q=f.q;q[b*3]+=x;q[b*3+1]+=y;q[b*3+2]+=z};
 const mixin=(f,H,w)=>{if(w)for(const b in H){const v=H[b];add(f,+b,v[0]*w,v[1]*w,v[2]*w)}};
 const lift={a:14,down:1}; let held=0,low=0,gone=1; const bee={p:[-1.55,1.62,-1.5],v:[0,0,0]},mark=[0,0,0];
 function live(dt){ // breathing, glances and the five scenes
-  const s=since; 
+  const s=since,to=(x,y,k)=>calm||!dt?y:x+(y-x)*(1-Math.exp(-dt*k));
   // teaching to stand: down on bent knees, hands held; the colour flows over while the child gets up; then the hands let go
-  low=cur===1?ss(0,.75,s)*(1-ss(1.75,3.1,s)):0; held=cur===1?ss(1.75,3.1,s)*(1-ss(3.55,4.25,s)):0; F.flow=cur===1&&s<3.6?-.12+1.2*ss(.45,1.75,s)+1.25*ss(1.65,3.3,s):99; F.S[1]=1; F.S[6]=cur===1?1-ss(3.6,4.5,s):0;
-  { const a=cur===2?s%6.4:9,up=ss(.35,2.0,a)*(1-ss(3.3,4.7,a)); lift.a=14+76*up; const rising=a<3.3; F.S[2]=cur===2?(rising?ss(26,44,lift.a):ss(66,88,lift.a)):1; }
-  if(cur===3)gone=s<.55?1-.93*ss(0,.55,s):.07+.93*Math.pow(cl((s-.75)/2.1),.8); else gone=1;
+  { const on=cur===1; low=to(low,on?1-ss(1.35,2.7,s):phase===2&&want===1?1:0,on?16:5.5); held=to(held,on?ss(1.35,2.7,s)*(1-ss(3.15,3.85,s)):0,on?16:5.5); F.flow=on&&s<3.2?-.12+1.2*ss(0,1.35,s)+1.25*ss(1.25,2.9,s):99; if(on)F.S[6]=1-ss(3.2,4.1,s); }
+  { const a=cur===2?calm?2.4:s:9,up=ss(.15,1.75,a)*(1-ss(2.95,4.25,a)); lift.a=to(lift.a,14+76*up,cur===2?18:6); }
+  if(cur===3)gone=s<.55?1-.93*ss(0,.55,s):.07+.93*Math.pow(cl((s-.75)/2.1),.8); else gone=to(gone,1,6);
   for(const f of F.figs){ if(!f.rig)continue; const k=f.k,R=f.q,e=f.x*2.7+f.z; R.fill(0); f.root.fill(0);
     if(k==='cat'){ add(f,2,.10*Math.sin(t*.9),0,.05*Math.sin(t*.7+1)); add(f,3,.16*Math.sin(t*.9-.6),0,.07*Math.sin(t*.7)); add(f,4,.24*Math.sin(t*.9-1.2),0,.10*Math.sin(t*.7-.8)); add(f,1,f.ly*0,f.lx*.8,f.ly*.4+.03*Math.sin(t*.6)); }
     else { const br=Math.sin(t*1.55+e),sw=Math.sin(t*.43+e*2); add(f,1,-.006*br,0,.010*sw); add(f,2,-.012*br,.02*Math.sin(t*.31+e),-.006*sw); add(f,5,0,0,.014*br); add(f,9,0,0,-.014*br); add(f,3,.01*br+f.ly*.35,f.lx*.35,0); add(f,4,f.ly*.45+.012*Math.sin(t*.7+e),f.lx*.45+.03*Math.sin(t*.37+e*3),.01*sw); add(f,2,0,f.lx*.20,0); add(f,6,.012*br,0,.010*sw); add(f,10,.012*br,0,.010*sw); }
@@ -65,53 +84,57 @@ function live(dt){ // breathing, glances and the five scenes
     if(k==='child'){mixin(f,HB.child,held);mixin(f,HB.childLow,low);for(let i=0;i<3;i++)f.root[i]=HB.root[i]*low; const g=(1-held-low)*(cur===1?.35+.75*Math.exp(-cl(s-4.2,0,9)*.5):.35); const a=Math.sin(t*3.1)*g,b=Math.sin(t*2.3+1)*g; add(f,0,.03*b,0,.055*a); add(f,1,-.02*b,0,-.04*a); add(f,6,0,.05*b,.16*a+.05*b); add(f,10,0,-.05*b,.16*a-.05*b); add(f,7,0,0,.10*a); add(f,11,0,0,.10*a)}
     if(k==='lifter'){const d=(lift.a-80)*q; add(f,6,0,0,d*.86);add(f,5,0,0,d*.14);add(f,10,0,0,-d*.86);add(f,9,0,0,-d*.14); add(f,7,0,0,-.10*Math.sin((lift.a-14)/76*Math.PI));add(f,11,0,0,.10*Math.sin((lift.a-14)/76*Math.PI)); add(f,4,-.10*(lift.a-14)/76,0,0)}
     fk(f); }
-  // the bee wanders over the letters and the people; when asked, it stays closer to the camera
-  { const T=t*.55,a=cur===5?[-1.44+.09*Math.sin(T*2.1),1.48+.06*Math.sin(T*3.1+1),-1.35+.10*Math.cos(T*1.7)]:[-.2+1.75*Math.sin(T*.42),1.86+.20*Math.sin(T*1.1),-.9+.5*Math.cos(T*.6)]; const f=fig.bee; if(f){ for(let i=0;i<3;i++){const acc=(a[i]-bee.p[i])*3.2-bee.v[i]*2.6; bee.v[i]+=acc*dt; bee.p[i]+=bee.v[i]*dt} const j=[.012*Math.sin(t*23),.014*Math.sin(t*29),.010*Math.sin(t*19)]; f.x=bee.p[0]+j[0]; f.z=bee.p[2]+j[2]; {const g=cur===5?-1.05+.25*Math.sin(t*.8):Math.atan2(bee.v[0],bee.v[2]+.02);let d=(g-f.yaw)%6.2832;if(d>3.1416)d-=6.2832;if(d<-3.1416)d+=6.2832;f.yaw+=d*(1-Math.exp(-dt*3))} const M=f.J; const p=-.25; M[0]=1;M[5]=Math.cos(p);M[6]=-Math.sin(p);M[9]=Math.sin(p);M[10]=Math.cos(p);M[7]=bee.p[1]+j[1];f.sk=null; } }
+  // the bee: wanders during the opening, waits next to the figure that has the colour, carries it over, or is itself what the scene is about
+  { const f=fig.bee,T=t*.55,B=bee; if(f){ let a=null,k=5; const free=()=>[-.2+1.75*Math.sin(T*.42),1.86+.20*Math.sin(T*1.1),-.9+.5*Math.cos(T*.6)];
+      if(phase===1){a=touch(from,1);k=34} else if(phase===2){ a=touch(want); const e=Math.hypot(a[0]-B.p[0],a[1]-B.p[1],a[2]-B.p[2]),x=cl(1-e/d0),u=1.7*Math.sin(Math.PI*x)*(1-x); a=[a[0]+.05*Math.sin(t*11)*u,a[1]+.24*d0*u+.04*Math.sin(t*8.3)*u,a[2]+.42*u]; k=9+13*ss(0,.55,pt) }
+      else if(cur===5){a=[-1.44+.09*Math.sin(T*2.1),1.48+.06*Math.sin(T*3.1+1),-1.35+.10*Math.cos(T*1.7)];if(since<1.3)a[2]+=1.75*(1-ss(.6,1.3,since));k=5.5} else if(cur){a=perch(cur);if(a){a[0]+=.05*Math.sin(t*1.7);a[1]+=.035*Math.sin(t*2.3+1);a[2]+=.04*Math.cos(t*1.3)}k=9} a=a||free();
+      const d=2*Math.sqrt(k)*(phase===2?.94:1); for(let i=0;i<3;i++){B.v[i]+=((a[i]-B.p[i])*k-B.v[i]*d)*dt;B.p[i]+=B.v[i]*dt}
+      const j=[.012*Math.sin(t*23),.014*Math.sin(t*29),.010*Math.sin(t*19)]; f.x=B.p[0]+j[0]; f.z=B.p[2]+j[2]; const v=Math.hypot(B.v[0],B.v[2]),g=cur===5&&!phase?-1.05+.25*Math.sin(t*.8):v>.12?Math.atan2(B.v[0],B.v[2]):f.yaw; let z=(g-f.yaw)%6.2832;if(z>3.1416)z-=6.2832;if(z<-3.1416)z+=6.2832;f.yaw+=z*(1-Math.exp(-dt*(phase===2?9:3)));
+      const M=f.J,p=-.25-.2*cl(v/2),q=1+.45*carry*(cur===5?0:1); M[0]=q;M[5]=Math.cos(p)*q;M[6]=-Math.sin(p)*q;M[9]=Math.sin(p)*q;M[10]=Math.cos(p)*q;M[7]=B.p[1]+j[1];f.sk=null } }
 }
 // ---- detection boxes, drawn by the page over the canvas
 const boxes=[]; function box(name,g,part){const e=document.createElement('div');e.innerHTML=`<span>${name}</span>`;layer.append(e);const b={e,g,part,on:0,r:null};boxes.push(b);return b}
 function rect(b){ const f=fig[b.g]; if(!f)return null; const cs=Math.cos(f.yaw),sn=Math.sin(f.yaw),P=f.pos,e=F.eye,fx=.5*h/Math.tan(F.fov/2),[i0,n]=b.part===undefined?[0,f.n]:f.parts[b.part],st=n>5000?11:n>2500?6:3; let x0=9e9,y0=9e9,x1=-9e9,y1=-9e9,oy=b.g==='bee'?f.J[7]:0; for(let i=i0;i<i0+n;i+=st){const j=i*3,X=cs*P[j]+sn*P[j+2]+f.x-e[0],Y=P[j+1]+oy-e[1],Z=-sn*P[j]+cs*P[j+2]+f.z-e[2],z=X*F.f[0]+Y*F.f[1]+Z*F.f[2],u=(X*F.r[0]+Y*F.r[1]+Z*F.r[2])/z*fx+w/2+F.off[0]/D,v=h/2-(X*F.u[0]+Y*F.u[1]+Z*F.u[2])/z*fx-F.off[1]/D; if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v} const m=b.g==='bee'?9:5; return [x0-m,y0-m,x1+m,y1+m]; }
 const boxOf=f=>rect({g:f.k,part:0});
-function marks(dt){ if(!boxes.length){ for(const k of['teacher','child','lifter','birder','shooter'])box('person',k,0).at=.35; box('cat','cat').at=1.5; for(const i of[1,2,3,4,5])box('bird','birder',i).at=2.4+.09*i; const b=box('bee','bee'); b.bee=1; }
+function marks(dt){ if(!boxes.length){ for(const k of['teacher','child','lifter','birder','shooter'])box('person',k,0).at=.25; box('cat','cat').at=1.05; for(const i of[1,2,3,4,5])box('bird','birder',i).at=1.95+.09*i; const b=box('bee','bee'); b.bee=1; }
   F.cam(); for(const b of boxes){ const go=b.bee?cur===5&&since>.35:cur===4&&since>b.at&&fig[b.g]; if(!go){if(b.on){b.on=0;b.r=null;b.e.classList.remove('on')}continue} let r=rect(b); if(!r)continue;
     if(b.bee){ const s=since-.35,H=[[.16,.50],[.74,.36],[.40,.62]],k=Math.floor(s/.42); if(k<3){const X=H[k][0]*w,Y=H[k][1]*h,z=34;r=[X-z,Y-z,X+z,Y+z];b.e.classList.add('scan')}else b.e.classList.remove('scan'); }
     if(!b.r)b.r=r; else {const a=1-Math.exp(-dt*(b.bee?13:18));for(let i=0;i<4;i++)b.r[i]+=(r[i]-b.r[i])*a} const y=Math.max(b.r[1],22); b.e.style.transform=`translate(${b.r[0].toFixed(1)}px,${y.toFixed(1)}px)`; b.e.style.width=(b.r[2]-b.r[0]).toFixed(1)+'px'; b.e.style.height=(b.r[3]-y).toFixed(1)+'px'; if(!b.on){b.on=1;b.e.classList.add('on')} } }
 // ---- the opening: people first, then one work after another. New is blue, learned turns white
 const T0=1.5,GAP=.8; let born=calm?1e3:0; const ARR=[4,3,5,2,1];
-function learn(dt){ if(!ready)return false; const was=born; born+=dt; if(was>T0+GAP*5+1)return false; ARR.forEach((i,n)=>{const s=T0+GAP*n; F.G[i]=i===2?1:cl((born-s)/1.25); F.B[i]=cl((born-s)*4)*cl(1-(born-s-GAP*1.1)/.5); if(born>=s&&was<s){W(i).classList.add('in');tell(i)} W(i).classList.toggle('new',F.B[i]>.5)}); if(born>T0+GAP*4+.5&&!cur){F.B[1]=0;W(1).classList.remove('new');ask(1,1)} else if(cur)F.B[1]=0; return true; }
+function learn(dt){ if(!ready)return false; const was=born; born+=dt; if(was>T0+GAP*5+1)return false; ARR.forEach((i,n)=>{const s=T0+GAP*n; F.G[i]=i===2?1:cl((born-s)/1.25); F.B[i]=cl((born-s)*4)*cl(1-(born-s-GAP*1.1)/.5); if(born>=s&&was<s){W(i).classList.add('in');tell(i)} W(i).classList.toggle('new',F.B[i]>.5)}); if(born>T0+GAP*4+.75&&!cur&&!want){ask(1)} if(cur||want)F.B[1]=Math.max(0,F.B[1]-dt*4); return true; }
 // the tracked bee gets a close-up, like the crops in the paper
 const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),rays=[0,1].map(()=>svg.appendChild(document.createElementNS(NS,'line'))),lens=document.createElement('div'); svg.setAttribute('class','rays');lens.className='lens';layer.append(svg,lens); let zoom=0;
 function closeup(dt){ const b=boxes.find(b=>b.bee),go=b&&b.on&&since>1.9&&cur===5; zoom=calm?+!!go:cl(zoom+(go?dt/.45:-dt/.2)); if(!zoom||!b||!b.r){F.Z=null;lens.classList.remove('on');svg.classList.remove('on');zoom=go?zoom:0;return} const e=ease(zoom),n=PH.matches?118:Math.min(190,h*.185),[x0,y0,x1,y1]=b.r,gap=PH.matches?26:42,s=(x1-x0)+(n-(x1-x0))*e,side=x0-gap-n>8?-1:1,X=side<0?x0-(gap+s)*e:x0+(x1-x0+gap)*e,Y=Math.max(8,y0-(n*.12)*e); const f=fig.bee; F.Z={f,c:[f.x,f.J[7],f.z],r:[Math.round((X+1)*D),Math.round((h-Y-s+1)*D),Math.round((s-2)*D),Math.round((s-2)*D)],k:1+(n/Math.max(12,x1-x0-18)*.80-1)*e,bg:[.945,.95,.96]};
   lens.classList.add('on');svg.classList.add('on'); lens.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;lens.style.width=lens.style.height=s.toFixed(1)+'px'; const px0=side<0?x0:x1,qx=side<0?X+s:X; [[y0,Y],[y1,Y+s]].forEach(([a,c],i)=>{const l=rays[i];l.setAttribute('x1',px0);l.setAttribute('y1',a);l.setAttribute('x2',qx);l.setAttribute('y2',c)}) }
 let turnAt=0; function step(dt){ t+=dt; since+=dt; let busy=learn(dt);
   for(const f of F.figs)if(f.grow<1){f.grow=calm?1:Math.min(1,f.grow+dt/1.7);busy=true}
-  if(wave<1){wave=Math.min(1,wave+dt/1.1);const r=Math.min(6,w/ppm/2+.8); F.front=pan-r+2*r*ease(wave); if(wave===1){F.qb=F.qa;F.front=99} busy=true}
   if(calm||paused)return busy;
-  if(t>next&&t>hold&&ready)ask(NEXT[nx]);
+  if(cur&&!phase&&t>next&&t>hold&&ready)ask(NEXT[nx]);
   const up=1-Math.pow(1-cl(t/2.6),3),az=-2.16+.24*Math.sin(t*.12),el=.2+.47*up; F.L=[Math.cos(el)*Math.sin(az),Math.sin(el),Math.cos(el)*Math.cos(az)];
-  const half=w/ppm/2,narrow=half<2.2,see=cur||(born<T0?2:ARR[cl(Math.floor((born-T0)/GAP),0,4)]); const goal=narrow?(see===5?bee.p[0]+.35:FOCUS[see]):0; pan+=(goal-pan)*(1-Math.exp(-dt*(cur?1.7:3.2)));
-  const auto=pan+Math.max(2,half)*Math.sin(t*.29),gx=px===null?auto:pan+px*half,gy=px===null?1.55:2.4-py*2.2;
+  const half=w/ppm/2,narrow=half<2.2,see=(phase?want:cur)||(born<T0?2:ARR[cl(Math.floor((born-T0)/GAP),0,4)]); const goal=narrow?(see===5?bee.p[0]+.35:FOCUS[see]):0; pan+=(goal-pan)*(1-Math.exp(-dt*(cur?1.7:3.2)));
+  const down=scrollY/h,auto=pan+Math.max(2,half)*Math.sin(t*.29),gx=phase===2?bee.p[0]:px===null?auto:pan+px*half,gy=(phase===2?bee.p[1]:px===null?1.55:2.4-py*2.2)-3.2*cl(down*1.6); // eyes on the bee when it flies, down when the page moves on
   for(const f of F.figs){ if(!f.rig)continue; const a=cl(Math.atan2(gx-f.x,3.2-f.z)-f.yaw,-1.05,1.05)*f.see,b=cl((1.5-gy)*.22,-.35,.35)*f.see,k=1-Math.exp(-dt*(1.9+.7*Math.sin(f.x*5))); f.lx+=(a-f.lx)*k; f.ly+=(b-f.ly)*k }
   { const k=narrow?0:cl(gx,-3,3)*.05; F.eye[0]+=(pan+k*2.2-F.eye[0])*(1-Math.exp(-dt*3)); F.tgt[0]=pan+(F.eye[0]-pan)*.16; }
-  live(dt); F.G[3]=cur===3?gone:born<1e2?F.G[3]:1; 
+  live(dt); colour(dt); pollen(dt); F.G[3]=born<1e2?F.G[3]:gone; 
   // two figures per frame get their depth order refreshed
   for(let i=0;i<2&&F.figs.length;i++){const f=F.figs[turnAt++%F.figs.length];if(f.rig)F.settle(f)}
   return true; }
 addEventListener('resize',size); mq.addEventListener('change',()=>{calm=mq.matches;dirty=true});
-const choose=i=>{hold=t+18;open();if(i===cur){since=0}else ask(i);next=t+LEN[i]*2};
+const choose=i=>{if(paused)pauseB.click();hold=t+14;open();ask(i,0,false)};
 words.addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.i)});
 pauseB.addEventListener('click',()=>{paused=!paused;pauseB.setAttribute('aria-pressed',paused);pauseB.setAttribute('aria-label',paused?'Play motion':'Pause motion')});
 hero.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const b=hero.getBoundingClientRect();px=(e.clientX-b.left)/w*2-1;py=(e.clientY-b.top)/h}}); hero.addEventListener('pointerleave',()=>px=null);
 // click a figure: its work
-function pick(x,y){ F.cam(); const e=F.eye,fx=.5*h/Math.tan(F.fov/2); let best=null; for(const f of F.figs){const cs=Math.cos(f.yaw),sn=Math.sin(f.yaw),P=f.pos,oy=f.k==='bee'?f.J[7]:0,R=f.k==='bee'?400:36; for(let i=0,j=0;i<f.n;i++,j+=3){const X=cs*P[j]+sn*P[j+2]+f.x-e[0],Y=P[j+1]+oy-e[1],Z=-sn*P[j]+cs*P[j+2]+f.z-e[2]; const z=X*F.f[0]+Y*F.f[1]+Z*F.f[2]; if(best&&z>best[0])continue; const u=(X*F.r[0]+Y*F.r[1]+Z*F.r[2])/z*fx+w/2+F.off[0]/D-x,v=h/2-(X*F.u[0]+Y*F.u[1]+Z*F.u[2])/z*fx-F.off[1]/D-y; if(u*u+v*v<R)best=[z,f.work];}} return best&&best[1]; }
+function pick(x,y){ F.cam(); const e=F.eye,fx=.5*h/Math.tan(F.fov/2); let best=null; for(const f of F.figs){if(f.dust)continue;const cs=Math.cos(f.yaw),sn=Math.sin(f.yaw),P=f.pos,oy=f.k==='bee'?f.J[7]:0,R=f.k==='bee'?400:36; for(let i=0,j=0;i<f.n;i++,j+=3){const X=cs*P[j]+sn*P[j+2]+f.x-e[0],Y=P[j+1]+oy-e[1],Z=-sn*P[j]+cs*P[j+2]+f.z-e[2]; const z=X*F.f[0]+Y*F.f[1]+Z*F.f[2]; if(best&&z>best[0])continue; const u=(X*F.r[0]+Y*F.r[1]+Z*F.r[2])/z*fx+w/2+F.off[0]/D-x,v=h/2-(X*F.u[0]+Y*F.u[1]+Z*F.u[2])/z*fx-F.off[1]/D-y; if(u*u+v*v<R)best=[z,f.work];}} return best&&best[1]; }
 c.addEventListener('click',e=>{const b=hero.getBoundingClientRect(),m=pick(e.clientX-b.left,e.clientY-b.top); if(m)choose(m)});
 const pull=async f=>{const r=await fetch(new URL('cast/'+f+'.bin',import.meta.url));if(!r.ok)throw Error(f+' '+r.status);return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())};
 const files={},get=f=>files[f]??=pull(f).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>pull(f)));
-let count=0; async function load(g,delay){ const u=await Promise.all(g.p.map(p=>get(p.f))); await new Promise(r=>setTimeout(r)); const f=F.add(g.p.map((p,i)=>({...p,u:u[i]})),[g.x,g.z,g.yaw],0); let i0=0; f.parts=u.map((x,i)=>{const n=x.length/(g.p[i].J?19:17),r=[i0,n];i0+=n;return r}); f.k=g.k;f.work=g.work;f.see=g.see||0;f.lx=f.ly=0; if(g.rig){f.rig=g.rig;f.par=g.par;f.q=new Float32Array(57);f.root=[0,0,0]} f.J=F.I.slice(); f.grow=calm?1:-delay; fig[g.k]=f; dirty=true; if(++count===3){await F.ready();ready=true;window.tP=performance.now()} window.tA=performance.now(); if(calm&&ready&&cur)still1(); }
+let count=0; async function load(g,delay){ const u=await Promise.all(g.p.map(p=>get(p.f))); await new Promise(r=>setTimeout(r)); const f=F.add(g.p.map((p,i)=>({...p,u:u[i]})),[g.x,g.z,g.yaw],0); let i0=0; f.parts=u.map((x,i)=>{const n=x.length/(g.p[i].J?19:17),r=[i0,n];i0+=n;return r}); f.k=g.k;f.work=g.work;f.see=g.see||0;f.lx=f.ly=0; if(g.rig){f.rig=g.rig;f.par=g.par;f.q=new Float32Array(57);f.root=[0,0,0]} f.J=F.I.slice(); f.grow=calm?1:-delay; fig[g.k]=f; dirty=true; if(++count===3){await F.ready();ready=true;window.tP=performance.now()} window.tA=performance.now(); if(count===CAST.length){dust=F.dust(N,7);F.B[7]=1} if(calm&&ready&&cur)still1(); }
 const frame=dt=>{marks(dt);closeup(dt);F.render()}; size();
-if(still){ await document.fonts.load('560 100px Archivo','Junsu Kim'); size(); await Promise.all(CAST.map((a,i)=>load(a,i*.09))); await F.ready(); ready=true; if(V('px')){px=V('px')[0];py=V('px')[1]??.4} const T=V('still')[0],qq=V('q'); for(let i=0;i<T*60;i++){step(1/60)} if(qq){open(); ask(qq[0],1); hold=9e9; for(let i=0;i<(qq[1]??3)*60;i++){step(1/60);marks(1/60);closeup(1/60)}} for(const f of F.figs)if(f.rig)F.settle(f); frame(1/60); F.gl.finish(); window.ms=0; window.done=1; }
+if(still){ await document.fonts.load('560 100px Archivo','Junsu Kim'); size(); await Promise.all(CAST.map((a,i)=>load(a,i*.09))); await F.ready(); ready=true; if(V('px')){px=V('px')[0];py=V('px')[1]??.4} const T=V('still')[0],qq=V('q'); for(let i=0;i<T*60;i++){step(1/60)} if(qq){open(); ask(qq[0],1); hold=9e9; const run=n=>{for(let i=0;i<n*60;i++){step(1/60);marks(1/60);closeup(1/60)}}; run(qq[1]??3); const to=V('to'); if(to){ask(to[0]);run(to[1])}} for(const f of F.figs)if(f.rig)F.settle(f); frame(1/60); F.gl.finish(); window.ms=0; window.done=1; }
 else { document.fonts.ready.then(size); (async()=>{for(let i=0;i<CAST.length;i+=3)await Promise.all(CAST.slice(i,i+3).map((a,j)=>load(a,(i+j)*.05)))})().catch(e=>{if(!ready)flat(e);else console.warn('figures:',e.message)});
-  if(calm){for(const x of words.querySelectorAll('button'))x.classList.add('in');(async()=>{while(!off&&(!ready||F.figs.length<CAST.length))await new Promise(r=>setTimeout(r,60));if(!off)ask(1,1)})()}
+  if(calm){for(const x of words.querySelectorAll('button'))x.classList.add('in');(async()=>{while(!off&&(!ready||count<CAST.length))await new Promise(r=>setTimeout(r,60));if(!off)ask(1,1)})()}
   // the browser may drop the graphics context (long sleep, driver reset): wait for it, then put everybody back
   let lost=false; c.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});
   c.addEventListener('webglcontextrestored',async()=>{ try{ build(); count=0; for(const k in fig)delete fig[k]; size(); await Promise.all(CAST.map(a=>load(a,0))); for(const f of F.figs)f.grow=1; open(); lost=false; ask(cur||1,1); dirty=true }catch(e){flat(e)} });
