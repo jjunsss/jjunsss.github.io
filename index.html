@@ -33,8 +33,8 @@ if(forced||/SamsungBrowser/.test(navigator.userAgent)&&matchMedia('(prefers-colo
 <link rel="manifest" href="/site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Junsu Kim">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="assets/figures.js?v=62f08806">
-<link rel="modulepreload" href="assets/rig.js?v=62f08806">
+<link rel="modulepreload" href="assets/figures.js?v=a407d191">
+<link rel="modulepreload" href="assets/rig.js?v=a407d191">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -127,15 +127,6 @@ main,footer{padding:0 var(--hr) 0 var(--hl);font-size:calc(17*var(--u))}
 .sh{--m:1.8em;--t:1;position:relative;display:flex;align-items:flex-end;gap:0 .5em;min-height:calc(var(--t)*var(--m));margin-top:calc(168*var(--u));margin-bottom:calc(52*var(--u));border-bottom:1px solid var(--edge);font-size:calc(62*var(--u))}
 h2{margin:0 0 .24em -.03em;font-size:1em;font-weight:540;font-stretch:112%;letter-spacing:-.042em;line-height:.95}
 .fig{position:absolute;left:calc(var(--at) - var(--x)*var(--m));bottom:calc((var(--b,0) - var(--y))*var(--m));width:calc(var(--w)*var(--m));pointer-events:none;user-select:none}.fig img{display:block;width:100%;height:auto}
-/* they move a little while they are in view: a limb is a picture of its own that turns around its joint (page.js) */
-.fig .b,.fig .p{position:absolute;left:0;top:0}.fig.mv>:first-child{visibility:hidden}
-.on .p,.hang .on img{animation:swing var(--d,2.8s) linear infinite}:root:has(.pause[aria-pressed=true]) .fig img{animation-play-state:paused}
-.lie .p{--r:10deg}.lie .b+.p{--r:-10deg}.sit .p{--d:3.8s;--r:2.4deg}.sit .b+.p{--r:-2deg}.hang img{--d:4.8s;--r:1.5deg;transform-origin:var(--o)}
-.podium .on .p{animation:cheer 5.6s linear infinite}.point .on .p{animation:tap 5.8s linear infinite}.end .on .p{animation:wave 5.4s linear infinite}
-@keyframes swing{0%{transform:none;animation-timing-function:cubic-bezier(.39,.575,.565,1)}25%{transform:rotate(var(--r));animation-timing-function:cubic-bezier(.445,.05,.55,.95)}75%{transform:rotate(calc(-1*var(--r)));animation-timing-function:cubic-bezier(.47,0,.745,.715)}to{transform:none}}
-@keyframes wave{0%{transform:none;animation-timing-function:ease-out}4%,17%,30%{transform:rotate(11deg);animation-timing-function:ease-in-out}10.5%,23.5%{transform:rotate(-14deg);animation-timing-function:ease-in-out}35%,to{transform:none}}
-@keyframes tap{0%{transform:none;animation-timing-function:ease-out}7%{transform:rotate(2.6deg);animation-timing-function:ease-in}11%{transform:rotate(-.6deg);animation-timing-function:ease-out}16%{transform:rotate(1.9deg);animation-timing-function:ease-in}20%{transform:rotate(-.6deg);animation-timing-function:ease-out}25%,to{transform:none}}
-@keyframes cheer{0%{transform:none;animation-timing-function:ease-out}6%,24%{transform:rotate(-3.2deg);animation-timing-function:ease-in-out}15%,33%{transform:rotate(2.6deg);animation-timing-function:ease-in-out}40%,to{transform:none}}
 /* the figures keep to the same four columns */
 .sh{--c3:calc(75% + var(--g)*.75)}.sit,.counter{--at:calc(var(--c3) + 1.2*var(--m))}.counter{--t:.7}.lie{--at:calc(100% + 1.42*var(--m));--t:.75}.climb{--at:calc(var(--c3) - .165*var(--m));--t:2}.podium{--at:calc(var(--c3) - .81*var(--m));--t:2.75;--b:.36}.point{--at:calc(100% + 1.36*var(--m));--t:1.8}.hang{--at:calc(25% - .3*var(--m));--t:.6}.end{--at:calc(var(--c3) + 1.2*var(--m));--t:.75}
 .lie .wr,.point .wr{position:relative}
@@ -151,6 +142,10 @@ h2{margin:0 0 .24em -.03em;font-size:1em;font-weight:540;font-stretch:112%;lette
 #gallery .sh{margin-bottom:calc(1.02*var(--m))}
 /* the climber is drawn live: he walks the whole width of the window, behind the letters */
 .way{position:absolute;left:calc(-1*var(--hl));right:calc(-1*var(--hr));bottom:calc(-.07*var(--m));height:calc(2.62*var(--m));overflow:hidden;pointer-events:none}.way canvas{position:absolute;left:0;bottom:0}.fig.live{visibility:hidden}.fall{bottom:calc(-2.02*var(--m));height:calc(3.1*var(--m))}#publications .pick,#publications .y{position:relative;z-index:1}.climb h2{position:relative;z-index:1}
+.podium:has(.live) i:nth-child(3),.podium:has(.live) i:nth-child(4){border-top-color:transparent}
+.hop{display:inline-block;transform-origin:50% 82%;white-space:pre}.end .mail,.hang{position:relative;z-index:1}
+/* the letters he adds in his sleep, and the mark where he writes */
+.lie h2{position:relative}.ex{position:absolute;left:100%;bottom:0;white-space:pre}.ex i{display:inline-block;width:.055em;height:.78em;margin-left:.07em;background:var(--blue);vertical-align:-.06em}
 .climb i{transition:left .9s,right .9s,width .9s}.climb:has(.live) i:first-child{left:calc(-1*var(--hl));width:calc(var(--s) + var(--hl))}.climb:has(.live) i:nth-child(4){right:calc(-1*var(--hr))}
 .cite{position:absolute;left:calc(50% + var(--g)/2);bottom:.72em;margin:0;font-size:calc(17*var(--u));color:var(--mute);white-space:nowrap}.cite b{margin-right:.12em;font-size:2.5em;font-weight:540;font-stretch:112%;letter-spacing:-.04em;line-height:.8;color:var(--ink)}
 .pick{display:flex;flex-wrap:wrap;gap:4px calc(28*var(--u));margin:0 0 calc(60*var(--u));padding-left:calc(25% + var(--g)/4)}
@@ -192,8 +187,8 @@ footer{padding-bottom:calc(48px + var(--sb))}.end{margin-bottom:0}.mail{margin:0
 @media(max-width:559px),(max-width:699px) and (orientation:portrait){
 .bar{height:calc(52px + var(--st));margin-bottom:calc(-52px - var(--st));padding:0}.bar .me{display:none}.bar nav,.bar .ln{position:absolute;inset:var(--st) 0 0;align-items:center;padding:0 var(--gut);transition:opacity .3s,visibility .3s}.bar nav{transform:none;gap:20px;overflow-x:auto;scrollbar-width:none;opacity:0;visibility:hidden}.bar nav::-webkit-scrollbar{display:none}.bar nav a{flex:none}.bar .ln{justify-content:space-between;gap:8px}.bar.in nav{opacity:1;visibility:visible}.bar.in .ln{opacity:0;visibility:hidden}
 #about{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:64px}#about>div{display:block;grid-column:1}.lede{font-size:clamp(25px,7vw,30px);line-height:1.18}.bio{font-size:17px;margin-top:20px}#about>img{aspect-ratio:1;object-position:50% 12%}
-.sh{--m:2.05em;margin-top:92px;margin-bottom:26px;font-size:clamp(32px,10vw,44px)}h2{margin-bottom:.3em}.lie .wr,.point .wr{position:static}
-.sit,.hang{--at:calc(100% - .58*var(--m))}.lie{--at:calc(100% - .72*var(--m))}.climb{--at:calc(100% - .74*var(--m))}.podium{--at:calc(100% - .98*var(--m))}.counter,.end{--at:calc(100% - .56*var(--m))}.point{--at:calc(100% - .44*var(--m))}
+.sh{--m:2.05em;margin-top:92px;margin-bottom:26px;font-size:clamp(32px,10vw,44px)}h2{margin-bottom:.3em}
+.sit,.hang{--at:calc(100% - .58*var(--m))}.climb{--at:calc(100% - .74*var(--m))}.podium{--at:calc(100% - .98*var(--m))}.counter,.end{--at:calc(100% - .56*var(--m))}
 .cite{font-size:clamp(14px,4vw,15px);bottom:-2.9em}.cite b{font-size:1.4em}.pick{gap:2px 20px}
 .y{grid-template-columns:minmax(0,1fr)}.y>ol{grid-column:1}.y h3{position:static;margin:0 0 16px -.03em;font-size:34px}.y+.y{margin-top:26px}
 /* a title takes the whole width; the picture sits beside the names and the venue */
@@ -216,7 +211,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 /* fingers: small links get a taller area to press, the text stays where it is; what is pressed answers. (Some Galaxy phones say they can hover, because of their pen: so this asks for a finger, not for the lack of hover) */
 @media(any-pointer:coarse){a:active,button:active{opacity:.5}html:has(.lb[open]){overflow:hidden}.ve{row-gap:6px}.ve a,.ve .ph1{padding:6px 0;margin:-6px 0}.also a,.cr a,.au a,.ro a,.bio a,.cite a,h4 a,.fin a{padding:5px 0}.say{height:auto;padding:5px 0;margin:-5px 0}.say a{padding:5px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-@media print{.hero canvas,.boxes,.ask,.bar,.fig,.eg,.way{display:none!important}.sh{min-height:0;margin-top:48px;border-color:var(--edge)}#gallery .sh{margin-bottom:30px}.hero{height:auto;min-height:0}.hero h1,.foot{position:static!important;transform:none!important;visibility:visible!important}main{padding:0}.pick{display:none}.ve b{background:none;color:#000;padding:0}.y h3.now,.now h3{color:inherit}.sh{break-after:avoid}li,.pj>*{break-inside:avoid}}
+@media print{.hero canvas,.boxes,.ask,.bar,.fig,.eg,.way,.ex{display:none!important}.hop,.ga img{transform:none!important;filter:none!important}.sh{min-height:0;margin-top:48px;border-color:var(--edge)}#gallery .sh{margin-bottom:30px}.hero{height:auto;min-height:0}.hero h1,.foot{position:static!important;transform:none!important;visibility:visible!important}main{padding:0}.pick{display:none}.ve b{background:none;color:#000;padding:0}.y h3.now,.now h3{color:inherit}.y h3{position:static!important}.sh{break-after:avoid}li,.pj>*{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -245,7 +240,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 <!-- Publications. data-t: the topics a paper belongs to (cl fm hu de be), id: old links keep working -->
 <section id="publications">
 <header class="sh sit">
-<div class="wr"><h2>Publications</h2><span class="fig" style="--w:0.95;--x:0.378;--y:0.834"><img src="assets/fig/sit.webp" alt="" width="266" height="492" loading="lazy" decoding="async"></span></div>
+<div class="wr"><h2>Publications</h2><span class="fig" style="--w:0.95;--x:0.378;--y:0.832"><img src="assets/fig/sit.webp" alt="" width="266" height="491" loading="lazy" decoding="async"></span></div>
 <p class="cite"><b><span class="citation-number" data-target="205">205</span></b> citations on <a href="https://scholar.google.com/citations?user=SMAhX9sAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a></p>
 </header>
 
@@ -408,7 +403,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 <!-- Projects -->
 <section id="projects">
 <header class="sh lie">
-<div class="wr"><h2>Projects</h2><span class="fig" style="--w:1.877;--x:1.195;--y:0.02" data-l="r 75.06 13.76 24.94 20.87 92.14 1;l 71.31 0.0 24.7 49.54 86.68 0"><img src="assets/fig/lie.webp" alt="" width="526" height="208" loading="lazy" decoding="async"></span></div>
+<div class="wr"><h2>Projects</h2><span class="fig" style="--w:1.852;--x:1.202;--y:0.034"><img src="assets/fig/lie.webp" alt="" width="518" height="204" loading="lazy" decoding="async"></span></div>
 </header>
 
 <div class="pj">
@@ -491,7 +486,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 <!-- Awards, service and talks -->
 <section id="awards">
 <header class="sh podium"><span class="eg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-<div class="wr"><h2>Awards</h2><span class="fig" style="--w:1.027;--x:0.405;--y:0.207" data-l="a 0.0 0.0 46.24 43.56 83.78 0"><img src="assets/fig/podium.webp" alt="" width="288" height="734" loading="lazy" decoding="async"></span></div>
+<div class="wr"><h2>Awards</h2><span class="fig" style="--w:1.018;--x:0.371;--y:0.204"><img src="assets/fig/podium.webp" alt="" width="285" height="728" loading="lazy" decoding="async"></span></div>
 </header>
 
 <section class="y r"><h3>2026</h3>
@@ -565,7 +560,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 <!-- Press -->
 <section id="press">
 <header class="sh counter">
-<div class="wr"><h2>Press</h2><span class="fig" style="--w:1.077;--x:0.45;--y:0.095"><img src="assets/fig/counter.webp" alt="" width="302" height="223" loading="lazy" decoding="async"></span></div>
+<div class="wr"><h2>Press</h2><span class="fig" style="--w:1.111;--x:0.452;--y:0.116"><img src="assets/fig/counter.webp" alt="" width="311" height="223" loading="lazy" decoding="async"></span></div>
 </header>
 
 <section class="y"><h3>2026</h3>
@@ -606,7 +601,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 <!-- Teaching -->
 <section id="teaching">
 <header id="activities" class="sh point">
-<div class="wr"><h2>Teaching</h2><span class="fig" style="--w:1.805;--x:1.214;--y:0.018" data-l="a 0.0 19.35 57.81 92.11 5.25 0"><img src="assets/fig/point.webp" alt="" width="505" height="513" loading="lazy" decoding="async"></span></div>
+<div class="wr"><h2>Teaching</h2><span class="fig" style="--w:1.925;--x:1.334;--y:0.041"><img src="assets/fig/point.webp" alt="" width="539" height="518" loading="lazy" decoding="async"></span></div>
 </header>
 
 <section class="y r"><h3>2025</h3>
@@ -639,7 +634,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 <!-- Gallery. --r is width / height; data-full is the large picture -->
 <section id="gallery">
 <header class="sh hang">
-<div class="wr"><h2>Gallery</h2><span class="fig" style="--w:1.066;--x:0.391;--y:1.52;--o:36.7% 7.5%"><img src="assets/fig/hang.webp" alt="" width="298" height="460" loading="lazy" decoding="async"></span></div>
+<div class="wr"><h2>Gallery</h2><span class="fig" style="--w:0.971;--x:0.371;--y:1.414"><img src="assets/fig/hang.webp" alt="" width="272" height="426" loading="lazy" decoding="async"></span></div>
 </header>
 
 <div class="ga">
@@ -655,7 +650,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 </section>
 </main>
 <footer><div class="sh end">
-<div class="wr"><a class="mail" href="mailto:jjunsssk@unist.ac.kr">jjunsssk@unist.ac.kr</a><span class="fig" style="--w:1.116;--x:0.55;--y:0.0" data-l="a 0.0 0.0 44.81 22.11 52.83 0"><img src="assets/fig/lean.webp" alt="" width="312" height="225" loading="lazy" decoding="async"></span></div></div>
+<div class="wr"><a class="mail" href="mailto:jjunsssk@unist.ac.kr">jjunsssk@unist.ac.kr</a><span class="fig" style="--w:1.216;--x:0.625;--y:0.0"><img src="assets/fig/lean.webp" alt="" width="340" height="212" loading="lazy" decoding="async"></span></div></div>
 
 <div class="fin"><div><a href="mailto:jjunsssk@unist.ac.kr">Email</a><a href="https://scholar.google.com/citations?user=SMAhX9sAAAAJ&amp;hl=en" target="_blank" rel="noopener">Scholar</a><a href="https://github.com/jjunsss" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/jjunsss-84b39122b" target="_blank" rel="noopener">LinkedIn</a><a href="https://blog.naver.com/jjunsss" target="_blank" rel="noopener">Blog</a><a href="https://www.overleaf.com/read/jpgdpdxnnjjg#88f336" target="_blank" rel="noopener">CV</a></div><p>© 2026 Junsu Kim</p></div>
 
@@ -687,14 +682,11 @@ addEventListener('scroll',()=>{r||=requestAnimationFrame(draw)},{passive:true});
 // films play while they are on screen
 // the section figures are small: fetch them once the first screen is done, so they are there before you scroll
 if(innerWidth>699)addEventListener('load',()=>setTimeout(()=>$$('.fig img').forEach(i=>{i.loading='eager'}),2500));
-// while they are in view, they move a little: the limbs are pictures of their own. Until these have arrived, and with reduced motion, the still figure stays
-const limbs=async f=>{const s=f.firstElementChild,im=(t,c)=>{const i=new Image();i.alt='';i.className=c;i.src=s.src.replace('.webp',`-${t}.webp`);return i},A=[im('b','b')];for(const q of f.dataset.l.split(';')){const[t,x,y,w,a,b,k]=q.split(' '),i=im(t,'p');i.style.cssText=`left:${x}%;top:${y}%;width:${w}%;transform-origin:${a}% ${b}%`;+k?A.unshift(i):A.push(i)}await Promise.all(A.map(i=>i.decode()));f.append(...A);f.classList.add('mv')};
-// some of them really move. They are drawn live as soon as they come near, if the first screen could be drawn too and has everything it needs
-{const Q=$$('.climb,.sit'),H=$('.hero'),go=n=>{if(H.matches('.flat,.slow')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(!H.matches('.all')&&n<24&&scrollY<innerHeight/2)return setTimeout(go,250,n+1);import('./assets/live.js?v=62f08806').then(m=>{window.live=m.live(Q)}).catch(()=>{})},O=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting)){O.disconnect();go(0)}},{rootMargin:'1200px 0px'});Q.forEach(h=>O.observe(h))}
+// they really move. Each is drawn live as soon as it comes near, if the first screen could be drawn too and has everything it needs. Until then, and with reduced motion, the still picture stays
+{const Q=$$('.sh'),H=$('.hero'),go=n=>{if(H.matches('.flat,.slow')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(!H.matches('.all')&&n<24&&scrollY<innerHeight/2)return setTimeout(go,250,n+1);import('./assets/live.js?v=a407d191').then(m=>{window.live=m.live(Q)}).catch(()=>{})},O=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting)){O.disconnect();go(0)}},{rootMargin:'1200px 0px'});Q.forEach(h=>O.observe(h))}
 // the year in the middle of the screen has the blue, and hands it on as you read
 const N=new IntersectionObserver(E=>{for(const e of E)e.target.classList.toggle('now',e.isIntersecting)},{rootMargin:'-42% 0px -57%'});$$('.y').forEach(y=>N.observe(y));
-const W=new IntersectionObserver(E=>{for(const e of E){const f=e.target,on=e.isIntersecting&&!matchMedia('(prefers-reduced-motion:reduce)').matches;f.classList.toggle('on',on);if(on&&f.dataset.l&&!f.got){f.got=1;limbs(f).catch(()=>{})}}},{threshold:.35});$$('.fig').forEach(f=>W.observe(f));
 const V=new IntersectionObserver(E=>{for(const e of E){const v=e.target;if(e.isIntersecting&&!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{});else v.pause()}},{rootMargin:'100px'});$$('video').forEach(v=>V.observe(v));}
 </script>
-<script type="module" src="assets/hero.js?v=62f08806"></script>
+<script type="module" src="assets/hero.js?v=a407d191"></script>
 </body></html>
