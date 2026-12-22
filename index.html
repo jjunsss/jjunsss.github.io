@@ -82,7 +82,7 @@ if(forced||/SamsungBrowser/.test(navigator.userAgent)&&matchMedia('(prefers-colo
 @font-face{font-family:Archivo;src:url(assets/archivo.woff2) format("woff2");font-weight:400 640;font-stretch:100% 112%;font-display:swap}
 /* Korean letters (cut from Pretendard: the 260 most likely syllables); any other one falls back to the system font */
 @font-face{font-family:Korean;src:url(assets/korean.woff2) format("woff2");font-weight:400 640;font-display:swap;unicode-range:U+AC00-D7A3}
-:root{--wall:#e2e3e6;--ink:#0d0e11;--mute:#54575f;--line:#c4c6cc;--edge:#868b98;--blue:#0a2bd0;--off:#60636d;--box:var(--blue);--soft:#2a2c32;--gut:clamp(18px,2.8vw,44px);--page:1120px;--em:4.985;--hs:max(var(--gut),(100vw - 1640px)/2);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--hl:max(var(--hs),calc(var(--sl) + 8px));--hr:max(var(--hs),calc(var(--sr) + 8px))}
+:root{--wall:#e2e3e6;--ink:#0d0e11;--mute:#54575f;--line:#c4c6cc;--edge:#868b98;--blue:#0a2bd0;--off:#60636d;--box:var(--blue);--soft:#2a2c32;--gut:clamp(18px,2.8vw,44px);--u:clamp(1px,.42px + .0455vw,1.36px);--g:calc(40*var(--u));--em:4.985;--hs:max(var(--gut),(100vw - 1640px)/2);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--hl:max(var(--hs),calc(var(--sl) + 8px));--hr:max(var(--hs),calc(var(--sr) + 8px))}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px;background:var(--wall);-webkit-text-size-adjust:100%}@media(hover:hover) and (pointer:fine){html{color-scheme:only light}}
 /* night: only where a browser would darken the page by itself, see the script in <head> */
@@ -95,12 +95,12 @@ a,button{-webkit-tap-highlight-color:transparent}a{color:inherit;text-underline-
 .words button{white-space:nowrap}
 .hero canvas{position:absolute;z-index:1;inset:0;width:100%;height:100%;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .foot{position:absolute;z-index:3;left:var(--hl);right:var(--hr);bottom:clamp(18px,3svh,32px);display:grid;grid-template-columns:minmax(0,25em) minmax(0,1fr);gap:24px 48px;align-items:end}
-.foot p{margin:0}.who{font-size:17px;line-height:1.45;font-weight:440}
+.foot p{margin:0}.who{font-size:clamp(17px,11.5px + .38vw,20px);line-height:1.45;font-weight:440}
 .open{margin-top:.5em!important;display:flex;align-items:center;gap:.55em}.open::before{content:"";width:.5em;height:.5em;border-radius:50%;background:#12915a}
 .ask{text-align:right}
-.say{font-size:17px;font-weight:440;color:var(--ink);height:1.45em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.say{font-size:clamp(17px,11.5px + .38vw,20px);font-weight:440;color:var(--ink);height:1.45em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .words{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 22px;margin-top:4px}
-.words button{all:unset;cursor:pointer;font-size:20px;font-weight:500;letter-spacing:-.015em;line-height:1.5;color:var(--off);transition:color .35s}
+.words button{all:unset;cursor:pointer;font-size:clamp(20px,12px + .56vw,24px);font-weight:500;letter-spacing:-.015em;line-height:1.5;color:var(--off);transition:color .35s}
 .words button{opacity:0;transition:color .35s,opacity .3s}.words button.in{opacity:1}.words button.new{color:var(--blue)}.words button:hover{color:var(--ink)}.words button[aria-pressed=true]{color:var(--blue)}.words button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .row{display:flex;justify-content:flex-end;align-items:center;gap:6px}.pause{all:unset;flex:none;width:32px;height:32px;display:grid;place-items:center;cursor:pointer;border-radius:50%}.pause:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.pause:focus-visible{outline:2px solid var(--blue)}.pause .off,.pause[aria-pressed=true] .on{display:none}.pause[aria-pressed=true] .off{display:block}.pause path{fill:currentColor}
 .flat canvas,.flat .ask{display:none}.flat .poster{display:block}.poster{display:none;position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
@@ -115,15 +115,16 @@ a,button{-webkit-tap-highlight-color:transparent}a{color:inherit;text-underline-
 /* the bar that stays */
 .skip{position:absolute;left:-999px;top:8px;z-index:9;background:var(--ink);color:#fff;padding:8px 14px}.skip:focus{left:8px}
 /* one header for the whole page. In the first screen the big name hangs on the wall; --p (0 to 1) says how far it has moved into the header */
-.bar{--p:1;--slot:122px;position:sticky;top:0;z-index:6;display:flex;align-items:center;height:calc(60px + var(--st));margin-bottom:calc(-60px - var(--st));padding:var(--st) var(--hr) 0 var(--hl);background:var(--wall);font-size:15px;white-space:nowrap}
+.bar{--p:1;--slot:122px;position:sticky;top:0;z-index:6;display:flex;align-items:center;height:calc(60px + var(--st));margin-bottom:calc(-60px - var(--st));padding:var(--st) var(--hr) 0 var(--hl);background:var(--wall);font-size:clamp(15px,9px + .4vw,17px);white-space:nowrap}
 .bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:26px;background:linear-gradient(var(--wall),transparent);pointer-events:none}
-.bar a{text-decoration:none;display:inline-block;padding:10px 0}.bar .me{position:relative;z-index:1;flex:none;width:var(--slot);font-weight:560;font-stretch:112%;letter-spacing:-.045em;font-size:18px}
+.bar a{text-decoration:none;display:inline-block;padding:10px 0}.bar .me{position:relative;z-index:1;flex:none;width:var(--slot);font-weight:560;font-stretch:112%;letter-spacing:-.045em;font-size:1.2em}
 .bar nav{display:flex;flex:1;gap:clamp(12px,1.55vw,24px);color:var(--mute);transform:translateX(calc((var(--p) - 1)*var(--slot)))}.bar .ln{display:flex;gap:clamp(12px,1.4vw,22px)}.bar nav a:hover{color:var(--ink)}.bar .ln a:hover{text-decoration:underline}.bar a[aria-current]{color:var(--blue)}
-main,footer{max-width:calc(var(--page) + 2*var(--gut));margin:0 auto;padding:0 max(var(--gut),calc(var(--sr) + 8px)) 0 max(var(--gut),calc(var(--sl) + 8px))}
-#about{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(32px,6.4vw,88px);align-items:start;padding-top:clamp(72px,11vw,168px)}#about>img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
-.lede{margin:-.18em 0 0;font-size:clamp(24px,2.5vw,33px);font-weight:520;font-stretch:104%;line-height:1.22;letter-spacing:-.022em;text-wrap:balance}.bio{margin-top:clamp(20px,2.2vw,30px);max-width:62ch;font-size:17px;line-height:1.65;color:var(--soft)}.bio p{margin:0}.bio p+p{margin-top:1em}.bio strong{font-weight:560;color:var(--ink)}
+/* one grid for the whole page: four columns between the edges of the header. Years and titles hang on the first line, text on the second, details on the third, pictures on the fourth */
+main,footer{padding:0 var(--hr) 0 var(--hl);font-size:calc(17*var(--u))}
+#about{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 var(--g);align-items:start;padding-top:clamp(72px,11vw,190px)}#about>div{grid-column:2/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--g)}#about>img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.lede{grid-column:1/-1;margin:-.16em 0 0;font-size:calc(40*var(--u));font-weight:540;font-stretch:108%;line-height:1.14;letter-spacing:-.034em;text-wrap:balance}.bio{grid-column:1/3;margin-top:calc(34*var(--u));font-size:calc(17.5*var(--u));line-height:1.62;color:var(--soft)}.bio p{margin:0}.bio p+p{margin-top:1em}.bio strong{font-weight:560;color:var(--ink)}
 /* section heads: the line is a ledge, and the figure uses it. --m is one metre, --at the place on the line, --t how high the figure reaches */
-.sh{--m:2.1em;--t:1;position:relative;display:flex;align-items:flex-end;gap:0 .5em;min-height:calc(var(--t)*var(--m));margin-top:clamp(96px,13vw,190px);margin-bottom:clamp(30px,3.6vw,52px);border-bottom:1px solid var(--edge);font-size:clamp(38px,4.1vw,56px)}
+.sh{--m:1.8em;--t:1;position:relative;display:flex;align-items:flex-end;gap:0 .5em;min-height:calc(var(--t)*var(--m));margin-top:calc(168*var(--u));margin-bottom:calc(52*var(--u));border-bottom:1px solid var(--edge);font-size:calc(62*var(--u))}
 h2{margin:0 0 .24em -.03em;font-size:1em;font-weight:540;font-stretch:112%;letter-spacing:-.042em;line-height:.95}
 .fig{position:absolute;left:calc(var(--at) - var(--x)*var(--m));bottom:calc((var(--b,0) - var(--y))*var(--m));width:calc(var(--w)*var(--m));pointer-events:none;user-select:none}.fig img{display:block;width:100%;height:auto}
 /* they move a little while they are in view: a limb is a picture of its own that turns around its joint (page.js) */
@@ -135,7 +136,8 @@ h2{margin:0 0 .24em -.03em;font-size:1em;font-weight:540;font-stretch:112%;lette
 @keyframes wave{0%{transform:none;animation-timing-function:ease-out}4%,17%,30%{transform:rotate(11deg);animation-timing-function:ease-in-out}10.5%,23.5%{transform:rotate(-14deg);animation-timing-function:ease-in-out}35%,to{transform:none}}
 @keyframes tap{0%{transform:none;animation-timing-function:ease-out}7%{transform:rotate(2.6deg);animation-timing-function:ease-in}11%{transform:rotate(-.6deg);animation-timing-function:ease-out}16%{transform:rotate(1.9deg);animation-timing-function:ease-in}20%{transform:rotate(-.6deg);animation-timing-function:ease-out}25%,to{transform:none}}
 @keyframes cheer{0%{transform:none;animation-timing-function:ease-out}6%,24%{transform:rotate(-3.2deg);animation-timing-function:ease-in-out}15%,33%{transform:rotate(2.6deg);animation-timing-function:ease-in-out}40%,to{transform:none}}
-.sit{--at:84%}.lie{--at:calc(100% + 1.42*var(--m));--t:.75}.climb{--at:76%;--t:2}.podium{--at:66%;--t:2.75;--b:.36}.counter{--at:80%;--t:.7}.point{--at:calc(100% + 1.36*var(--m));--t:1.8}.hang{--at:24%;--t:.6}.end{--at:86%;--t:.75}
+/* the figures keep to the same four columns */
+.sh{--c3:calc(75% + var(--g)*.75)}.sit,.counter{--at:calc(var(--c3) + 1.2*var(--m))}.counter{--t:.7}.lie{--at:calc(100% + 1.42*var(--m));--t:.75}.climb{--at:calc(var(--c3) - .165*var(--m));--t:2}.podium{--at:calc(var(--c3) - .81*var(--m));--t:2.75;--b:.36}.point{--at:calc(100% + 1.36*var(--m));--t:1.8}.hang{--at:calc(25% - .3*var(--m));--t:.6}.end{--at:calc(var(--c3) + 1.2*var(--m));--t:.75}
 .lie .wr,.point .wr{position:relative}
 /* Experience: the line climbs. Awards: it becomes a podium */
 .climb,.podium{border-color:transparent}.eg{position:absolute;inset:0;pointer-events:none}.eg i{position:absolute;bottom:-1px;border:0 solid var(--edge);border-top-width:1px}
@@ -147,28 +149,33 @@ h2{margin:0 0 .24em -.03em;font-size:1em;font-weight:540;font-stretch:112%;lette
 .podium i:nth-child(4){--h:.24;left:var(--at);width:calc(.27*var(--m));bottom:calc(.12*var(--m) - 1px)}.podium i:nth-child(5){--h:.12;left:calc(var(--at) + .27*var(--m) - 1px);width:calc(.54*var(--m))}
 .eg i:first-child{left:0;height:1px}.climb i:first-child{width:var(--s);bottom:-1px;border-left:0}.podium i:first-child{width:calc(var(--at) - .81*var(--m))}.podium i:last-child{height:1px;left:calc(var(--at) + .81*var(--m) - 1px);right:0}
 #gallery .sh{margin-bottom:calc(1.02*var(--m))}
-.cite{margin:0 0 1.15em;font-size:16px;color:var(--mute);white-space:nowrap}.cite b{font-weight:560;color:var(--ink)}
-.pick{display:flex;flex-wrap:wrap;gap:4px 26px;margin:0 0 clamp(36px,4.4vw,64px)}
-.pick button{all:unset;cursor:pointer;font-size:17px;font-weight:480;line-height:1.7;color:var(--off);transition:color .3s}.pick button:hover{color:var(--ink)}.pick button[aria-pressed=true]{color:var(--blue)}.pick button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.y{display:grid;grid-template-columns:minmax(120px,14%) minmax(0,1fr);gap:0 24px}.y+.y{margin-top:28px}
+.cite{position:absolute;left:calc(50% + var(--g)/2);bottom:.72em;margin:0;font-size:calc(17*var(--u));color:var(--mute);white-space:nowrap}.cite b{margin-right:.12em;font-size:2.5em;font-weight:540;font-stretch:112%;letter-spacing:-.04em;line-height:.8;color:var(--ink)}
+.pick{display:flex;flex-wrap:wrap;gap:4px calc(28*var(--u));margin:0 0 calc(60*var(--u));padding-left:calc(25% + var(--g)/4)}
+.pick button{all:unset;cursor:pointer;font-size:calc(18*var(--u));font-weight:480;line-height:1.7;color:var(--off);transition:color .3s}.pick button:hover{color:var(--ink)}.pick button[aria-pressed=true]{color:var(--blue)}.pick button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.y{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 var(--g)}.y>ol{grid-column:2/-1}.y+.y{margin-top:calc(30*var(--u))}
 h3{margin:0;font-weight:540;font-stretch:108%;letter-spacing:-.03em;line-height:1.2}
-.y h3{position:sticky;top:80px;align-self:start;font-size:20px;letter-spacing:-.015em;font-stretch:104%;line-height:27px;color:var(--off)}
-ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:minmax(0,1fr) 208px;gap:clamp(24px,4vw,64px);padding:0 0 44px;transition:opacity .35s}li.nt{grid-template-columns:minmax(0,1fr)}.r li{padding:0 0 26px}
-h4{margin:0;max-width:33em;font-weight:500;font-size:20px;line-height:1.35;letter-spacing:-.012em;text-wrap:pretty}h4[lang=ko]{letter-spacing:-.025em;word-break:keep-all}h4 a,.pj h3 a{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .4s,color .35s}h4 a:hover,.pj h3 a:hover{background-size:100% 1px}
-.au{margin:.5em 0 0;color:var(--mute);font-size:16px}.r .au{margin-top:.2em}.au b{color:var(--ink);font-weight:520}.ve{margin:.2em 0 0;display:flex;flex-wrap:wrap;gap:0 16px;font-size:16px}.ve b{font-weight:600}
-.su{margin:.7em 0 0;max-width:62ch;font-size:16px;color:var(--mute)}.ph1{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}.ph1:hover{text-decoration-color:currentColor}.ph1:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.also{margin:.7em 0 0;max-width:40em;font-size:15px;line-height:1.8;color:var(--mute);word-break:keep-all}.also span{color:var(--ink)}
-li img{width:100%;height:auto;margin-top:4px;aspect-ratio:16/9;object-fit:contain;object-position:50% 0}#press li img{aspect-ratio:4/3;object-fit:cover;object-position:50% 40%}
+/* the years are the landmarks: large and light. The one you are reading has the blue (page.js) */
+.y h3{position:sticky;top:88px;align-self:start;margin-top:-.045em;font-size:calc(46*var(--u));font-weight:430;font-stretch:112%;letter-spacing:-.05em;line-height:1;transition:color .45s}.y.now h3{color:var(--blue)}
+ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--g);padding:0 0 calc(52*var(--u));transition:opacity .35s}li>div{grid-column:1/3}li>div>.ve{margin-right:calc(-1*var(--g))}li>img{grid-column:3}
+.r li{padding:0 0 calc(30*var(--u))}.r li>div{display:contents}.r h4{grid-column:1}.de{grid-column:2/-1;font-size:calc(17*var(--u));line-height:1.45}.de p{margin:.14em 0 0}.ro{padding-top:.1em;font-weight:480}
+h4{margin:0;font-weight:530;font-stretch:103%;font-size:calc(22*var(--u));line-height:1.3;letter-spacing:-.018em;text-wrap:pretty}h4[lang=ko]{letter-spacing:-.025em;word-break:keep-all}h4 a,.pj h3 a{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .4s,color .35s}h4 a:hover,.pj h3 a:hover{background-size:100% 1px}
+.au{margin:.5em 0 0;color:var(--mute);font-size:calc(17*var(--u))}.au b{color:var(--ink);font-weight:540}.ve{margin:.3em 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:.2em .85em;font-size:calc(17*var(--u))}
+/* what was won wears the same blue label as the detections in the first screen */
+.ve b{padding:.08em .5em;background:var(--box);color:#fff;font-size:.88em;font-weight:540;line-height:1.5}
+.su{margin:.7em 0 0;max-width:62ch;font-size:calc(17*var(--u));color:var(--mute)}.ph1{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}.ph1:hover{text-decoration-color:currentColor}.ph1:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.also{margin:.7em 0 0;font-size:calc(16*var(--u));line-height:1.8;color:var(--mute);word-break:keep-all}.also span{color:var(--ink)}
+li img{width:100%;height:auto;margin-top:4px}#press li img{aspect-ratio:4/3;object-fit:cover;object-position:50% 40%}
 #publications[data-f] li:not(.on){opacity:.3}#publications[data-f] li.on h4 a{color:var(--blue)}
-.pj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(44px,5.6vw,80px) clamp(24px,4vw,56px);padding-top:8px}
+.pj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(72*var(--u)) var(--g)}
 .im{display:block}.im>*{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}
-.pj h3{margin-top:18px;font-size:23px;letter-spacing:-.022em}.pj p{margin:6px 0 0;font-size:16px;line-height:1.5;max-width:33em;color:var(--mute)}.pj .ve{margin-top:6px;color:var(--ink)}
-.sub{margin:clamp(56px,7vw,96px) 0 clamp(24px,2.6vw,36px);font-size:clamp(24px,2.3vw,30px)}
-.ga{display:flex;flex-wrap:wrap;gap:30px 18px;padding-top:8px}.ga::after{content:"";flex:20 1 0}.ga button{all:unset;cursor:zoom-in;flex:var(--r) 1 calc(var(--r)*214px)}.ga button:focus-visible{outline:2px solid var(--blue);outline-offset:4px}.ga img{display:block;width:100%;height:auto;aspect-ratio:var(--r);object-fit:cover}.ga span{display:block;margin-top:9px;font-size:15px;line-height:1.35;color:var(--mute)}
+.pj h3{margin-top:calc(20*var(--u));font-size:calc(28*var(--u));letter-spacing:-.03em}.pj p{margin:.4em 0 0;font-size:calc(17*var(--u));line-height:1.5;max-width:33em;color:var(--mute)}.pj .ve{margin-top:6px;color:var(--ink)}
+.sub{margin:calc(84*var(--u)) 0 calc(40*var(--u));font-size:calc(34*var(--u))}
+.ga{display:flex;flex-wrap:wrap;align-items:flex-start;gap:calc(34*var(--u)) calc(20*var(--u))}.ga button{all:unset;cursor:zoom-in;flex:var(--r) 1 var(--d)}.ga button:focus-visible{outline:2px solid var(--blue);outline-offset:4px}.ga img{display:block;width:100%;height:auto;aspect-ratio:var(--r);object-fit:cover}.ga span{display:block;margin-top:.6em;font-size:calc(16*var(--u));line-height:1.35;color:var(--mute)}
 /* end */
-footer{padding-bottom:calc(48px + var(--sb))}.end{margin-bottom:0}.mail{margin:0 0 .42em -.02em;font-size:clamp(26px,3.5vw,46px);font-weight:540;font-stretch:112%;letter-spacing:-.045em;line-height:1;text-decoration:none}.mail:hover{color:var(--blue)}
-.fin{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 40px;padding-top:24px;font-size:16px}.fin div{display:flex;flex-wrap:wrap;gap:6px 24px}.fin p{margin:0;color:var(--mute)}.cr{margin:20px 0 0;max-width:64ch;font-size:14px;line-height:1.55;color:var(--mute)}
+footer{padding-bottom:calc(48px + var(--sb))}.end{margin-bottom:0}.mail{margin:0 0 .42em -.02em;font-size:calc(50*var(--u));font-weight:540;font-stretch:112%;letter-spacing:-.045em;line-height:1;text-decoration:none}.mail:hover{color:var(--blue)}
+.fin{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 40px;padding-top:calc(26*var(--u));font-size:calc(17*var(--u))}.fin div{display:flex;flex-wrap:wrap;gap:6px 24px}.fin p{margin:0;color:var(--mute)}.cr{margin:20px 0 0;max-width:64ch;font-size:calc(14.5*var(--u));line-height:1.55;color:var(--mute)}
 .lb{touch-action:pan-y pinch-zoom;overscroll-behavior:contain;border:0;padding:0;margin:auto;max-width:min(94vw,1500px);max-height:94svh;background:var(--wall);color:var(--ink)}.lb::backdrop{background:rgba(13,14,17,.78)}.lb form{display:flex;justify-content:flex-end}.lb button{all:unset;cursor:pointer;padding:12px 18px;font-size:16px}.lb button:hover{text-decoration:underline}.lb button:focus-visible{outline:2px solid var(--blue);outline-offset:-4px}.lb img{display:block;max-width:100%;max-height:calc(94svh - 104px);margin:auto}.lb p{margin:0;padding:12px 18px 14px;font-size:16px}
+@media(min-width:1400px){.bar{--slot:calc((100vw - var(--hl) - var(--hr))*.25 + var(--g)/4)}}
 @media(min-width:700px) and (max-width:1199px),(min-width:560px) and (max-width:1199px) and (orientation:landscape){.foot{grid-template-columns:minmax(0,21em) minmax(0,1fr)}.bar .ln{opacity:calc(1 - 2*var(--p))}.bar.in .ln{visibility:hidden;position:absolute}}
 /* unfolded phones and tablets: who on the left, the scene's line on the right, the five works on one line below */
 @media(min-width:700px) and (max-width:999px),(min-width:560px) and (max-width:999px) and (orientation:landscape){.foot{grid-template-columns:auto minmax(0,1fr);gap:12px 28px}.who p:first-child{max-width:23em}.ask{display:contents}.row{align-self:end;flex-direction:row-reverse;justify-content:flex-start}.words{grid-column:1/-1;justify-content:space-between;gap:0 14px;margin:0}.words button{font-size:clamp(16px,2.4vw,20px)}.say{height:auto;font-size:clamp(15px,2.35vw,17px);line-height:1.35;white-space:normal;text-wrap:balance}.say .v{display:none}}
@@ -176,19 +183,20 @@ footer{padding-bottom:calc(48px + var(--sb))}.end{margin-bottom:0}.mail{margin:0
 /* narrow tablets, small phones on their side: no room for both groups in the first screen */
 @media(min-width:560px) and (max-width:1039px){.bar nav{gap:14px}.bar:not(.in) nav{display:none}.bar:not(.in) .ln{flex:1;margin-left:calc(-1*var(--slot));justify-content:space-between}}
 @media(min-width:560px) and (max-width:759px){.bar .me{display:none}.bar{--slot:0px}}
-@media(max-width:999px){.sit{--at:calc(100% - .66*var(--m))}}
-@media(max-width:759px){.cite{position:absolute;left:0;bottom:-2.5em;margin:0}#publications .sh{margin-bottom:66px}}
+@media(max-width:999px){:root{--g:26px}.sit{--at:calc(100% - .72*var(--m))}.sh{font-size:54px}.y h3{font-size:35px}h4{font-size:20px}.lede{font-size:34px}.cite{left:0;bottom:-2.7em}.cite b{font-size:1.5em}#publications .sh{margin-bottom:76px}.mail{font-size:clamp(26px,5.2vw,46px)}.ga button{flex-basis:var(--t)}}
+@media(max-width:1060px){.pick{padding-left:0}.pick button{font-size:17px}}
+@media(max-width:759px){.sh{font-size:46px}}
 @media(max-width:559px),(max-width:699px) and (orientation:portrait){
 .bar{height:calc(52px + var(--st));margin-bottom:calc(-52px - var(--st));padding:0}.bar .me{display:none}.bar nav,.bar .ln{position:absolute;inset:var(--st) 0 0;align-items:center;padding:0 var(--gut);transition:opacity .3s,visibility .3s}.bar nav{transform:none;gap:20px;overflow-x:auto;scrollbar-width:none;opacity:0;visibility:hidden}.bar nav::-webkit-scrollbar{display:none}.bar nav a{flex:none}.bar .ln{justify-content:space-between;gap:8px}.bar.in nav{opacity:1;visibility:visible}.bar.in .ln{opacity:0;visibility:hidden}
-#about{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:64px}#about>img{aspect-ratio:1;object-position:50% 12%}
+#about{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:64px}#about>div{display:block;grid-column:1}.lede{font-size:clamp(25px,7vw,30px);line-height:1.18}.bio{font-size:17px;margin-top:20px}#about>img{aspect-ratio:1;object-position:50% 12%}
 .sh{--m:2.05em;margin-top:92px;margin-bottom:26px;font-size:clamp(32px,10vw,44px)}h2{margin-bottom:.3em}.lie .wr,.point .wr{position:static}
 .sit,.hang{--at:calc(100% - .58*var(--m))}.lie{--at:calc(100% - .72*var(--m))}.climb{--at:calc(100% - .74*var(--m))}.podium{--at:calc(100% - .98*var(--m))}.counter,.end{--at:calc(100% - .56*var(--m))}.point{--at:calc(100% - .44*var(--m))}
-.pick{gap:2px 20px}
-.y{grid-template-columns:minmax(0,1fr)}.y h3{position:static;margin-bottom:12px;font-size:18px}.y+.y{margin-top:18px}
+.cite{font-size:clamp(14px,4vw,15px);bottom:-2.9em}.cite b{font-size:1.4em}.pick{gap:2px 20px}
+.y{grid-template-columns:minmax(0,1fr)}.y>ol{grid-column:1}.y h3{position:static;margin:0 0 16px -.03em;font-size:34px}.y+.y{margin-top:26px}
 /* a title takes the whole width; the picture sits beside the names and the venue */
-li{grid-template-columns:minmax(0,1fr) 32%;gap:0 18px;padding-bottom:38px}li>div{display:contents}h4,.su,.also{grid-column:1/-1}.au,.ve{grid-column:1;align-self:start}h4{font-size:18px}
+li{grid-template-columns:minmax(0,1fr) 32%;gap:0 18px;padding-bottom:38px}li>div{display:contents}li>div>.ve{margin-right:0}h4,.su,.also{grid-column:1/-1}.au,.ve{grid-column:1;align-self:start}h4{font-size:19px}.r li{padding-bottom:26px}.r h4,.de{grid-column:1/-1}
 li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
-.pj{grid-template-columns:minmax(0,1fr);gap:46px}.ga{gap:24px 14px}.ga button{flex-basis:calc(var(--r)*150px)}
+.pj{grid-template-columns:minmax(0,1fr);gap:46px}.ga{gap:24px 14px}.ga button{flex-basis:var(--p)}
 /* the address runs over the whole width here, so the last line lies above it */
 .end{margin-top:170px;margin-bottom:0;min-height:0;padding-top:24px;border:0;border-top:1px solid var(--edge);font-size:44px}.end .fig{bottom:100%}.mail{display:block;font-size:clamp(24px,7.4vw,34px);margin-bottom:.2em}
 .fin div{width:100%;justify-content:space-between;gap:6px 10px}
@@ -205,7 +213,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 /* fingers: small links get a taller area to press, the text stays where it is; what is pressed answers. (Some Galaxy phones say they can hover, because of their pen: so this asks for a finger, not for the lack of hover) */
 @media(any-pointer:coarse){a:active,button:active{opacity:.5}html:has(.lb[open]){overflow:hidden}.ve{row-gap:6px}.ve a,.ve .ph1{padding:6px 0;margin:-6px 0}.also a,.cr a,.au a,.bio a,.cite a,h4 a,.fin a{padding:5px 0}.say{height:auto;padding:5px 0;margin:-5px 0}.say a{padding:5px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-@media print{.hero canvas,.boxes,.ask,.bar,.fig,.eg{display:none!important}.sh{min-height:0;margin-top:48px;border-color:var(--edge)}#gallery .sh{margin-bottom:30px}.hero{height:auto;min-height:0}.hero h1,.foot{position:static!important;transform:none!important;visibility:visible!important}main{padding:0}}
+@media print{.hero canvas,.boxes,.ask,.bar,.fig,.eg{display:none!important}.sh{min-height:0;margin-top:48px;border-color:var(--edge)}#gallery .sh{margin-bottom:30px}.hero{height:auto;min-height:0}.hero h1,.foot{position:static!important;transform:none!important;visibility:visible!important}main{padding:0}.pick{display:none}.ve b{background:none;color:#000;padding:0}.y h3.now,.now h3{color:inherit}.sh{break-after:avoid}li,.pj>*{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -249,7 +257,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
     <p class="ve"><span>ArXiv 2026</span><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
     <p class="su" hidden>Distills a vision foundation model into a small ResNet-12 student for fine-grained few-shot class-incremental learning, using relation and difference distillation on composite images and length-calibrated prototypes.</p>
     </div>
-    <img src="assets/img/paper-stand.webp" alt="" width="600" height="300" loading="lazy" decoding="async">
+    <img src="assets/img/paper-stand.webp" alt="" width="823" height="406" loading="lazy" decoding="async">
   </li>
 
   <li id="paper-humanskill-4d" data-t="hu fm"><div>
@@ -258,7 +266,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
     <p class="ve"><span>ArXiv 2026</span><a href="https://jjunsss.github.io/HumanSkill-4D/" target="_blank" rel="noopener">Project</a><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
     <p class="su" hidden>A training-free framework where an MLLM selects the body parts or garments a query names and the frames where its motion holds, giving one selection across space and time on Gaussian avatars.</p>
     </div>
-    <img src="assets/img/paper-humanskill-4d.webp" alt="" width="600" height="300" loading="lazy" decoding="async">
+    <img src="assets/img/paper-humanskill-4d.webp" alt="" width="800" height="400" loading="lazy" decoding="async">
   </li>
 
   <li data-t="de"><div>
@@ -267,7 +275,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
     <p class="ve"><b>1st Place</b><span>ECCV 2026 Challenge · Technical Report</span><a href="https://github.com/jjunsss/BeeHunters" target="_blank" rel="noopener">Code</a><a href="https://www.ksilbo.co.kr/news/articleView.html?idxno=1069221" target="_blank" rel="noopener">Press</a><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
     <p class="su" hidden>A single-model, first-place BuzzSpot Challenge solution for tiny pollinator detection, combining Co-DINO with a Swin-L backbone, crop-mosaic training, and class-weighted ETF supervision.</p>
     </div>
-    <img src="assets/img/paper-where-is-the-bee.webp" alt="" width="600" height="341" loading="lazy" decoding="async">
+    <img src="assets/img/paper-where-is-the-bee.webp" alt="" width="840" height="477" loading="lazy" decoding="async">
   </li>
 
 </ol>
@@ -282,7 +290,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
     <p class="ve"><span>BMVC 2025</span><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
     <p class="su" hidden>A systematic re-evaluation of existing HOI benchmarks, revealing integrity issues and proposing new evaluation protocols for generalized human-object interaction testing.</p>
     </div>
-    <img src="assets/img/paper-b-right.webp" alt="" width="600" height="444" loading="lazy" decoding="async">
+    <img src="assets/img/paper-b-right.webp" alt="" width="849" height="639" loading="lazy" decoding="async">
   </li>
 
   <li data-t="cl"><div>
@@ -291,7 +299,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
     <p class="ve"><span>ICCV-W 2025</span><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
     <p class="su" hidden>Investigates whether synthetic image generation can effectively address catastrophic forgetting in few-shot class-incremental learning, challenging common assumptions in the field.</p>
     </div>
-    <img src="assets/img/paper-fscil-synthetic.webp" alt="" width="600" height="360" loading="lazy" decoding="async">
+    <img src="assets/img/paper-fscil-synthetic.webp" alt="" width="891" height="508" loading="lazy" decoding="async">
   </li>
 
   <li data-t="be hu fm"><div>
@@ -300,7 +308,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
     <p class="ve"><span>ICCV-W 2025</span><a href="https://github.com/jjunsss/RPE-Refined" target="_blank" rel="noopener">Code &amp; Data</a><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
     <p class="su" hidden>Audits the RPE benchmark, uncovers annotation and image-index mismatches that undermine reproducibility, and releases corrected ground-truth annotations with evaluation code.</p>
     </div>
-    <img src="assets/img/paper-pose-benchmark.webp" alt="" width="600" height="360" loading="lazy" decoding="async">
+    <img src="assets/img/paper-pose-benchmark.webp" alt="" width="832" height="467" loading="lazy" decoding="async">
   </li>
 
   <li id="paper-dfscil" data-t="cl fm"><div>
@@ -309,7 +317,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
     <p class="ve"><span>ArXiv 2025</span><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
     <p class="su" hidden>Bridges diffusion models with few-shot class incremental learning, leveraging generative priors to overcome data scarcity and catastrophic forgetting simultaneously.</p>
     </div>
-    <img src="assets/img/paper-diffusion-fscil.webp" alt="" width="600" height="445" loading="lazy" decoding="async">
+    <img src="assets/img/paper-diffusion-fscil.webp" alt="" width="596" height="439" loading="lazy" decoding="async">
   </li>
 
 </ol>
@@ -324,7 +332,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
     <p class="ve"><b>Highlight · Top 2.8%</b><span>CVPR 2024</span><a href="https://news.unist.ac.kr/a-breakthrough-in-ai-technology-for-improved-object-detection-and-classification/" target="_blank" rel="noopener">Press</a><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
     <p class="su" hidden>Proposes using Stable Diffusion as a generative replay mechanism for class incremental object detection, effectively mitigating catastrophic forgetting while maintaining high-quality synthetic data generation.</p>
     </div>
-    <img src="assets/img/paper-sddgr.webp" alt="" width="600" height="403" loading="lazy" decoding="async">
+    <img src="assets/img/paper-sddgr.webp" alt="" width="883" height="598" loading="lazy" decoding="async">
   </li>
 
   <li data-t="cl de fm"><div>
@@ -333,7 +341,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
     <p class="ve"><span>CVPR-W 2024</span><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
     <p class="su" hidden>Leverages vision-language models for advanced pseudo labeling in class incremental object detection, improving detection accuracy on novel classes without forgetting.</p>
     </div>
-    <img src="assets/img/paper-vlm-pl.webp" alt="" width="600" height="373" loading="lazy" decoding="async">
+    <img src="assets/img/paper-vlm-pl.webp" alt="" width="886" height="539" loading="lazy" decoding="async">
   </li>
 
   <li data-t="cl de"><div>
@@ -342,7 +350,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
     <p class="ve"><span>ICASSP 2024</span><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
     <p class="su" hidden>Introduces a class-wise buffer management strategy for incremental object detection that optimizes exemplar selection and training to balance old and new class performance.</p>
     </div>
-    <img src="assets/img/paper-class-wise-buffer.webp" alt="" width="600" height="368" loading="lazy" decoding="async">
+    <img src="assets/img/paper-class-wise-buffer.webp" alt="" width="882" height="545" loading="lazy" decoding="async">
   </li>
 
 </ol>
@@ -436,42 +444,42 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 <section class="y r"><h3>2023–</h3>
 <ol>
   <li class="nt"><div>
-    <h4>Combined MS/PhD in AI, UNIST</h4>
-    <p class="au">Advisor: <a href="https://sites.google.com/site/bsrvision00/" target="_blank" rel="noopener">Prof. Seungryul Baek</a></p>
+    <h4>UNIST</h4><div class="de"><p class="ro">Combined MS/PhD in AI</p>
+    <p class="au">Advisor: <a href="https://sites.google.com/site/bsrvision00/" target="_blank" rel="noopener">Prof. Seungryul Baek</a></p></div>
   </div></li>
 </ol>
 </section>
 <section class="y r"><h3>2024–25</h3>
 <ol>
   <li class="nt"><div>
-    <h4>AI Research Intern, NAVER AI Lab</h4>
-    <p class="au">Backbone Research Team. Mentor: <a href="https://sites.google.com/site/dyhan0920/" target="_blank" rel="noopener">Dr. Dongyoon Han</a></p>
-    <p class="ve"><button type="button" class="ph1" data-full="assets/img/naver-ai-lab.webp" data-cap="NAVER AI Lab">Photo</button></p>
+    <h4>NAVER AI Lab</h4><div class="de"><p class="ro">AI Research Intern, Backbone Research Team</p>
+    <p class="au">Mentor: <a href="https://sites.google.com/site/dyhan0920/" target="_blank" rel="noopener">Dr. Dongyoon Han</a></p>
+    <p class="ve"><button type="button" class="ph1" data-full="assets/img/naver-ai-lab.webp" data-cap="NAVER AI Lab">Photo</button></p></div>
   </div></li>
 </ol>
 </section>
 <section class="y r"><h3>2022–25</h3>
 <ol>
   <li class="nt"><div>
-    <h4>NVIDIA AI Ambassador</h4>
-    <p class="au">NVIDIA DLI Program. Leader, NVIDIA and MODULABS Foundation Models Lab</p>
-    <p class="ve"><button type="button" class="ph1" data-full="assets/img/nvidia-ambassador.webp" data-cap="NVIDIA AI Ambassador">Certificate</button><button type="button" class="ph1" data-full="assets/img/nvidia-directory.webp" data-cap="NVIDIA DLI Certified Instructor Directory">Directory</button></p>
+    <h4>NVIDIA</h4><div class="de"><p class="ro">AI Ambassador, NVIDIA DLI Program</p>
+    <p class="au">Leader, NVIDIA and MODULABS Foundation Models Lab</p>
+    <p class="ve"><button type="button" class="ph1" data-full="assets/img/nvidia-ambassador.webp" data-cap="NVIDIA AI Ambassador">Certificate</button><button type="button" class="ph1" data-full="assets/img/nvidia-directory.webp" data-cap="NVIDIA DLI Certified Instructor Directory">Directory</button></p></div>
   </div></li>
 </ol>
 </section>
 <section class="y r"><h3>2022–23</h3>
 <ol>
   <li class="nt"><div>
-    <h4>AI Research Intern, UVL Lab and Corp. KST</h4>
-    <p class="au">Ulsan and Busan</p>
+    <h4>UVL Lab and Corp. KST</h4><div class="de"><p class="ro">AI Research Intern</p>
+    <p class="au">Ulsan and Busan</p></div>
   </div></li>
 </ol>
 </section>
 <section class="y r"><h3>2016–22</h3>
 <ol>
   <li class="nt"><div>
-    <h4>B.S. in Information and Communications Engineering</h4>
-    <p class="au">Pukyong National University. Research advised by <a href="https://sites.google.com/site/hoonlee1014/advisor" target="_blank" rel="noopener">Prof. Hoon Lee</a> since 2019</p>
+    <h4>Pukyong National University</h4><div class="de"><p class="ro">B.S. in Information and Communications Engineering</p>
+    <p class="au">Research advised by <a href="https://sites.google.com/site/hoonlee1014/advisor" target="_blank" rel="noopener">Prof. Hoon Lee</a> since 2019</p></div>
   </div></li>
 </ol>
 </section>
@@ -486,41 +494,36 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 <section class="y r"><h3>2026</h3>
 <ol>
   <li class="nt"><div>
-    <h4>1st Place</h4>
-    <p class="au"><a href="https://www.codabench.org/competitions/16441/#/results-tab" target="_blank" rel="noopener">CVPPA@ECCV'26 BuzzSpot Challenge</a>, solo entry, small object detection</p>
-    <p class="ve"><a href="https://github.com/jjunsss/BeeHunters" target="_blank" rel="noopener">Code</a></p>
+    <h4>1st Place</h4><div class="de"><p class="ro"><a href="https://www.codabench.org/competitions/16441/#/results-tab" target="_blank" rel="noopener">CVPPA@ECCV'26 BuzzSpot Challenge</a></p>
+    <p class="au">Solo entry, small object detection</p>
+    <p class="ve"><a href="https://github.com/jjunsss/BeeHunters" target="_blank" rel="noopener">Code</a></p></div>
   </div></li>
 </ol>
 </section>
 <section class="y r"><h3>2025</h3>
 <ol>
   <li class="nt"><div>
-    <h4>Outstanding Reviewer</h4>
-    <p class="au"><a href="https://bmvc2025.bmva.org/people/reviewers/#:~:text=Junsu%20Kim" target="_blank" rel="noopener">BMVC 2025</a></p>
+    <h4>Outstanding Reviewer</h4><div class="de"><p class="ro"><a href="https://bmvc2025.bmva.org/people/reviewers/#:~:text=Junsu%20Kim" target="_blank" rel="noopener">BMVC 2025</a></p></div>
   </div></li>
   <li class="nt"><div>
-    <h4>Excellence Award</h4>
-    <p class="au">37th IPIU Poster Presentation</p>
+    <h4>Excellence Award</h4><div class="de"><p class="ro">37th IPIU Poster Presentation</p></div>
   </div></li>
 </ol>
 </section>
 <section class="y r"><h3>2021</h3>
 <ol>
   <li class="nt"><div>
-    <h4>Best Paper Award</h4>
-    <p class="au">IEMEK, KICS, IEIE</p>
+    <h4>Best Paper Award</h4><div class="de"><p class="ro">IEMEK, KICS, IEIE</p></div>
   </div></li>
   <li class="nt"><div>
-    <h4>1st Prize</h4>
-    <p class="au">PKNU Capstone Design</p>
+    <h4>1st Prize</h4><div class="de"><p class="ro">PKNU Capstone Design</p></div>
   </div></li>
 </ol>
 </section>
 <section class="y r"><h3>2020</h3>
 <ol>
   <li class="nt"><div>
-    <h4>2nd Prize</h4>
-    <p class="au"><span lang="ko">기술보증기금</span> AI Contest</p>
+    <h4>2nd Prize</h4><div class="de"><p class="ro"><span lang="ko">기술보증기금</span> AI Contest</p></div>
   </div></li>
 </ol>
 </section>
@@ -529,33 +532,28 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 <section class="y r"><h3>2026</h3>
 <ol>
   <li class="nt"><div>
-    <h4>Challenge Winning Talk</h4>
-    <p class="au">ECCV 2026 Workshop, Malmö</p>
-    <p class="ve"><button type="button" class="ph1" data-full="assets/img/eccv2026-talk.webp" data-cap="ECCV 2026, Challenge Winning Talk">Photo</button></p>
+    <h4>Challenge Winning Talk</h4><div class="de"><p class="ro">ECCV 2026 Workshop, Malmö</p>
+    <p class="ve"><button type="button" class="ph1" data-full="assets/img/eccv2026-talk.webp" data-cap="ECCV 2026, Challenge Winning Talk">Photo</button></p></div>
   </div></li>
   <li class="nt"><div>
-    <h4>Reviewer</h4>
-    <p class="au">CVPR (’27), ICLR (’27), AAAI (’25, ’26), WACV (’26), ACCV (’26), <a href="https://bmvc2025.bmva.org/people/reviewers/#:~:text=Junsu%20Kim" target="_blank" rel="noopener">BMVC (Outstanding)</a>, IEEE TMM, IEEE TIP</p>
+    <h4>Reviewer</h4><div class="de"><p class="ro">CVPR (’27), ICLR (’27), AAAI (’25, ’26), WACV (’26), ACCV (’26), <a href="https://bmvc2025.bmva.org/people/reviewers/#:~:text=Junsu%20Kim" target="_blank" rel="noopener">BMVC (Outstanding)</a>, IEEE TMM, IEEE TIP</p></div>
   </div></li>
 </ol>
 </section>
 <section class="y r"><h3>2025</h3>
 <ol>
   <li class="nt"><div>
-    <h4>Invited Young Researcher</h4>
-    <p class="au">National Physical-AI Strategy Advisory Seminar (ETRI)</p>
+    <h4>Invited Young Researcher</h4><div class="de"><p class="ro">National Physical-AI Strategy Advisory Seminar (ETRI)</p></div>
   </div></li>
 </ol>
 </section>
 <section class="y r"><h3>2024</h3>
 <ol>
   <li class="nt"><div>
-    <h4>Oral Talk</h4>
-    <p class="au">KOREA Digital Innovators Symposium (UNIST representative)</p>
+    <h4>Oral Talk</h4><div class="de"><p class="ro">KOREA Digital Innovators Symposium (UNIST representative)</p></div>
   </div></li>
   <li class="nt"><div>
-    <h4>Poster</h4>
-    <p class="au">KCCV 2024</p>
+    <h4>Poster</h4><div class="de"><p class="ro">KCCV 2024</p></div>
   </div></li>
 </ol>
 </section>
@@ -611,25 +609,25 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 <section class="y r"><h3>2025</h3>
 <ol>
   <li class="nt"><div>
-    <h4>Samsung SSAFY (13th)</h4>
-    <p class="au">Lecture Mentor. Language Models and RAG</p>
+    <h4>Samsung SSAFY (13th)</h4><div class="de"><p class="ro">Lecture Mentor</p>
+    <p class="au">Language Models and RAG</p></div>
   </div></li>
 </ol>
 </section>
 <section class="y r"><h3>2023</h3>
 <ol>
   <li class="nt"><div>
-    <h4>UNIST AI Novatus Academia</h4>
-    <p class="au">Workshop Lecturer. Computer Vision</p>
+    <h4>UNIST AI Novatus Academia</h4><div class="de"><p class="ro">Workshop Lecturer</p>
+    <p class="au">Computer Vision</p></div>
   </div></li>
 </ol>
 </section>
 <section class="y r"><h3>2022</h3>
 <ol>
   <li class="nt"><div>
-    <h4>NVIDIA Jetson AI Workshop</h4>
-    <p class="au">NVIDIA Instructor. JetBot hands-on seminar, Pukyong National University</p>
-    <p class="ve"><a href="https://icms.pknu.ac.kr/pknuice/900?action=view&amp;no=9914632" target="_blank" rel="noopener">Record</a></p>
+    <h4>NVIDIA Jetson AI Workshop</h4><div class="de"><p class="ro">NVIDIA Instructor</p>
+    <p class="au">JetBot hands-on seminar, Pukyong National University</p>
+    <p class="ve"><a href="https://icms.pknu.ac.kr/pknuice/900?action=view&amp;no=9914632" target="_blank" rel="noopener">Record</a></p></div>
   </div></li>
 </ol>
 </section>
@@ -642,15 +640,15 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 </header>
 
 <div class="ga">
-<button type="button" data-full="assets/img/eccv2026-talk.webp" data-cap="ECCV 2026, Challenge Winning Talk" style="--r:1.333"><img src="assets/img/eccv2026-talk-s.webp" alt="" width="760" height="570" loading="lazy" decoding="async"><span>ECCV 2026, Challenge Winning Talk</span></button>
-<button type="button" data-full="assets/img/cvpr2024.webp" data-cap="CVPR 2024, Highlight Poster" style="--r:1.004"><img src="assets/img/cvpr2024-s.webp" alt="" width="760" height="757" loading="lazy" decoding="async"><span>CVPR 2024, Highlight Poster</span></button>
-<button type="button" data-full="assets/img/bmvc2025.webp" data-cap="BMVC 2025" style="--r:0.664"><img src="assets/img/bmvc2025-s.webp" alt="" width="400" height="602" loading="lazy" decoding="async"><span>BMVC 2025</span></button>
-<button type="button" data-full="assets/img/iccv2025.webp" data-cap="ICCV 2025, Workshop" style="--r:1.575"><img src="assets/img/iccv2025-s.webp" alt="" width="400" height="254" loading="lazy" decoding="async"><span>ICCV 2025, Workshop</span></button>
-<button type="button" data-full="assets/img/kccv2024.webp" data-cap="KCCV 2024, Poster" style="--r:0.990"><img src="assets/img/kccv2024-s.webp" alt="" width="760" height="768" loading="lazy" decoding="async"><span>KCCV 2024, Poster</span></button>
-<button type="button" data-full="assets/img/icassp2024.webp" data-cap="ICASSP 2024, Seoul" style="--r:0.750"><img src="assets/img/icassp2024-s.webp" alt="" width="400" height="533" loading="lazy" decoding="async"><span>ICASSP 2024, Seoul</span></button>
-<button type="button" data-full="assets/img/symposium2024.webp" data-cap="Digital Innovators Symposium 2024" style="--r:0.997"><img src="assets/img/symposium2024-s.webp" alt="" width="760" height="762" loading="lazy" decoding="async"><span>Digital Innovators Symposium 2024</span></button>
-<button type="button" data-full="assets/img/cvpr2024-workshop.webp" data-cap="CVPR 2024, Workshop" style="--r:1.000"><img src="assets/img/cvpr2024-workshop-s.webp" alt="" width="290" height="290" loading="lazy" decoding="async"><span>CVPR 2024, Workshop</span></button>
-<button type="button" data-full="assets/img/nvidia-instructor.webp" data-cap="NVIDIA DLI, Certified Instructor Directory" style="--r:1.333"><img src="assets/img/nvidia-instructor-s.webp" alt="" width="760" height="570" loading="lazy" decoding="async"><span>NVIDIA DLI, Certified Instructor Directory</span></button></div>
+<button type="button" data-full="assets/img/eccv2026-talk.webp" data-cap="ECCV 2026, Challenge Winning Talk" style="--r:1.333;--d:26.2%;--t:40.0%;--p:90.0%"><img src="assets/img/eccv2026-talk-s.webp" alt="" width="900" height="675" loading="lazy" decoding="async"><span>ECCV 2026, Challenge Winning Talk</span></button>
+<button type="button" data-full="assets/img/cvpr2024.webp" data-cap="CVPR 2024, Highlight Poster" style="--r:1.004;--d:19.7%;--t:30.1%;--p:54.2%"><img src="assets/img/cvpr2024-s.webp" alt="" width="808" height="805" loading="lazy" decoding="async"><span>CVPR 2024, Highlight Poster</span></button>
+<button type="button" data-full="assets/img/bmvc2025.webp" data-cap="BMVC 2025" style="--r:0.664;--d:13.1%;--t:19.9%;--p:35.8%"><img src="assets/img/bmvc2025-s.webp" alt="" width="400" height="602" loading="lazy" decoding="async"><span>BMVC 2025</span></button>
+<button type="button" data-full="assets/img/iccv2025.webp" data-cap="ICCV 2025, Workshop" style="--r:1.575;--d:31.0%;--t:42.8%;--p:90.0%"><img src="assets/img/iccv2025-s.webp" alt="" width="400" height="254" loading="lazy" decoding="async"><span>ICCV 2025, Workshop</span></button>
+<button type="button" data-full="assets/img/kccv2024.webp" data-cap="KCCV 2024, Poster" style="--r:0.990;--d:17.6%;--t:26.9%;--p:51.2%"><img src="assets/img/kccv2024-s.webp" alt="" width="900" height="909" loading="lazy" decoding="async"><span>KCCV 2024, Poster</span></button>
+<button type="button" data-full="assets/img/icassp2024.webp" data-cap="ICASSP 2024, Seoul" style="--r:0.750;--d:13.3%;--t:20.4%;--p:38.8%"><img src="assets/img/icassp2024-s.webp" alt="" width="400" height="533" loading="lazy" decoding="async"><span>ICASSP 2024, Seoul</span></button>
+<button type="button" data-full="assets/img/symposium2024.webp" data-cap="Digital Innovators Symposium 2024" style="--r:0.997;--d:17.7%;--t:26.9%;--p:44.9%"><img src="assets/img/symposium2024-s.webp" alt="" width="900" height="903" loading="lazy" decoding="async"><span>Digital Innovators Symposium 2024</span></button>
+<button type="button" data-full="assets/img/cvpr2024-workshop.webp" data-cap="CVPR 2024, Workshop" style="--r:1.000;--d:17.7%;--t:27.0%;--p:45.1%"><img src="assets/img/cvpr2024-workshop-s.webp" alt="" width="290" height="290" loading="lazy" decoding="async"><span>CVPR 2024, Workshop</span></button>
+<button type="button" data-full="assets/img/nvidia-instructor.webp" data-cap="NVIDIA DLI, Certified Instructor Directory" style="--r:1.333;--d:23.7%;--t:36.0%;--p:90.0%"><img src="assets/img/nvidia-instructor-s.webp" alt="" width="900" height="675" loading="lazy" decoding="async"><span>NVIDIA DLI, Certified Instructor Directory</span></button></div>
 </section>
 </main>
 <footer><div class="sh end">
@@ -688,6 +686,8 @@ addEventListener('scroll',()=>{r||=requestAnimationFrame(draw)},{passive:true});
 if(innerWidth>699)addEventListener('load',()=>setTimeout(()=>$$('.fig img').forEach(i=>{i.loading='eager'}),2500));
 // while they are in view, they move a little: the limbs are pictures of their own. Until these have arrived, and with reduced motion, the still figure stays
 const limbs=async f=>{const s=f.firstElementChild,im=(t,c)=>{const i=new Image();i.alt='';i.className=c;i.src=s.src.replace('.webp',`-${t}.webp`);return i},A=[im('b','b')];for(const q of f.dataset.l.split(';')){const[t,x,y,w,a,b,k]=q.split(' '),i=im(t,'p');i.style.cssText=`left:${x}%;top:${y}%;width:${w}%;transform-origin:${a}% ${b}%`;+k?A.unshift(i):A.push(i)}await Promise.all(A.map(i=>i.decode()));f.append(...A);f.classList.add('mv')};
+// the year in the middle of the screen has the blue, and hands it on as you read
+const N=new IntersectionObserver(E=>{for(const e of E)e.target.classList.toggle('now',e.isIntersecting)},{rootMargin:'-42% 0px -57%'});$$('.y').forEach(y=>N.observe(y));
 const W=new IntersectionObserver(E=>{for(const e of E){const f=e.target,on=e.isIntersecting&&!matchMedia('(prefers-reduced-motion:reduce)').matches;f.classList.toggle('on',on);if(on&&f.dataset.l&&!f.got){f.got=1;limbs(f).catch(()=>{})}}},{threshold:.35});$$('.fig').forEach(f=>W.observe(f));
 const V=new IntersectionObserver(E=>{for(const e of E){const v=e.target;if(e.isIntersecting&&!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{});else v.pause()}},{rootMargin:'100px'});$$('video').forEach(v=>V.observe(v));}
 </script>
