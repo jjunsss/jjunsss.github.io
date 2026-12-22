@@ -1,5 +1,5 @@
-import {Figures} from './figures.js?v=dbdb5db5';
-import {RIG} from './rig.js?v=dbdb5db5';
+import {Figures} from './figures.js?v=069e8849';
+import {RIG} from './rig.js?v=069e8849';
 const U=new URLSearchParams(location.search),still=U.has('still'),V=k=>U.get(k)?.split(',').map(Number);
 const hero=document.querySelector('.hero'),c=hero.querySelector('canvas'),say=hero.querySelector('.say'),words=hero.querySelector('.words'),pauseB=hero.querySelector('.pause'),h1=hero.querySelector('h1'),foot=hero.querySelector('.foot'),layer=hero.querySelector('.boxes');
 // the works. Each one is acted out by the figures: name, what you see, venue, link
@@ -96,10 +96,10 @@ function live(dt){ // breathing, glances and the five scenes
 const boxes=[]; function box(name,g,part){const e=document.createElement('div');e.innerHTML=`<span>${name}</span>`;layer.append(e);const b={e,g,part,on:0,r:null};boxes.push(b);return b}
 function rect(b){ const f=fig[b.g]; if(!f)return null; const cs=Math.cos(f.yaw),sn=Math.sin(f.yaw),P=f.pos,e=F.eye,fx=.5*h/Math.tan(F.fov/2),[i0,n]=b.part===undefined?[0,f.n]:f.parts[b.part],st=n>5000?11:n>2500?6:3; let x0=9e9,y0=9e9,x1=-9e9,y1=-9e9,oy=b.g==='bee'?f.J[7]:0; for(let i=i0;i<i0+n;i+=st){const j=i*3,X=cs*P[j]+sn*P[j+2]+f.x-e[0],Y=P[j+1]+oy-e[1],Z=-sn*P[j]+cs*P[j+2]+f.z-e[2],z=X*F.f[0]+Y*F.f[1]+Z*F.f[2],u=(X*F.r[0]+Y*F.r[1]+Z*F.r[2])/z*fx+w/2+F.off[0]/D,v=h/2-(X*F.u[0]+Y*F.u[1]+Z*F.u[2])/z*fx-F.off[1]/D; if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v} const m=b.g==='bee'?9:5; return [x0-m,y0-m,x1+m,y1+m]; }
 const boxOf=f=>rect({g:f.k,part:0});
-function marks(dt){ if(!boxes.length){ for(const k of['teacher','child','lifter','birder','shooter'])box('person',k,0).at=.25; box('cat','cat').at=1.05; for(const i of[1,2,3,4,5])box('bird','birder',i).at=1.95+.09*i; const b=box('bee','bee'); b.bee=1; }
+function marks(dt){ if(!boxes.length){ for(const k of['teacher','child','lifter','birder','shooter'])box('person',k,0).at=.25; box('cat','cat').at=1.05; for(const i of[1,2,3,4,5]){const b=box('bird','birder',i);b.at=1.95+.09*i;if(i===1)b.e.classList.add('low')} /* low: its label would sit on the woman's */ const b=box('bee','bee'); b.bee=1; }
   F.cam(); for(const b of boxes){ const go=b.bee?cur===5&&since>.35:cur===4&&since>b.at&&fig[b.g]; if(!go){if(b.on){b.on=0;b.r=null;b.e.classList.remove('on')}continue} let r=rect(b); if(!r)continue;
     if(b.bee){ const s=since-.35,H=[[.16,.50],[.74,.36],[.40,.62]],k=Math.floor(s/.42); if(k<3){const X=H[k][0]*w,Y=H[k][1]*h,z=34;r=[X-z,Y-z,X+z,Y+z];b.e.classList.add('scan')}else b.e.classList.remove('scan'); }
-    if(!b.r)b.r=r; else {const a=1-Math.exp(-dt*(b.bee?13:18));for(let i=0;i<4;i++)b.r[i]+=(r[i]-b.r[i])*a} const y=Math.max(b.r[1],22); b.e.style.transform=`translate(${b.r[0].toFixed(1)}px,${y.toFixed(1)}px)`; b.e.style.width=(b.r[2]-b.r[0]).toFixed(1)+'px'; b.e.style.height=(b.r[3]-y).toFixed(1)+'px'; if(!b.on){b.on=1;b.e.classList.add('on')} } }
+    if(!b.r)b.r=r; else {const a=1-Math.exp(-dt*(b.bee?13:18));for(let i=0;i<4;i++)b.r[i]+=(r[i]-b.r[i])*a} const y=Math.max(b.r[1],22); b.e.style.transform=`translate(${b.r[0].toFixed(1)}px,${y.toFixed(1)}px)`; b.e.style.width=(b.r[2]-b.r[0]).toFixed(1)+'px'; const lx=b.r[0]<5&&b.r[2]>66?4-b.r[0]:-1.5;if(lx!==b.lx){b.lx=lx;b.e.firstElementChild.style.left=lx.toFixed(1)+'px'} b.e.style.height=(b.r[3]-y).toFixed(1)+'px'; if(!b.on){b.on=1;b.e.classList.add('on')} } }
 // ---- the opening: people first, then one work after another. New is blue, learned turns white
 const T0=1.5,GAP=.8; let born=calm?1e3:0; const ARR=[4,3,5,2,1];
 function learn(dt){ if(!ready)return false; const was=born; born+=dt; if(was>T0+GAP*5+1)return false; ARR.forEach((i,n)=>{const s=T0+GAP*n; F.G[i]=i===2?1:cl((born-s)/1.25); F.B[i]=cl((born-s)*4)*cl(1-(born-s-GAP*1.1)/.5); if(born>=s&&was<s){W(i).classList.add('in');tell(i)} W(i).classList.toggle('new',F.B[i]>.5)}); if(born>T0+GAP*4+.75&&!cur&&!want){ask(1)} if(cur||want)F.B[1]=Math.max(0,F.B[1]-dt*4); return true; }
