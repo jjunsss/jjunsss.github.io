@@ -82,11 +82,11 @@ if(forced||/SamsungBrowser/.test(navigator.userAgent)&&matchMedia('(prefers-colo
 @font-face{font-family:Archivo;src:url(assets/archivo.woff2) format("woff2");font-weight:400 640;font-stretch:100% 112%;font-display:swap}
 /* Korean letters (cut from Pretendard: the 260 most likely syllables); any other one falls back to the system font */
 @font-face{font-family:Korean;src:url(assets/korean.woff2) format("woff2");font-weight:400 640;font-display:swap;unicode-range:U+AC00-D7A3}
-:root{--wall:#e2e3e6;--ink:#0d0e11;--mute:#54575f;--line:#c4c6cc;--blue:#0a2bd0;--off:#60636d;--box:var(--blue);--soft:#2a2c32;--gut:clamp(18px,2.8vw,44px);--page:1120px;--em:4.985;--hs:max(var(--gut),(100vw - 1640px)/2);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--hl:max(var(--hs),calc(var(--sl) + 8px));--hr:max(var(--hs),calc(var(--sr) + 8px))}
+:root{--wall:#e2e3e6;--ink:#0d0e11;--mute:#54575f;--line:#c4c6cc;--edge:#868b98;--blue:#0a2bd0;--off:#60636d;--box:var(--blue);--soft:#2a2c32;--gut:clamp(18px,2.8vw,44px);--page:1120px;--em:4.985;--hs:max(var(--gut),(100vw - 1640px)/2);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--hl:max(var(--hs),calc(var(--sl) + 8px));--hr:max(var(--hs),calc(var(--sr) + 8px))}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px;background:var(--wall);-webkit-text-size-adjust:100%}@media(hover:hover) and (pointer:fine){html{color-scheme:only light}}
 /* night: only where a browser would darken the page by itself, see the script in <head> */
-html.night{color-scheme:dark;--wall:#1c1d21;--ink:#f2f3f6;--mute:#b6bac4;--line:#3c3f48;--blue:#93a7ff;--box:#2c4dff;--off:#9da2ae;--soft:#d4d7de}
+html.night{color-scheme:dark;--wall:#1c1d21;--ink:#f2f3f6;--mute:#b6bac4;--line:#3c3f48;--edge:#767b88;--blue:#93a7ff;--box:#2c4dff;--off:#9da2ae;--soft:#d4d7de}
 body{margin:0;background:var(--wall);color:var(--ink);font:400 17px/1.45 Archivo,Korean,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a,button{-webkit-tap-highlight-color:transparent}a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}a:hover{text-decoration-color:currentColor}
 :focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:2px}
@@ -122,12 +122,31 @@ a,button{-webkit-tap-highlight-color:transparent}a{color:inherit;text-underline-
 main,footer{max-width:calc(var(--page) + 2*var(--gut));margin:0 auto;padding:0 max(var(--gut),calc(var(--sr) + 8px)) 0 max(var(--gut),calc(var(--sl) + 8px))}
 #about{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(32px,6.4vw,88px);align-items:start;padding-top:clamp(72px,11vw,168px)}#about>img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
 .lede{margin:-.18em 0 0;font-size:clamp(24px,2.5vw,33px);font-weight:520;font-stretch:104%;line-height:1.22;letter-spacing:-.022em;text-wrap:balance}.bio{margin-top:clamp(20px,2.2vw,30px);max-width:62ch;font-size:17px;line-height:1.65;color:var(--soft)}.bio p{margin:0}.bio p+p{margin-top:1em}.bio strong{font-weight:560;color:var(--ink)}
-/* section heads: the line is the floor the figure stands on */
-.sh{--m:2.5em;position:relative;display:flex;align-items:flex-end;gap:0 .5em;min-height:calc(2.05*var(--m));margin-top:clamp(96px,13vw,190px);margin-bottom:clamp(30px,3.6vw,52px);border-bottom:1px solid var(--line);font-size:clamp(38px,4.1vw,56px)}
-.sh.tall{min-height:calc(2.62*var(--m))}
+/* section heads: the line is a ledge, and the figure uses it. --m is one metre, --at the place on the line, --t how high the figure reaches */
+.sh{--m:2.1em;--t:1;position:relative;display:flex;align-items:flex-end;gap:0 .5em;min-height:calc(var(--t)*var(--m));margin-top:clamp(96px,13vw,190px);margin-bottom:clamp(30px,3.6vw,52px);border-bottom:1px solid var(--edge);font-size:clamp(38px,4.1vw,56px)}
 h2{margin:0 0 .24em -.03em;font-size:1em;font-weight:540;font-stretch:112%;letter-spacing:-.042em;line-height:.95}
-.fig{position:absolute;left:calc(var(--at) - var(--x)*var(--m));bottom:calc(var(--y)*var(--m)*-1);width:calc(var(--w)*var(--m));height:auto;pointer-events:none;user-select:none}
-.sit .wr{position:relative}.sit h2{margin-bottom:calc(.616*var(--m) - .666em)}.sit .fig{bottom:0;left:calc(100% - .33*var(--m))}
+.fig{position:absolute;left:calc(var(--at) - var(--x)*var(--m));bottom:calc((var(--b,0) - var(--y))*var(--m));width:calc(var(--w)*var(--m));pointer-events:none;user-select:none}.fig img{display:block;width:100%;height:auto}
+/* they move a little while they are in view: a limb is a picture of its own that turns around its joint (page.js) */
+.fig .b,.fig .p{position:absolute;left:0;top:0}.fig.mv>:first-child{visibility:hidden}
+.on .p,.hang .on img{animation:swing var(--d,2.8s) linear infinite}:root:has(.pause[aria-pressed=true]) .fig img{animation-play-state:paused}
+.lie .p{--r:10deg}.lie .b+.p{--r:-10deg}.sit .p{--d:3.8s;--r:2.4deg}.sit .b+.p{--r:-2deg}.hang img{--d:4.8s;--r:1.5deg;transform-origin:var(--o)}
+.podium .on .p{animation:cheer 5.6s linear infinite}.point .on .p{animation:tap 5.8s linear infinite}.end .on .p{animation:wave 5.4s linear infinite}
+@keyframes swing{0%{transform:none;animation-timing-function:cubic-bezier(.39,.575,.565,1)}25%{transform:rotate(var(--r));animation-timing-function:cubic-bezier(.445,.05,.55,.95)}75%{transform:rotate(calc(-1*var(--r)));animation-timing-function:cubic-bezier(.47,0,.745,.715)}to{transform:none}}
+@keyframes wave{0%{transform:none;animation-timing-function:ease-out}4%,17%,30%{transform:rotate(11deg);animation-timing-function:ease-in-out}10.5%,23.5%{transform:rotate(-14deg);animation-timing-function:ease-in-out}35%,to{transform:none}}
+@keyframes tap{0%{transform:none;animation-timing-function:ease-out}7%{transform:rotate(2.6deg);animation-timing-function:ease-in}11%{transform:rotate(-.6deg);animation-timing-function:ease-out}16%{transform:rotate(1.9deg);animation-timing-function:ease-in}20%{transform:rotate(-.6deg);animation-timing-function:ease-out}25%,to{transform:none}}
+@keyframes cheer{0%{transform:none;animation-timing-function:ease-out}6%,24%{transform:rotate(-3.2deg);animation-timing-function:ease-in-out}15%,33%{transform:rotate(2.6deg);animation-timing-function:ease-in-out}40%,to{transform:none}}
+.sit{--at:84%}.lie{--at:calc(100% + 1.42*var(--m));--t:.75}.climb{--at:76%;--t:2}.podium{--at:66%;--t:2.75;--b:.36}.counter{--at:80%;--t:.7}.point{--at:calc(100% + 1.36*var(--m));--t:1.8}.hang{--at:24%;--t:.6}.end{--at:86%;--t:.75}
+.lie .wr,.point .wr{position:relative}
+/* Experience: the line climbs. Awards: it becomes a podium */
+.climb,.podium{border-color:transparent}.eg{position:absolute;inset:0;pointer-events:none}.eg i{position:absolute;bottom:-1px;border:0 solid var(--edge);border-top-width:1px}
+.climb .eg{--u:calc(.33*var(--m));--v:calc(.19*var(--m));--s:calc(var(--at) - .495*var(--m))}
+.climb i{left:calc(var(--s) + var(--k)*var(--u));width:calc(var(--u) + 1px);bottom:calc(var(--k)*var(--v) - 1px);height:calc(var(--v) + 1px);border-left-width:1px}
+.climb i:nth-child(2){--k:0}.climb i:nth-child(3){--k:1}.climb i:nth-child(4){--k:2;width:auto;right:0}
+.podium i{height:calc(var(--h)*var(--m) + 1px)}.podium i:nth-child(2),.podium i:nth-child(3){border-left-width:1px}.podium i:nth-child(4),.podium i:nth-child(5){border-right-width:1px}
+.podium i:nth-child(2){--h:.2;left:calc(var(--at) - .81*var(--m));width:calc(.54*var(--m) + 1px)}.podium i:nth-child(3){--h:.16;left:calc(var(--at) - .27*var(--m));width:calc(.27*var(--m) + 1px);bottom:calc(.2*var(--m) - 1px)}
+.podium i:nth-child(4){--h:.24;left:var(--at);width:calc(.27*var(--m));bottom:calc(.12*var(--m) - 1px)}.podium i:nth-child(5){--h:.12;left:calc(var(--at) + .27*var(--m) - 1px);width:calc(.54*var(--m))}
+.eg i:first-child{left:0;height:1px}.climb i:first-child{width:var(--s);bottom:-1px;border-left:0}.podium i:first-child{width:calc(var(--at) - .81*var(--m))}.podium i:last-child{height:1px;left:calc(var(--at) + .81*var(--m) - 1px);right:0}
+#gallery .sh{margin-bottom:calc(1.02*var(--m))}
 .cite{margin:0 0 1.15em;font-size:16px;color:var(--mute);white-space:nowrap}.cite b{font-weight:560;color:var(--ink)}
 .pick{display:flex;flex-wrap:wrap;gap:4px 26px;margin:0 0 clamp(36px,4.4vw,64px)}
 .pick button{all:unset;cursor:pointer;font-size:17px;font-weight:480;line-height:1.7;color:var(--off);transition:color .3s}.pick button:hover{color:var(--ink)}.pick button[aria-pressed=true]{color:var(--blue)}.pick button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
@@ -157,18 +176,21 @@ footer{padding-bottom:calc(48px + var(--sb))}.end{margin-bottom:0}.mail{margin:0
 /* narrow tablets, small phones on their side: no room for both groups in the first screen */
 @media(min-width:560px) and (max-width:1039px){.bar nav{gap:14px}.bar:not(.in) nav{display:none}.bar:not(.in) .ln{flex:1;margin-left:calc(-1*var(--slot));justify-content:space-between}}
 @media(min-width:560px) and (max-width:759px){.bar .me{display:none}.bar{--slot:0px}}
+@media(max-width:999px){.sit{--at:calc(100% - .66*var(--m))}}
+@media(max-width:759px){.cite{position:absolute;left:0;bottom:-2.5em;margin:0}#publications .sh{margin-bottom:66px}}
 @media(max-width:559px),(max-width:699px) and (orientation:portrait){
 .bar{height:calc(52px + var(--st));margin-bottom:calc(-52px - var(--st));padding:0}.bar .me{display:none}.bar nav,.bar .ln{position:absolute;inset:var(--st) 0 0;align-items:center;padding:0 var(--gut);transition:opacity .3s,visibility .3s}.bar nav{transform:none;gap:20px;overflow-x:auto;scrollbar-width:none;opacity:0;visibility:hidden}.bar nav::-webkit-scrollbar{display:none}.bar nav a{flex:none}.bar .ln{justify-content:space-between;gap:8px}.bar.in nav{opacity:1;visibility:visible}.bar.in .ln{opacity:0;visibility:hidden}
 #about{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:64px}#about>img{aspect-ratio:1;object-position:50% 12%}
-.sh{--m:2.45em;margin-top:92px;margin-bottom:26px;font-size:clamp(36px,10vw,44px);min-height:calc(2.3*var(--m))}.sh.tall{min-height:calc(2.9*var(--m))}h2{margin-bottom:.3em}
-.wr{position:relative}.fig{bottom:calc(.95em - var(--y)*var(--m));left:calc(100% + .5em - var(--x)*var(--m))}.sit .fig{bottom:0}
-.cite{position:absolute;left:0;bottom:-2.5em;margin:0}#publications .sh{margin-bottom:66px}.pick{gap:2px 20px}
+.sh{--m:2.05em;margin-top:92px;margin-bottom:26px;font-size:clamp(32px,10vw,44px)}h2{margin-bottom:.3em}.lie .wr,.point .wr{position:static}
+.sit,.hang{--at:calc(100% - .58*var(--m))}.lie{--at:calc(100% - .72*var(--m))}.climb{--at:calc(100% - .74*var(--m))}.podium{--at:calc(100% - .98*var(--m))}.counter,.end{--at:calc(100% - .56*var(--m))}.point{--at:calc(100% - .44*var(--m))}
+.pick{gap:2px 20px}
 .y{grid-template-columns:minmax(0,1fr)}.y h3{position:static;margin-bottom:12px;font-size:18px}.y+.y{margin-top:18px}
 /* a title takes the whole width; the picture sits beside the names and the venue */
 li{grid-template-columns:minmax(0,1fr) 32%;gap:0 18px;padding-bottom:38px}li>div{display:contents}h4,.su,.also{grid-column:1/-1}.au,.ve{grid-column:1;align-self:start}h4{font-size:18px}
 li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 .pj{grid-template-columns:minmax(0,1fr);gap:46px}.ga{gap:24px 14px}.ga button{flex-basis:calc(var(--r)*150px)}
-.end{margin-bottom:0;min-height:calc(2.5*var(--m));font-size:44px}.end .fig{bottom:calc(1.62*clamp(24px,7.4vw,34px) - var(--y)*var(--m));left:calc(100% - 1.3em - var(--x)*var(--m))}.mail{display:block;font-size:clamp(24px,7.4vw,34px);margin-bottom:.6em}
+/* the address runs over the whole width here, so the last line lies above it */
+.end{margin-top:170px;margin-bottom:0;min-height:0;padding-top:24px;border:0;border-top:1px solid var(--edge);font-size:44px}.end .fig{bottom:100%}.mail{display:block;font-size:clamp(24px,7.4vw,34px);margin-bottom:.2em}
 .fin div{width:100%;justify-content:space-between;gap:6px 10px}
 }
 /* a phone on its side: everything in one low screen */
@@ -183,7 +205,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 /* fingers: small links get a taller area to press, the text stays where it is; what is pressed answers. (Some Galaxy phones say they can hover, because of their pen: so this asks for a finger, not for the lack of hover) */
 @media(any-pointer:coarse){a:active,button:active{opacity:.5}html:has(.lb[open]){overflow:hidden}.ve{row-gap:6px}.ve a,.ve .ph1{padding:6px 0;margin:-6px 0}.also a,.cr a,.au a,.bio a,.cite a,h4 a,.fin a{padding:5px 0}.say{height:auto;padding:5px 0;margin:-5px 0}.say a{padding:5px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-@media print{.hero canvas,.boxes,.ask,.bar,.fig{display:none!important}.hero{height:auto;min-height:0}.hero h1,.foot{position:static!important;transform:none!important;visibility:visible!important}main{padding:0}}
+@media print{.hero canvas,.boxes,.ask,.bar,.fig,.eg{display:none!important}.sh{min-height:0;margin-top:48px;border-color:var(--edge)}#gallery .sh{margin-bottom:30px}.hero{height:auto;min-height:0}.hero h1,.foot{position:static!important;transform:none!important;visibility:visible!important}main{padding:0}}
 </style>
 </head>
 <body>
@@ -211,8 +233,8 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 
 <!-- Publications. data-t: the topics a paper belongs to (cl fm hu de be), id: old links keep working -->
 <section id="publications">
-<header class="sh">
-<div class="wr"><h2>Publications</h2><img class="fig" src="assets/fig/reader.webp" alt="" width="628" height="824" style="--w:1.427;--x:0.431;--y:0.172;--at:86%" loading="lazy" decoding="async"></div>
+<header class="sh sit">
+<div class="wr"><h2>Publications</h2><span class="fig" style="--w:1.232;--x:0.345;--y:0.823" data-l="r 0.0 47.52 52.77 10.78 4.09 1;l 2.58 47.77 51.48 30.96 4.34 0"><img src="assets/fig/sit.webp" alt="" width="394" height="586" loading="lazy" decoding="async"></span></div>
 <p class="cite"><b><span class="citation-number" data-target="205">205</span></b> citations on <a href="https://scholar.google.com/citations?user=SMAhX9sAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a></p>
 </header>
 
@@ -374,8 +396,8 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 
 <!-- Projects -->
 <section id="projects">
-<header class="sh sit">
-<div class="wr"><h2>Projects</h2><img class="fig" src="assets/fig/coder.webp" alt="" width="394" height="696" style="--w:0.895;--x:0.6;--y:0.059;--at:0px" loading="lazy" decoding="async"></div>
+<header class="sh lie">
+<div class="wr"><h2>Projects</h2><span class="fig" style="--w:1.877;--x:1.195;--y:0.02" data-l="r 75.06 13.76 24.94 20.87 92.14 1;l 71.31 0.0 24.7 49.54 86.68 0"><img src="assets/fig/lie.webp" alt="" width="601" height="238" loading="lazy" decoding="async"></span></div>
 </header>
 
 <div class="pj">
@@ -407,8 +429,8 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 
 <!-- Experience -->
 <section id="experience">
-<header class="sh">
-<div class="wr"><h2>Experience</h2><img class="fig" src="assets/fig/walker.webp" alt="" width="599" height="885" style="--w:1.361;--x:0.426;--y:0.172;--at:72%" loading="lazy" decoding="async"></div>
+<header class="sh climb"><span class="eg" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+<div class="wr"><h2>Experience</h2><span class="fig" style="--w:1.398;--x:0.482;--y:-0.182"><img src="assets/fig/climb.webp" alt="" width="447" height="591" loading="lazy" decoding="async"></span></div>
 </header>
 
 <section class="y r"><h3>2023–</h3>
@@ -457,8 +479,8 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 
 <!-- Awards, service and talks -->
 <section id="awards">
-<header class="sh tall">
-<div class="wr"><h2>Awards</h2><img class="fig" src="assets/fig/winner.webp" alt="" width="744" height="1102" style="--w:1.691;--x:0.476;--y:0.172;--at:68%" loading="lazy" decoding="async"></div>
+<header class="sh podium"><span class="eg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+<div class="wr"><h2>Awards</h2><span class="fig" style="--w:1.027;--x:0.405;--y:0.207" data-l="a 0.0 0.0 46.24 43.56 83.78 0"><img src="assets/fig/podium.webp" alt="" width="329" height="839" loading="lazy" decoding="async"></span></div>
 </header>
 
 <section class="y r"><h3>2026</h3>
@@ -541,8 +563,8 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 
 <!-- Press -->
 <section id="press">
-<header class="sh">
-<div class="wr"><h2>Press</h2><img class="fig" src="assets/fig/newsman.webp" alt="" width="737" height="866" style="--w:1.675;--x:0.484;--y:0.172;--at:64%" loading="lazy" decoding="async"></div>
+<header class="sh counter">
+<div class="wr"><h2>Press</h2><span class="fig" style="--w:1.077;--x:0.45;--y:0.095"><img src="assets/fig/counter.webp" alt="" width="345" height="255" loading="lazy" decoding="async"></span></div>
 </header>
 
 <section class="y"><h3>2026</h3>
@@ -582,8 +604,8 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 
 <!-- Teaching -->
 <section id="teaching">
-<header id="activities" class="sh">
-<div class="wr"><h2>Teaching</h2><img class="fig" src="assets/fig/presenter.webp" alt="" width="1075" height="877" style="--w:2.443;--x:1.34;--y:0.172;--at:82%" loading="lazy" decoding="async"></div>
+<header id="activities" class="sh point">
+<div class="wr"><h2>Teaching</h2><span class="fig" style="--w:1.805;--x:1.214;--y:0.018" data-l="a 0.0 19.35 57.81 92.11 5.25 0"><img src="assets/fig/point.webp" alt="" width="577" height="586" loading="lazy" decoding="async"></span></div>
 </header>
 
 <section class="y r"><h3>2025</h3>
@@ -615,8 +637,8 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 
 <!-- Gallery. --r is width / height; data-full is the large picture -->
 <section id="gallery">
-<header class="sh">
-<div class="wr"><h2>Gallery</h2><img class="fig" src="assets/fig/shooter2.webp" alt="" width="625" height="839" style="--w:1.42;--x:0.416;--y:0.172;--at:70%" loading="lazy" decoding="async"></div>
+<header class="sh hang">
+<div class="wr"><h2>Gallery</h2><span class="fig" style="--w:1.066;--x:0.391;--y:1.52;--o:36.7% 7.5%"><img src="assets/fig/hang.webp" alt="" width="341" height="526" loading="lazy" decoding="async"></span></div>
 </header>
 
 <div class="ga">
@@ -632,7 +654,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 </section>
 </main>
 <footer><div class="sh end">
-<div class="wr"><a class="mail" href="mailto:jjunsssk@unist.ac.kr">jjunsssk@unist.ac.kr</a><img class="fig" src="assets/fig/waver.webp" alt="" width="751" height="966" style="--w:1.707;--x:0.644;--y:0.172;--at:86%" loading="lazy" decoding="async"></div></div>
+<div class="wr"><a class="mail" href="mailto:jjunsssk@unist.ac.kr">jjunsssk@unist.ac.kr</a><span class="fig" style="--w:1.116;--x:0.55;--y:0.0" data-l="a 0.0 0.0 44.81 22.11 52.83 0"><img src="assets/fig/lean.webp" alt="" width="357" height="257" loading="lazy" decoding="async"></span></div></div>
 
 <div class="fin"><div><a href="mailto:jjunsssk@unist.ac.kr">Email</a><a href="https://scholar.google.com/citations?user=SMAhX9sAAAAJ&amp;hl=en" target="_blank" rel="noopener">Scholar</a><a href="https://github.com/jjunsss" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/jjunsss-84b39122b" target="_blank" rel="noopener">LinkedIn</a><a href="https://blog.naver.com/jjunsss" target="_blank" rel="noopener">Blog</a><a href="https://www.overleaf.com/read/jpgdpdxnnjjg#88f336" target="_blank" rel="noopener">CV</a></div><p>© 2026 Junsu Kim</p></div>
 
@@ -663,7 +685,10 @@ const fit=()=>{N.style.cssText=M.style.cssText='';g=null;if(!phone.matches&&!cal
 addEventListener('scroll',()=>{r||=requestAnimationFrame(draw)},{passive:true});addEventListener('resize',fit);phone.addEventListener('change',fit);calm.addEventListener('change',fit);fit();document.fonts.ready.then(fit)}
 // films play while they are on screen
 // the section figures are small: fetch them once the first screen is done, so they are there before you scroll
-if(innerWidth>699)addEventListener('load',()=>setTimeout(()=>$$('.fig').forEach(i=>{i.loading='eager'}),2500));
+if(innerWidth>699)addEventListener('load',()=>setTimeout(()=>$$('.fig img').forEach(i=>{i.loading='eager'}),2500));
+// while they are in view, they move a little: the limbs are pictures of their own. Until these have arrived, and with reduced motion, the still figure stays
+const limbs=async f=>{const s=f.firstElementChild,im=(t,c)=>{const i=new Image();i.alt='';i.className=c;i.src=s.src.replace('.webp',`-${t}.webp`);return i},A=[im('b','b')];for(const q of f.dataset.l.split(';')){const[t,x,y,w,a,b,k]=q.split(' '),i=im(t,'p');i.style.cssText=`left:${x}%;top:${y}%;width:${w}%;transform-origin:${a}% ${b}%`;+k?A.unshift(i):A.push(i)}await Promise.all(A.map(i=>i.decode()));f.append(...A);f.classList.add('mv')};
+const W=new IntersectionObserver(E=>{for(const e of E){const f=e.target,on=e.isIntersecting&&!matchMedia('(prefers-reduced-motion:reduce)').matches;f.classList.toggle('on',on);if(on&&f.dataset.l&&!f.got){f.got=1;limbs(f).catch(()=>{})}}},{threshold:.35});$$('.fig').forEach(f=>W.observe(f));
 const V=new IntersectionObserver(E=>{for(const e of E){const v=e.target;if(e.isIntersecting&&!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{});else v.pause()}},{rootMargin:'100px'});$$('video').forEach(v=>V.observe(v));}
 </script>
 <script type="module" src="assets/hero.js?v=137d1ef3"></script>
