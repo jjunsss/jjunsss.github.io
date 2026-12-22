@@ -94,7 +94,7 @@ void main(){
   }
   vec2 f=(p.xz-uB.xy)/uB.zw; float occ=(f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.)?texture(uFp,f).r:0.;
   float A=1.-(1.-a*uStr.x)*(1.-clamp(occ,0.,1.)*uStr.y); A*=smoothstep(uFade.y,uFade.x,-p.z);
-  vec2 q=(p.xz-uSpot.xy)/uSpot.zw; float pool=uPool.a*exp(-dot(q,q)); o=vec4(uShade*A*(1.-step(.001,uPool.a))+uPool.rgb*pool*(1.-A),A*(1.-step(.001,uPool.a)));
+  vec2 q=(p.xz-uSpot.xy)/uSpot.zw; float pool=uPool.a*exp(-dot(q,q))*smoothstep(0.,.2,gl_FragCoord.y/uV.y); o=vec4(uShade*A*(1.-step(.001,uPool.a))+uPool.rgb*pool*(1.-A),A*(1.-step(.001,uPool.a)));
 }`;
 const VSB = VSQ;
 const FSB = `#version 300 es
@@ -157,11 +157,12 @@ export class Figures{
     const n=f.n,p=f.pos,K=this.key,C=this.cnt; C.fill(0); for(let i=0,j=0;i<n;i++,j+=3){const k=4095-Math.max(0,Math.min(4095,((p[j]*a+p[j+1]*b+p[j+2]*d)+2.9)*706|0)); K[i]=k; C[k]++;} let t=0; for(let i=0;i<4096;i++){const v=C[i];C[i]=t;t+=v;} const out=this.idx,o=f.o; for(let i=0;i<n;i++)out[o+C[K[i]]++]=o+i;
     const gl=this.gl; gl.bindBuffer(gl.ARRAY_BUFFER,this.vb); gl.bufferSubData(gl.ARRAY_BUFFER,o*4,out,o,n); return true; }
   draws(P,quad){ const gl=this.gl; gl.bindVertexArray(this.va); gl.bindBuffer(gl.ARRAY_BUFFER,this.vb); gl.enableVertexAttribArray(0); gl.vertexAttribDivisor(0,quad?1:0);
-    for(const f of this.order){ if(f.grow<=0||(f.dust&&!quad))continue; gl.vertexAttribIPointer(0,1,gl.UNSIGNED_INT,4,f.o*4); gl.uniform4f(P.u.uF,f.x,f.z,Math.cos(f.yaw),Math.sin(f.yaw)); gl.uniform4fv(P.u.uJ,f.J); if(P.u.uGrow)gl.uniform1f(P.u.uGrow,f.grow); if(quad)gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,f.n); else gl.drawArrays(gl.POINTS,0,f.n); } }
+    for(const f of this.order){ if(f.grow<=0||(quad?f.out:f.dust))continue; gl.vertexAttribIPointer(0,1,gl.UNSIGNED_INT,4,f.o*4); gl.uniform4f(P.u.uF,f.x,f.z,Math.cos(f.yaw),Math.sin(f.yaw)); gl.uniform4fv(P.u.uJ,f.J); if(P.u.uGrow)gl.uniform1f(P.u.uGrow,f.grow); if(quad)gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,f.n); else gl.drawArrays(gl.POINTS,0,f.n); } }
   bindData(P){const gl=this.gl; gl.useProgram(P.p); gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.T0);gl.uniform1i(P.u.D0,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.T1);gl.uniform1i(P.u.D1,1);gl.uniform1fv(P.u.uG,this.G);gl.uniform3fv(P.u.uM,this.M);if(P.u.uBl){gl.uniform1fv(P.u.uBl,this.B);gl.uniform1fv(P.u.uS,this.S);gl.uniform1f(P.u.uFl,this.flow);gl.uniform4fv(P.u.uT,this.T)}}
   render(){
     const gl=this.gl,W=this.c.width,H=this.c.height,O=this.opt,R=this.cam(),e=this.eye; const fx=.5*H/Math.tan(this.fov/2);
-    for(const f of this.figs)this.sort(f); const far=f=>((f.dust?f.dust.x:f.x)-e[0])*this.f[0]+((f.dust?f.dust.z:f.z)-e[2])*this.f[2]; this.order=[...this.figs].sort((a,b)=>far(b)-far(a));
+    // a phone sees two or three figures at a time: the others only cast their shadows
+    const wide=this.G.some(g=>g<1)?2.4:1.35; for(const f of this.figs){ const X=f.x-e[0],Y=1-e[1],Z=f.z-e[2],z=X*this.f[0]+Y*this.f[1]+Z*this.f[2]; f.out=!f.dust&&Math.abs((X*this.r[0]+Y*this.r[1]+Z*this.r[2])/z*fx+this.off[0])-(f.grow<1?2.4:wide)*fx/z>W/2; if(!f.out||!f.sk)this.sort(f) } const far=f=>((f.dust?f.dust.x:f.x)-e[0])*this.f[0]+((f.dust?f.dust.z:f.z)-e[2])*this.f[2]; this.order=[...this.figs].sort((a,b)=>far(b)-far(a));
     // light camera
     let L=this.L,l=Math.hypot(...L); L=L.map(v=>v/l); let r=[L[2],0,-L[0]];l=Math.hypot(...r);r=r.map(v=>v/l); const u=[L[1]*r[2]-L[2]*r[1],L[2]*r[0]-L[0]*r[2],L[0]*r[1]-L[1]*r[0]]; const S=O.span,c=O.center||[0,.8,0]; const dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; const sx=2/S,sy=2/(O.spanY||S),sz=2/S;
     const SM=new Float32Array([r[0]*sx,u[0]*sy,-L[0]*sz,0,r[1]*sx,u[1]*sy,-L[1]*sz,0,r[2]*sx,u[2]*sy,-L[2]*sz,0,-dt(r,c)*sx,-dt(u,c)*sy,dt(L,c)*sz,1]);
