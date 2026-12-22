@@ -1,12 +1,12 @@
 // Real-time plaster renderer for posed 3D Gaussian figures (WebGL2, no library).
-const VERT_COMMON = `#version 300 es
+export const VERT_COMMON = `#version 300 es
 precision highp float; precision highp int; precision highp usampler2D;
 uniform usampler2D D0,D1;
 uniform vec4 uF;            // figure: x, z, cos(yaw), sin(yaw)
 uniform float uGrow;        // figure assembly 0..1
 uniform float uG[8];        // class assembly 0..1
 uniform vec3 uM[8];         // small motion of loose parts (part 0 never moves)
-uniform vec4 uJ[57];         // 19 bones, 3 rows each: motion since the baked pose
+uniform vec4 uJ[66];         // up to 22 bones, 3 rows each: motion since the baked pose
 layout(location=0) in uint aId;
 vec4 un4(uint v){return vec4(float(v&255u),float((v>>8u)&255u),float((v>>16u)&255u),float(v>>24u))/255.;}
 vec4 sn4(uint v){vec4 r=un4(v)*255.;return clamp((r-step(127.5,r)*256.)/127.,-1.,1.);}
@@ -108,7 +108,7 @@ export class Figures{
     const par=gl.getExtension('KHR_parallel_shader_compile'),jobs=[];
     const pr=(v,f)=>{const p=gl.createProgram(),q={p,u:{}},sh=[];for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h);sh.push(h)}gl.linkProgram(p);jobs.push({p,done:()=>{if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(sh.map(h=>gl.getShaderInfoLog(h)||'').join('')+gl.getProgramInfoLog(p));for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name.replace('[0]','');q.u[a]=gl.getUniformLocation(p,a)}}});return q};
     this.ready=async()=>{for(const j of jobs){while(par&&!gl.getProgramParameter(j.p,par.COMPLETION_STATUS_KHR))await new Promise(r=>setTimeout(r,8));j.done();await 0} this.ok=true};
-    this.P={s:pr(VS,FS),d:pr(VSH,FSH),f:pr(VSF,FSF),g:pr(VSQ,FSG),b:pr(VSB,FSB)};
+    this.pr=pr; this.P={s:pr(VS,FS),d:pr(VSH,FSH)}; if(!o.wall)Object.assign(this.P,{f:pr(VSF,FSF),g:pr(VSQ,FSG),b:pr(VSB,FSB)});
     const tex=(ifmt,w,h,fmt,type,flt)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,ifmt,w,h);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,flt);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return t};
     this.tex=tex; this.T0=tex(gl.RGBA32UI,1024,H,0,0,gl.NEAREST); this.T1=tex(gl.RG32UI,1024,H,0,0,gl.NEAREST);
     this.SR=o.shadow||1536; this.sh=tex(gl.DEPTH_COMPONENT24,this.SR,this.SR,0,0,gl.LINEAR); 
@@ -137,7 +137,7 @@ export class Figures{
         if(!id){ [x,y,z]=rot(x,y,z); Q=mul(W,q); let nz=1-Math.abs(ox)-Math.abs(oy),nx=ox,ny=oy; if(nz<0){nx=(1-Math.abs(oy))*(ox>=0?1:-1);ny=(1-Math.abs(ox))*(oy>=0?1:-1)} const l=Math.hypot(nx,ny,nz),r=rot(nx/l,ny/l,nz/l),d=Math.abs(r[0])+Math.abs(r[1])+Math.abs(r[2]); ox=r[0]/d;oy=r[1]/d; if(r[2]<0){const a=ox;ox=(1-Math.abs(oy))*(a>=0?1:-1);oy=(1-Math.abs(a))*(oy>=0?1:-1)} }
         x+=T[0];y+=T[1];z+=T[2]; pos[g*3]=x;pos[g*3+1]=y;pos[g*3+2]=z; const cc=u[k(16)+i],s6=a=>Math.max(0,Math.min(255,Math.round((u[k(a)+i]+ls)*255/63)));
         w0[j]=c16(x,1.6)|c16(y,.2)<<16; w0[j+1]=c16(z,1.6)|Math.round(u[k(14)+i]*255/31)<<16|Math.round(((cc&15)/15*.6+.4)*255)<<24; w0[j+2]=e(Q[0])|e(Q[1])<<8|e(Q[2])<<16|e(Q[3])<<24; w0[j+3]=s6(9)|s6(10)<<8|s6(11)<<16|(cc>>4)*17<<24;
-        w1[m]=e(ox)|e(oy)<<8|Math.round(u[k(15)+i]*255/31)<<16; let B0=part.b||0,B1=B0,W5=31,cl=part.c||0; if(part.J){const v=u[k(17)+i]|u[k(18)+i]<<8;B0=v&31;B1=v>>5&31;W5=v>>10&31;if(v>>15)cl=part.cl??cl} bon[g*2]=B0;bon[g*2+1]=B1;bwt[g]=.5+W5/62; w1[m+1]=cl|(part.m||0)<<3|B0<<6|B1<<11|W5<<16|(part.way?Math.max(1,Math.min(255,Math.round(part.way(x,y,z,B0)*100))):0)<<21; }
+        w1[m]=e(ox)|e(oy)<<8|Math.round(u[k(15)+i]*255/31)<<16; let B0=part.b||0,B1=B0,W5=31,cl=part.c||0; if(part.J){const v=u[k(17)+i]|u[k(18)+i]<<8;B0=v&31;B1=v>>5&31;W5=v>>10&31;if(part.mask?part.mask[i>>3]>>(i&7)&1:v>>15)cl=part.cl??cl} bon[g*2]=B0;bon[g*2+1]=B1;bwt[g]=.5+W5/62; w1[m+1]=cl|(part.m||0)<<3|B0<<6|B1<<11|W5<<16|(part.way?Math.max(1,Math.min(255,Math.round(part.way(x,y,z,B0)*100))):0)<<21; }
       i0+=n; }
     const n=total,r0=o>>10,r1=(o+n-1)>>10; gl.pixelStorei(gl.UNPACK_ALIGNMENT,4); gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D,this.T0);gl.texSubImage2D(gl.TEXTURE_2D,0,0,r0,1024,r1-r0+1,gl.RGBA_INTEGER,gl.UNSIGNED_INT,w0,r0*4096);
@@ -159,25 +159,31 @@ export class Figures{
   draws(P,quad){ const gl=this.gl; gl.bindVertexArray(this.va); gl.bindBuffer(gl.ARRAY_BUFFER,this.vb); gl.enableVertexAttribArray(0); gl.vertexAttribDivisor(0,quad?1:0);
     for(const f of this.order){ if(f.grow<=0||(quad?f.out:f.dust))continue; gl.vertexAttribIPointer(0,1,gl.UNSIGNED_INT,4,f.o*4); gl.uniform4f(P.u.uF,f.x,f.z,Math.cos(f.yaw),Math.sin(f.yaw)); gl.uniform4fv(P.u.uJ,f.J); if(P.u.uGrow)gl.uniform1f(P.u.uGrow,f.grow); if(quad)gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,f.n); else gl.drawArrays(gl.POINTS,0,f.n); } }
   bindData(P){const gl=this.gl; gl.useProgram(P.p); gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.T0);gl.uniform1i(P.u.D0,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.T1);gl.uniform1i(P.u.D1,1);gl.uniform1fv(P.u.uG,this.G);gl.uniform3fv(P.u.uM,this.M);if(P.u.uBl){gl.uniform1fv(P.u.uBl,this.B);gl.uniform1fv(P.u.uS,this.S);gl.uniform1f(P.u.uFl,this.flow);gl.uniform4fv(P.u.uT,this.T)}}
+  light(){ // depth as the light sees it
+    const gl=this.gl,O=this.opt;
+    let L=this.L,l=Math.hypot(...L); L=L.map(v=>v/l); let r=[L[2],0,-L[0]];l=Math.hypot(...r);r=r.map(v=>v/l); const u=[L[1]*r[2]-L[2]*r[1],L[2]*r[0]-L[0]*r[2],L[0]*r[1]-L[1]*r[0]]; const S=O.span,c=O.center||[0,.8,0]; const dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; const sx=2/S,sy=2/(O.spanY||S),sz=2/S;
+    const SM=new Float32Array([r[0]*sx,u[0]*sy,-L[0]*sz,0,r[1]*sx,u[1]*sy,-L[1]*sz,0,r[2]*sx,u[2]*sy,-L[2]*sz,0,-dt(r,c)*sx,-dt(u,c)*sy,dt(L,c)*sz,1]);
+    const P=this.P.d; gl.bindFramebuffer(gl.FRAMEBUFFER,this.fsh); gl.viewport(0,0,this.SR,this.SR); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); this.bindData(P); gl.uniformMatrix4fv(P.u.uSM,false,SM); gl.uniform1f(P.u.uRes,this.SR); this.draws(P,false); gl.disable(gl.DEPTH_TEST);
+    return {L,SM}; }
+  paint(W,H,R,fx,L,SM){
+    const gl=this.gl,O=this.opt,e=this.eye,off=this.off,bt=(n,t,s)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,t);gl.bindSampler(n,s||null)},P=this.P.s; this.bindData(P); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); bt(2,this.sh,this.sc); gl.uniform1i(P.u.uSh,2);
+    gl.uniformMatrix3fv(P.u.uR,false,R);gl.uniform3f(P.u.uE,...e);gl.uniform4f(P.u.uP,fx,fx,off[0],off[1]);gl.uniform2f(P.u.uV,W,H);gl.uniform3f(P.u.uL,...L);gl.uniformMatrix4fv(P.u.uSM,false,SM);gl.uniform3fv(P.u.uTone,O.tone.flat());gl.uniform3fv(P.u.uInk,O.ink.flat());gl.uniform1f(P.u.uLoc,O.loc);gl.uniform1f(P.u.uKey,O.key);gl.uniform1f(P.u.uFill,O.fill);gl.uniform1f(P.u.uLift,O.lift);gl.uniform2f(P.u.uAmb,...O.amb);{const m=O.L2,k=Math.hypot(...m);gl.uniform3f(P.u.uL2,m[0]/k,m[1]/k,m[2]/k)} this.draws(P,true);
+    return P; }
   render(){
     const gl=this.gl,W=this.c.width,H=this.c.height,O=this.opt,R=this.cam(),e=this.eye; const fx=.5*H/Math.tan(this.fov/2);
     // a phone sees two or three figures at a time: the others only cast their shadows
     const wide=this.G.some(g=>g<1)?2.4:1.35; for(const f of this.figs){ const X=f.x-e[0],Y=1-e[1],Z=f.z-e[2],z=X*this.f[0]+Y*this.f[1]+Z*this.f[2]; f.out=!f.dust&&Math.abs((X*this.r[0]+Y*this.r[1]+Z*this.r[2])/z*fx+this.off[0])-(f.grow<1?2.4:wide)*fx/z>W/2; if(!f.out||!f.sk)this.sort(f) } const far=f=>((f.dust?f.dust.x:f.x)-e[0])*this.f[0]+((f.dust?f.dust.z:f.z)-e[2])*this.f[2]; this.order=[...this.figs].sort((a,b)=>far(b)-far(a));
-    // light camera
-    let L=this.L,l=Math.hypot(...L); L=L.map(v=>v/l); let r=[L[2],0,-L[0]];l=Math.hypot(...r);r=r.map(v=>v/l); const u=[L[1]*r[2]-L[2]*r[1],L[2]*r[0]-L[0]*r[2],L[0]*r[1]-L[1]*r[0]]; const S=O.span,c=O.center||[0,.8,0]; const dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; const sx=2/S,sy=2/(O.spanY||S),sz=2/S;
-    const SM=new Float32Array([r[0]*sx,u[0]*sy,-L[0]*sz,0,r[1]*sx,u[1]*sy,-L[1]*sz,0,r[2]*sx,u[2]*sy,-L[2]*sz,0,-dt(r,c)*sx,-dt(u,c)*sy,dt(L,c)*sz,1]);
-    let P=this.P.d; gl.bindFramebuffer(gl.FRAMEBUFFER,this.fsh); gl.viewport(0,0,this.SR,this.SR); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); this.bindData(P); gl.uniformMatrix4fv(P.u.uSM,false,SM); gl.uniform1f(P.u.uRes,this.SR); this.draws(P,false); gl.disable(gl.DEPTH_TEST);
+    const {L,SM}=this.light(); let P;
     const B=O.foot||[-4.5,-2.2,9,4.5]; if(!this.fpk||this.figs.some((f,i)=>Math.abs((this.fpk[i]?.[0]??9)-f.yaw)>.02||this.fpk[i][1]!==f.grow)||this.fpk.length!==this.figs.length||this.fpg!==this.G.join()){ this.fpk=this.figs.map(f=>[f.yaw,f.grow]); this.fpg=this.G.join(); P=this.P.f; gl.bindFramebuffer(gl.FRAMEBUFFER,this.ffp); gl.viewport(0,0,this.fw,this.fh); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); this.bindData(P); gl.uniform4f(P.u.uB,...B); this.draws(P,false); }
     // ground at reduced resolution
     const gw=Math.ceil(W*O.gscale),gh=Math.ceil(H*O.gscale); if(this.gw!==gw||this.gh!==gh){ if(this.gt)gl.deleteTexture(this.gt); this.gw=gw;this.gh=gh;this.gt=this.tex(gl.RGBA8,gw,gh,0,0,gl.LINEAR);this.fgt=this.fb(this.gt,gl.COLOR_ATTACHMENT0); }
     P=this.P.g; gl.bindFramebuffer(gl.FRAMEBUFFER,this.fgt); gl.viewport(0,0,gw,gh); gl.disable(gl.BLEND); gl.useProgram(P.p); gl.bindVertexArray(this.ev);
     const bt=(n,t,s)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,t);gl.bindSampler(n,s||null)}; bt(2,this.sh,this.sc);bt(3,this.sh,this.sn);bt(4,this.fp); gl.uniform1i(P.u.uSh,2);gl.uniform1i(P.u.uDz,3);gl.uniform1i(P.u.uFp,4);
-    const g=O.gscale,off=this.off; gl.uniformMatrix3fv(P.u.uR,false,R);gl.uniform3f(P.u.uE,...e);gl.uniform4f(P.u.uP,fx*g,fx*g,off[0]*g,off[1]*g);gl.uniform2f(P.u.uV,gw,gh);gl.uniform3f(P.u.uL,...L);gl.uniformMatrix4fv(P.u.uSM,false,SM);gl.uniform4f(P.u.uB,...B);gl.uniform3f(P.u.uShade,...O.shade);gl.uniform2f(P.u.uStr,...O.str);gl.uniform1f(P.u.uSpan,S);gl.uniform2f(P.u.uFade,...O.fade);gl.uniform4f(P.u.uPool,...(O.pool||[0,0,0,0]));gl.uniform4f(P.u.uSpot,this.tgt[0]+.4,-.6,5.2,2.6); gl.drawArrays(gl.TRIANGLES,0,3);
+    const g=O.gscale,off=this.off; gl.uniformMatrix3fv(P.u.uR,false,R);gl.uniform3f(P.u.uE,...e);gl.uniform4f(P.u.uP,fx*g,fx*g,off[0]*g,off[1]*g);gl.uniform2f(P.u.uV,gw,gh);gl.uniform3f(P.u.uL,...L);gl.uniformMatrix4fv(P.u.uSM,false,SM);gl.uniform4f(P.u.uB,...B);gl.uniform3f(P.u.uShade,...O.shade);gl.uniform2f(P.u.uStr,...O.str);gl.uniform1f(P.u.uSpan,O.span);gl.uniform2f(P.u.uFade,...O.fade);gl.uniform4f(P.u.uPool,...(O.pool||[0,0,0,0]));gl.uniform4f(P.u.uSpot,this.tgt[0]+.4,-.6,5.2,2.6); gl.drawArrays(gl.TRIANGLES,0,3);
     gl.bindSampler(2,null);gl.bindSampler(3,null);
     // composite
     gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,W,H); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); P=this.P.b; gl.useProgram(P.p); bt(4,this.gt); gl.uniform1i(P.u.uTx,4); gl.uniform2f(P.u.uV,W,H); gl.drawArrays(gl.TRIANGLES,0,3);
-    P=this.P.s; this.bindData(P); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); bt(2,this.sh,this.sc); gl.uniform1i(P.u.uSh,2);
-    gl.uniformMatrix3fv(P.u.uR,false,R);gl.uniform3f(P.u.uE,...e);gl.uniform4f(P.u.uP,fx,fx,off[0],off[1]);gl.uniform2f(P.u.uV,W,H);gl.uniform3f(P.u.uL,...L);gl.uniformMatrix4fv(P.u.uSM,false,SM);gl.uniform3fv(P.u.uTone,O.tone.flat());gl.uniform3fv(P.u.uInk,O.ink.flat());gl.uniform1f(P.u.uLoc,O.loc);gl.uniform1f(P.u.uKey,O.key);gl.uniform1f(P.u.uFill,O.fill);gl.uniform1f(P.u.uLift,O.lift);gl.uniform2f(P.u.uAmb,...O.amb);{const m=O.L2,k=Math.hypot(...m);gl.uniform3f(P.u.uL2,m[0]/k,m[1]/k,m[2]/k)} this.draws(P,true);
+    P=this.paint(W,H,R,fx,L,SM);
     // a second, closer look at one figure inside a rectangle: {f, c:[x,y,z] centre, r:[x,y,w,h] in device pixels from the bottom left, k: magnification, bg}
     const Z=this.Z; if(Z&&Z.f){ const d=[Z.c[0]-e[0],Z.c[1]-e[1],Z.c[2]-e[2]],m=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],zz=m(this.f,d),fz=fx*Z.k,[x,y,a,b]=Z.r; gl.enable(gl.SCISSOR_TEST); gl.scissor(x,y,a,b); gl.clearColor(...Z.bg,1); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform4f(P.u.uP,fz,fz,x+a/2-W/2-m(this.r,d)/zz*fz,y+b/2-H/2-m(this.u,d)/zz*fz); gl.uniform1f(P.u.uLift,.5); const o=this.order; this.order=[Z.f]; this.draws(P,true); this.order=o; gl.disable(gl.SCISSOR_TEST); }
     gl.bindSampler(2,null);

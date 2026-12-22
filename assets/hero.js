@@ -1,5 +1,5 @@
-import {Figures} from './figures.js?v=098f7d29';
-import {RIG} from './rig.js?v=098f7d29';
+import {Figures} from './figures.js?v=62f08806';
+import {RIG} from './rig.js?v=62f08806';
 const U=new URLSearchParams(location.search),still=U.has('still'),V=k=>U.get(k)?.split(',').map(Number);
 const hero=document.querySelector('.hero'),c=hero.querySelector('canvas'),say=hero.querySelector('.say'),words=hero.querySelector('.words'),pauseB=hero.querySelector('.pause'),h1=hero.querySelector('h1'),foot=hero.querySelector('.foot'),layer=hero.querySelector('.boxes');
 // the works. Each one is acted out by the figures: name, what you see, venue, link
@@ -69,7 +69,7 @@ function still1(){since=9;pan=F.eye[0]=F.tgt[0]=view(cur||want||1);sun(0,.67);F.
 // the opening is over: every work has arrived
 function open(){born=1e3;F.B.fill(0);F.B[7]=1;F.G.fill(1);for(const x of words.querySelectorAll('button')){x.classList.add('in');x.classList.remove('new')}}
 // this machine cannot keep up: from here on nothing moves by itself
-function rest(){calm=true;open();for(const f of F.figs)f.grow=1;ask(cur||want||1,1)}
+function rest(){calm=true;hero.classList.add('slow');open();for(const f of F.figs)f.grow=1;ask(cur||want||1,1)}
 // ---- skeleton: rotation vectors per joint -> one matrix per bone, relative to the baked pose
 function fk(f){ const R=f.q,P=f.rig,M=f.J; for(let b=0;b<P.length;b++){ const x=R[b*3],y=R[b*3+1],z=R[b*3+2],a=Math.hypot(x,y,z),o=b*12,s=a<1e-6?1:Math.sin(a)/a,k=a<1e-6?.5:(1-Math.cos(a))/(a*a),cs=Math.cos(a);
     const L=[cs+k*x*x,k*x*y-s*z,k*x*z+s*y, k*x*y+s*z,cs+k*y*y,k*y*z-s*x, k*x*z-s*y,k*y*z+s*x,cs+k*z*z],j=P[b],T=[j[0]-L[0]*j[0]-L[1]*j[1]-L[2]*j[2],j[1]-L[3]*j[0]-L[4]*j[1]-L[5]*j[2],j[2]-L[6]*j[0]-L[7]*j[1]-L[8]*j[2]],p=f.par[b]*12;
@@ -155,7 +155,7 @@ function pick(x,y){ F.cam(); const e=F.eye,fx=.5*h/Math.tan(F.fov/2); let best=n
 c.addEventListener('click',e=>{if(drag)return;const b=hero.getBoundingClientRect(),m=pick(e.clientX-b.left,e.clientY-b.top); if(m)choose(m)});
 const pull=async f=>{const r=await fetch(new URL('cast/'+f+'.bin',import.meta.url));if(!r.ok)throw Error(f+' '+r.status);return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())};
 const files={},get=f=>files[f]??=pull(f).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>pull(f)));
-let count=0; async function load(g,delay){ const u=await Promise.all(g.p.map(p=>get(p.f))); await new Promise(r=>setTimeout(r)); const f=F.add(g.p.map((p,i)=>({...p,u:u[i]})),[g.x,g.z,g.yaw],0); let i0=0; f.parts=u.map((x,i)=>{const n=x.length/(g.p[i].J?19:17),r=[i0,n];i0+=n;return r}); f.k=g.k;f.work=g.work;f.see=g.see||0;f.lx=f.ly=0; if(g.rig){f.rig=g.rig;f.par=g.par;f.q=new Float32Array(57);f.root=[0,0,0]} f.J=F.I.slice(); f.grow=calm?1:-delay; fig[g.k]=f; dirty=true; if(++count===3){await F.ready();ready=true;window.tP=performance.now()} window.tA=performance.now(); if(count===CAST.length){dust=F.dust(N,7);F.B[7]=1} if(calm&&ready&&cur)still1(); }
+let count=0; async function load(g,delay){ const u=await Promise.all(g.p.map(p=>get(p.f))); await new Promise(r=>setTimeout(r)); const f=F.add(g.p.map((p,i)=>({...p,u:u[i]})),[g.x,g.z,g.yaw],0); let i0=0; f.parts=u.map((x,i)=>{const n=x.length/(g.p[i].J?19:17),r=[i0,n];i0+=n;return r}); f.k=g.k;f.work=g.work;f.see=g.see||0;f.lx=f.ly=0; if(g.rig){f.rig=g.rig;f.par=g.par;f.q=new Float32Array(57);f.root=[0,0,0]} f.J=F.I.slice(); f.grow=calm?1:-delay; fig[g.k]=f; dirty=true; if(++count===3){await F.ready();ready=true;window.tP=performance.now()} window.tA=performance.now(); if(count===CAST.length){dust=F.dust(N,7);F.B[7]=1;hero.classList.add('all')} if(calm&&ready&&cur)still1(); }
 const frame=dt=>{marks(dt);closeup(dt);F.render()}; size();
 if(still){ await document.fonts.load('560 100px Archivo','Junsu Kim'); size(); await Promise.all(CAST.map((a,i)=>load(a,i*.09))); await F.ready(); ready=true; if(V('px')){px=V('px')[0];py=V('px')[1]??.4} const T=V('still')[0],qq=V('q'); for(let i=0;i<T*60;i++){step(1/60)} if(qq){open(); ask(qq[0],1); hold=9e9; const run=n=>{for(let i=0;i<n*60;i++){step(1/60);marks(1/60);closeup(1/60)}}; run(qq[1]??3); const to=V('to'); if(to){ask(to[0]);run(to[1])}} for(const f of F.figs)if(f.rig)F.settle(f); frame(1/60); F.gl.finish(); window.ms=0; window.done=1; }
 else { document.fonts.ready.then(size); (async()=>{for(let i=0;i<CAST.length;i+=3)await Promise.all(CAST.slice(i,i+3).map((a,j)=>load(a,(i+j)*.05)))})().catch(e=>{if(!ready)flat(e);else console.warn('figures:',e.message)});

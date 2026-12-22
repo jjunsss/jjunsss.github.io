@@ -33,8 +33,8 @@ if(forced||/SamsungBrowser/.test(navigator.userAgent)&&matchMedia('(prefers-colo
 <link rel="manifest" href="/site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Junsu Kim">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="assets/figures.js?v=098f7d29">
-<link rel="modulepreload" href="assets/rig.js?v=098f7d29">
+<link rel="modulepreload" href="assets/figures.js?v=62f08806">
+<link rel="modulepreload" href="assets/rig.js?v=62f08806">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -149,6 +149,9 @@ h2{margin:0 0 .24em -.03em;font-size:1em;font-weight:540;font-stretch:112%;lette
 .podium i:nth-child(4){--h:.24;left:var(--at);width:calc(.27*var(--m));bottom:calc(.12*var(--m) - 1px)}.podium i:nth-child(5){--h:.12;left:calc(var(--at) + .27*var(--m) - 1px);width:calc(.54*var(--m))}
 .eg i:first-child{left:0;height:1px}.climb i:first-child{width:var(--s);bottom:-1px;border-left:0}.podium i:first-child{width:calc(var(--at) - .81*var(--m))}.podium i:last-child{height:1px;left:calc(var(--at) + .81*var(--m) - 1px);right:0}
 #gallery .sh{margin-bottom:calc(1.02*var(--m))}
+/* the climber is drawn live: he walks the whole width of the window, behind the letters */
+.way{position:absolute;left:calc(-1*var(--hl));right:calc(-1*var(--hr));bottom:calc(-.07*var(--m));height:calc(2.62*var(--m));overflow:hidden;pointer-events:none}.way canvas{position:absolute;left:0;bottom:0}.fig.live{visibility:hidden}.fall{bottom:calc(-2.02*var(--m));height:calc(3.1*var(--m))}#publications .pick,#publications .y{position:relative;z-index:1}.climb h2{position:relative;z-index:1}
+.climb i{transition:left .9s,right .9s,width .9s}.climb:has(.live) i:first-child{left:calc(-1*var(--hl));width:calc(var(--s) + var(--hl))}.climb:has(.live) i:nth-child(4){right:calc(-1*var(--hr))}
 .cite{position:absolute;left:calc(50% + var(--g)/2);bottom:.72em;margin:0;font-size:calc(17*var(--u));color:var(--mute);white-space:nowrap}.cite b{margin-right:.12em;font-size:2.5em;font-weight:540;font-stretch:112%;letter-spacing:-.04em;line-height:.8;color:var(--ink)}
 .pick{display:flex;flex-wrap:wrap;gap:4px calc(28*var(--u));margin:0 0 calc(60*var(--u));padding-left:calc(25% + var(--g)/4)}
 .pick button{all:unset;cursor:pointer;font-size:calc(18*var(--u));font-weight:480;line-height:1.7;color:var(--off);transition:color .3s}.pick button:hover{color:var(--ink)}.pick button[aria-pressed=true]{color:var(--blue)}.pick button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
@@ -213,7 +216,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 /* fingers: small links get a taller area to press, the text stays where it is; what is pressed answers. (Some Galaxy phones say they can hover, because of their pen: so this asks for a finger, not for the lack of hover) */
 @media(any-pointer:coarse){a:active,button:active{opacity:.5}html:has(.lb[open]){overflow:hidden}.ve{row-gap:6px}.ve a,.ve .ph1{padding:6px 0;margin:-6px 0}.also a,.cr a,.au a,.ro a,.bio a,.cite a,h4 a,.fin a{padding:5px 0}.say{height:auto;padding:5px 0;margin:-5px 0}.say a{padding:5px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-@media print{.hero canvas,.boxes,.ask,.bar,.fig,.eg{display:none!important}.sh{min-height:0;margin-top:48px;border-color:var(--edge)}#gallery .sh{margin-bottom:30px}.hero{height:auto;min-height:0}.hero h1,.foot{position:static!important;transform:none!important;visibility:visible!important}main{padding:0}.pick{display:none}.ve b{background:none;color:#000;padding:0}.y h3.now,.now h3{color:inherit}.sh{break-after:avoid}li,.pj>*{break-inside:avoid}}
+@media print{.hero canvas,.boxes,.ask,.bar,.fig,.eg,.way{display:none!important}.sh{min-height:0;margin-top:48px;border-color:var(--edge)}#gallery .sh{margin-bottom:30px}.hero{height:auto;min-height:0}.hero h1,.foot{position:static!important;transform:none!important;visibility:visible!important}main{padding:0}.pick{display:none}.ve b{background:none;color:#000;padding:0}.y h3.now,.now h3{color:inherit}.sh{break-after:avoid}li,.pj>*{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -242,7 +245,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 <!-- Publications. data-t: the topics a paper belongs to (cl fm hu de be), id: old links keep working -->
 <section id="publications">
 <header class="sh sit">
-<div class="wr"><h2>Publications</h2><span class="fig" style="--w:1.232;--x:0.345;--y:0.823" data-l="r 0.0 47.52 52.77 10.78 4.09 1;l 2.58 47.77 51.48 30.96 4.34 0"><img src="assets/fig/sit.webp" alt="" width="345" height="513" loading="lazy" decoding="async"></span></div>
+<div class="wr"><h2>Publications</h2><span class="fig" style="--w:0.95;--x:0.378;--y:0.834"><img src="assets/fig/sit.webp" alt="" width="266" height="492" loading="lazy" decoding="async"></span></div>
 <p class="cite"><b><span class="citation-number" data-target="205">205</span></b> citations on <a href="https://scholar.google.com/citations?user=SMAhX9sAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a></p>
 </header>
 
@@ -438,7 +441,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 <!-- Experience -->
 <section id="experience">
 <header class="sh climb"><span class="eg" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-<div class="wr"><h2>Experience</h2><span class="fig" style="--w:1.398;--x:0.482;--y:-0.182"><img src="assets/fig/climb.webp" alt="" width="391" height="517" loading="lazy" decoding="async"></span></div>
+<div class="wr"><h2>Experience</h2><span class="fig" style="--w:0.912;--x:0.475;--y:-0.167"><img src="assets/fig/climb.webp" alt="" width="256" height="512" loading="lazy" decoding="async"></span></div>
 </header>
 
 <section class="y r"><h3>2023–</h3>
@@ -686,10 +689,12 @@ addEventListener('scroll',()=>{r||=requestAnimationFrame(draw)},{passive:true});
 if(innerWidth>699)addEventListener('load',()=>setTimeout(()=>$$('.fig img').forEach(i=>{i.loading='eager'}),2500));
 // while they are in view, they move a little: the limbs are pictures of their own. Until these have arrived, and with reduced motion, the still figure stays
 const limbs=async f=>{const s=f.firstElementChild,im=(t,c)=>{const i=new Image();i.alt='';i.className=c;i.src=s.src.replace('.webp',`-${t}.webp`);return i},A=[im('b','b')];for(const q of f.dataset.l.split(';')){const[t,x,y,w,a,b,k]=q.split(' '),i=im(t,'p');i.style.cssText=`left:${x}%;top:${y}%;width:${w}%;transform-origin:${a}% ${b}%`;+k?A.unshift(i):A.push(i)}await Promise.all(A.map(i=>i.decode()));f.append(...A);f.classList.add('mv')};
+// some of them really move. They are drawn live as soon as they come near, if the first screen could be drawn too and has everything it needs
+{const Q=$$('.climb,.sit'),H=$('.hero'),go=n=>{if(H.matches('.flat,.slow')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(!H.matches('.all')&&n<24&&scrollY<innerHeight/2)return setTimeout(go,250,n+1);import('./assets/live.js?v=62f08806').then(m=>{window.live=m.live(Q)}).catch(()=>{})},O=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting)){O.disconnect();go(0)}},{rootMargin:'1200px 0px'});Q.forEach(h=>O.observe(h))}
 // the year in the middle of the screen has the blue, and hands it on as you read
 const N=new IntersectionObserver(E=>{for(const e of E)e.target.classList.toggle('now',e.isIntersecting)},{rootMargin:'-42% 0px -57%'});$$('.y').forEach(y=>N.observe(y));
 const W=new IntersectionObserver(E=>{for(const e of E){const f=e.target,on=e.isIntersecting&&!matchMedia('(prefers-reduced-motion:reduce)').matches;f.classList.toggle('on',on);if(on&&f.dataset.l&&!f.got){f.got=1;limbs(f).catch(()=>{})}}},{threshold:.35});$$('.fig').forEach(f=>W.observe(f));
 const V=new IntersectionObserver(E=>{for(const e of E){const v=e.target;if(e.isIntersecting&&!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{});else v.pause()}},{rootMargin:'100px'});$$('video').forEach(v=>V.observe(v));}
 </script>
-<script type="module" src="assets/hero.js?v=098f7d29"></script>
+<script type="module" src="assets/hero.js?v=62f08806"></script>
 </body></html>
