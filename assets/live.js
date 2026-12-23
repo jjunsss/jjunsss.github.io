@@ -1,6 +1,6 @@
 // The small figures that really move. They are drawn with the splats and the light of the first screen, one after the other on one hidden canvas, and copied to their place on the page.
 // Until they are ready, and wherever that is not possible, the still pictures stay.
-import {Figures,VERT_COMMON} from './figures.js?v=b780c390';
+import {Figures,VERT_COMMON} from './figures.js?v=00cf6560';
 const pull=async f=>{const r=await fetch(new URL('cast/'+f+'.bin',import.meta.url));if(!r.ok)throw Error(f+' '+r.status);return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())};
 const got={},once=f=>got[f]??=pull(f);
 const PAR=[-1,0,1,2,3,3,5,6,7,3,9,10,11,1,13,14,1,16,17],cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));

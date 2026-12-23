@@ -35,8 +35,8 @@ try{self.moves=localStorage.motion==='on'}catch(e){} const quiet=()=>matchMedia(
 <link rel="manifest" href="/site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Junsu Kim">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="assets/figures.js?v=b780c390">
-<link rel="modulepreload" href="assets/rig.js?v=b780c390">
+<link rel="modulepreload" href="assets/figures.js?v=00cf6560">
+<link rel="modulepreload" href="assets/rig.js?v=00cf6560">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -111,9 +111,9 @@ a,button{-webkit-tap-highlight-color:transparent}a{color:inherit;text-underline-
 .hero{min-height:500px;container:hero/size}
 .hero h1{top:clamp(74px,12.5cqh,112px);font-size:calc((100vw - 2*var(--gut))/var(--em))}
 .foot{grid-template-columns:minmax(0,1fr);gap:12px}.who{font-size:17px;line-height:1.36}
-@container hero (height<700px) or (width<380px){.fi{display:none}}.ask{justify-self:stretch;text-align:left}.say{font-size:clamp(13px,3.85vw,15px);color:var(--mute)}.words{--f:clamp(13px,calc((100vw - var(--hl) - var(--hr))/22.1),19px);justify-content:flex-start;gap:0 calc(var(--f)*.72)}.words button{font-size:var(--f);line-height:1.62}.say .v{display:none}.row{justify-content:flex-start;flex-direction:row-reverse;justify-content:space-between}
+@container hero (height<700px) or (width<380px){.fi{display:none}}.ask{justify-self:stretch;text-align:left}.say{font-size:clamp(13px,3.85vw,15px);color:var(--mute)}.words{--f:clamp(13px,calc((100vw - var(--hl) - var(--hr))/20.4),19px);justify-content:flex-start;gap:0 calc(var(--f)*.72)}.words button{font-size:var(--f);line-height:1.62}.say .v{display:none}.row{justify-content:flex-start;flex-direction:row-reverse;justify-content:space-between}
 }
-.boxes{position:absolute;z-index:2;inset:0;pointer-events:none;overflow:hidden}.boxes div{position:absolute;left:0;top:0;border:1.5px solid var(--box);opacity:0;visibility:hidden}.boxes div.on{opacity:1;visibility:visible}.boxes span{position:absolute;left:-1.5px;bottom:100%;padding:0 6px;background:var(--box);color:#fff;font-size:13px;line-height:19px;font-weight:500;white-space:nowrap}.boxes .low span{bottom:auto;top:100%}.boxes .scan span{visibility:hidden}.boxes .rays{position:absolute;inset:0;width:100%;height:100%;opacity:0}.boxes .rays.on{opacity:1}.rays line{stroke:var(--box);stroke-width:1}.ties line,.pose line{stroke-width:2;stroke:var(--blue)}.ties circle,.pose circle{fill:var(--blue);stroke:var(--wall);stroke-width:1.5}.pose{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .2s}.pose.on{opacity:1}.pose line{stroke-width:3;stroke-linecap:round}
+.boxes{position:absolute;z-index:2;inset:0;pointer-events:none;overflow:hidden}.boxes div{position:absolute;left:0;top:0;border:1.5px solid var(--box);opacity:0;visibility:hidden}.boxes div.on{opacity:1;visibility:visible}.boxes span{position:absolute;left:-1.5px;bottom:100%;padding:0 6px;background:var(--box);color:#fff;font-size:13px;line-height:19px;font-weight:500;white-space:nowrap}.boxes .low span{bottom:auto;top:100%}.boxes .scan span{visibility:hidden}.boxes .rays{position:absolute;inset:0;width:100%;height:100%;opacity:0}.boxes .rays.on{opacity:1}.rays line{stroke:var(--box);stroke-width:1}.ties line{stroke-width:2;stroke:var(--blue)}.ties circle{fill:var(--blue);stroke:var(--wall);stroke-width:1.5}
 .boxes .ok span::after{content:'';display:inline-block;width:5px;height:9px;margin:0 2px 1px 7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}.boxes div.no{border-color:var(--mute);border-style:dashed}.boxes .no span{background:var(--mute);text-decoration:line-through;text-decoration-thickness:2px}
 .boxes canvas{position:absolute;left:0;top:0;border:3px solid #fff;outline:1px solid color-mix(in srgb,var(--edge) 60%,transparent);opacity:0;transition:opacity .25s}.boxes canvas.on{opacity:1;transition:none}.boxes i{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;background:radial-gradient(#fff,#fff0 68%);opacity:0}
 /* the bar that stays */
@@ -230,7 +230,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
   <div class="boxes" aria-hidden="true"></div>
   <div class="foot">
     <div class="who"><p>Combined MS/PhD student at UNIST.<span class="fi"> Continual learning, 2D/3D representation, vision foundation models, and AI agents.</span></p><p class="open">Open to research internships</p></div>
-    <div class="ask" role="group" aria-label="Selected work"><div class="row"><button class="pause" type="button" aria-label="Pause motion" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="on" d="M4 2h3v12H4zM9 2h3v12H9z"/><path class="off" d="M4 2l10 6-10 6z"/></svg></button><p class="say"></p></div><div class="words"><button type="button" aria-pressed="false" data-i="10">Class-Wise Buffer</button> <button type="button" aria-pressed="false" data-i="4">SDDGR</button> <button type="button" aria-pressed="false" data-i="6">VLM-PL</button> <button type="button" aria-pressed="false" data-i="8">B-RIGHT</button> <button type="button" aria-pressed="false" data-i="3">Diffusion-FSCIL</button> <button type="button" aria-pressed="false" data-i="9">RPE-Refined</button> <button type="button" aria-pressed="false" data-i="7">Can Synthetic&hellip;?</button> <button type="button" aria-pressed="false" data-i="5">Where Is the Bee?</button> <button type="button" aria-pressed="false" data-i="2">HumanSkill-4D</button> <button type="button" aria-pressed="false" data-i="1">STAND</button></div></div>
+    <div class="ask" role="group" aria-label="Selected work"><div class="row"><button class="pause" type="button" aria-label="Pause motion" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="on" d="M4 2h3v12H4zM9 2h3v12H9z"/><path class="off" d="M4 2l10 6-10 6z"/></svg></button><p class="say"></p></div><div class="words"><button type="button" aria-pressed="false" data-i="10">Class-Wise Buffer</button> <button type="button" aria-pressed="false" data-i="4">SDDGR</button> <button type="button" aria-pressed="false" data-i="6">VLM-PL</button> <button type="button" aria-pressed="false" data-i="8">B-RIGHT</button> <button type="button" aria-pressed="false" data-i="3">Diffusion-FSCIL</button> <button type="button" aria-pressed="false" data-i="7">Can Synthetic&hellip;?</button> <button type="button" aria-pressed="false" data-i="5">Where Is the Bee?</button> <button type="button" aria-pressed="false" data-i="2">HumanSkill-4D</button> <button type="button" aria-pressed="false" data-i="1">STAND</button></div></div>
   </div>
 
 </section>
@@ -687,10 +687,10 @@ addEventListener('scroll',()=>{r||=requestAnimationFrame(draw)},{passive:true});
 // the section figures are small: fetch them once the first screen is done, so they are there before you scroll
 if(innerWidth>699)addEventListener('load',()=>setTimeout(()=>$$('.fig img').forEach(i=>{i.loading='eager'}),2500));
 // they really move. Each is drawn live as soon as it comes near, if the first screen could be drawn too and has everything it needs. Until then, and with reduced motion, the still picture stays
-{const Q=$$('.sh'),H=$('.hero'),go=n=>{if(window.live||H.matches('.flat,.slow')||quiet())return;if(!H.matches('.all')&&n<24&&scrollY<innerHeight/2)return setTimeout(go,250,n+1);import('./assets/live.js?v=b780c390').then(m=>{window.live=m.live(Q)}).catch(()=>{})},O=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting)){O.disconnect();go(0)}},{rootMargin:'1200px 0px'});Q.forEach(h=>O.observe(h));addEventListener('motion',()=>go(0))}
+{const Q=$$('.sh'),H=$('.hero'),go=n=>{if(window.live||H.matches('.flat,.slow')||quiet())return;if(!H.matches('.all')&&n<24&&scrollY<innerHeight/2)return setTimeout(go,250,n+1);import('./assets/live.js?v=00cf6560').then(m=>{window.live=m.live(Q)}).catch(()=>{})},O=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting)){O.disconnect();go(0)}},{rootMargin:'1200px 0px'});Q.forEach(h=>O.observe(h));addEventListener('motion',()=>go(0))}
 // the year in the middle of the screen has the blue, and hands it on as you read
 const N=new IntersectionObserver(E=>{for(const e of E)e.target.classList.toggle('now',e.isIntersecting)},{rootMargin:'-42% 0px -57%'});$$('.y').forEach(y=>N.observe(y));
 const V=new IntersectionObserver(E=>{for(const e of E){const v=e.target;if(e.isIntersecting&&!quiet())v.play().catch(()=>{});else v.pause()}},{rootMargin:'100px'});$$('video').forEach(v=>V.observe(v));addEventListener('motion',()=>$$('video').forEach(v=>{V.unobserve(v);V.observe(v)}))}
 </script>
-<script type="module" src="assets/hero.js?v=b780c390"></script>
+<script type="module" src="assets/hero.js?v=00cf6560"></script>
 </body></html>
