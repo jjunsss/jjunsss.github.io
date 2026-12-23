@@ -1,5 +1,5 @@
-import {Figures} from './figures.js?v=686c2ce0';
-import {RIG} from './rig.js?v=686c2ce0';
+import {Figures} from './figures.js?v=6025e1a3';
+import {RIG} from './rig.js?v=6025e1a3';
 const U=new URLSearchParams(location.search),still=U.has('still'),V=k=>U.get(k)?.split(',').map(Number);
 const hero=document.querySelector('.hero'),c=hero.querySelector('canvas'),say=hero.querySelector('.say'),words=hero.querySelector('.words'),pauseB=hero.querySelector('.pause'),h1=hero.querySelector('h1'),foot=hero.querySelector('.foot'),layer=hero.querySelector('.boxes');
 // the works. Each one is acted out by the figures: name, what you see, venue, link

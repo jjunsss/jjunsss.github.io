@@ -32,10 +32,24 @@ Sp fetch(uint id){
 // uT: per class, the point that was touched and how far the colour has spread from it
 const VS = VERT_COMMON + `
 uniform mat3 uR; uniform vec3 uE; uniform vec4 uP; // view rotation (rows), eye, (fx,fy,cx,cy) in ndc-pixels
-uniform vec2 uV; uniform vec3 uL; uniform mat4 uSM; uniform highp sampler2DShadow uSh;
+uniform vec2 uV; uniform vec3 uL; uniform mat4 uSM;
+#ifdef HAND
+uniform highp sampler2D uSh;
+#else
+uniform highp sampler2DShadow uSh;
+#endif
+
 uniform vec4 uT[8]; uniform float uBl[8]; uniform float uS[8]; uniform float uFl; uniform vec3 uTone[3]; uniform vec3 uInk[3]; uniform float uLoc,uKey,uFill,uLift; uniform vec2 uAmb; uniform vec3 uL2;
 out vec2 vq; out vec4 vc;
-float lit(vec3 p){vec4 s=uSM*vec4(p,1.);vec3 c=s.xyz*.5+.5;float r=0.;const vec2 k[6]=vec2[6](vec2(.0,.0),vec2(.9,.3),vec2(-.4,.8),vec2(-.8,-.5),vec2(.5,-.8),vec2(.1,-.35));for(int i=0;i<6;i++)r+=textureLod(uSh,vec3(c.xy+k[i]*.0022,c.z),0.);return r/6.;}
+// how much light reaches a point: six soft looks into the light's depth picture. Windows (Direct3D 11) drops the whole graphics connection when a vertex shader compares with the
+// shadow sampler, so there the comparison and the blending of its four neighbours are written out
+#ifdef HAND
+float at(ivec2 i,float z){return step(z,texelFetch(uSh,clamp(i,ivec2(0),ivec2(HAND-1)),0).r);}
+float look(vec2 u,float z){vec2 t=u*float(HAND)-.5,f=fract(t);ivec2 i=ivec2(floor(t));return mix(mix(at(i,z),at(i+ivec2(1,0),z),f.x),mix(at(i+ivec2(0,1),z),at(i+ivec2(1,1),z),f.x),f.y);}
+#else
+float look(vec2 u,float z){return textureLod(uSh,vec3(u,z),0.);}
+#endif
+float lit(vec3 p){vec4 s=uSM*vec4(p,1.);vec3 c=s.xyz*.5+.5;vec2 u=c.xy;float z=c.z;return (look(u,z)+look(u+vec2(.00198,.00066),z)+look(u+vec2(-.00088,.00176),z)+look(u+vec2(-.00176,-.0011),z)+look(u+vec2(.0011,-.00176),z)+look(u+vec2(.00022,-.00077),z))/6.;}
 float pow2(float x){return x*x;}
 vec3 ramp(vec3 c[3],float t){return t<.5?mix(c[0],c[1],t*2.):mix(c[1],c[2],t*2.-1.);}
 void main(){
@@ -106,16 +120,17 @@ export class Figures{
   constructor(canvas,o={}){
     // a computer without a working graphics card would draw this on its processor: far too slow, and on Windows one frame is enough for the browser to cut the connection. Then a still picture is better (self.SOFT: for tests)
     const soft=self.SOFT||o.keep,gl=this.gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:!!o.keep,failIfMajorPerformanceCaveat:!soft}); if(!gl)throw Error('no webgl2 on a graphics card');
-    if(!soft){const x=/Firefox/.test(navigator.userAgent)?0:gl.getExtension('WEBGL_debug_renderer_info'),n=gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)+''; if(/basic render|swiftshader|llvmpipe|softpipe|software/i.test(n))throw Error('no graphics card: '+n)}
+    const x=/Firefox/.test(navigator.userAgent)?0:gl.getExtension('WEBGL_debug_renderer_info'),n=gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)+''; if(!soft){if(/basic render|swiftshader|llvmpipe|softpipe|software/i.test(n))throw Error('no graphics card: '+n)}
     this.c=canvas; this.figs=[]; this.N=0;
     // compile off the main thread where the browser can: read results only once the driver says it is done
     const par=gl.getExtension('KHR_parallel_shader_compile'),jobs=[];
     const pr=(v,f)=>{const p=gl.createProgram(),q={p,u:{}},sh=[];for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h);sh.push(h)}gl.linkProgram(p);jobs.push({p,done:()=>{if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(sh.map(h=>gl.getShaderInfoLog(h)||'').join('')+gl.getProgramInfoLog(p));for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name.replace('[0]','');q.u[a]=gl.getUniformLocation(p,a)}}});return q};
     this.ready=async()=>{for(const j of jobs){while(par&&!gl.getProgramParameter(j.p,par.COMPLETION_STATUS_KHR))await new Promise(r=>setTimeout(r,8));j.done();await 0} this.ok=true};
-    this.pr=pr; this.P={s:pr(VS,FS),d:pr(VSH,FSH)}; if(!o.wall)Object.assign(this.P,{f:pr(VSF,FSF),g:pr(VSQ,FSG),b:pr(VSB,FSB)});
+    this.SR=o.shadow||1536; this.hand=self.HAND??/Win|Direct3D/.test(navigator.platform+navigator.userAgent+n);
+    this.pr=pr; this.P={s:pr(this.hand?VS.replace('\n',`\n#define HAND ${this.SR}\n`):VS,FS),d:pr(VSH,FSH)}; if(!o.wall)Object.assign(this.P,{f:pr(VSF,FSF),g:pr(VSQ,FSG),b:pr(VSB,FSB)});
     const tex=(ifmt,w,h,fmt,type,flt)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,ifmt,w,h);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,flt);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return t};
     this.tex=tex;
-    this.SR=o.shadow||1536; this.sh=tex(gl.DEPTH_COMPONENT24,this.SR,this.SR,0,0,gl.LINEAR); 
+    this.sh=tex(gl.DEPTH_COMPONENT24,this.SR,this.SR,0,0,gl.LINEAR); 
     this.sc=gl.createSampler(); for(const[k,v]of[[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.samplerParameteri(this.sc,k,v);
     this.sn=gl.createSampler(); for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.samplerParameteri(this.sn,k,v);
     const fb=(t,at)=>{const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,at,gl.TEXTURE_2D,t,0);return f};
@@ -177,7 +192,7 @@ export class Figures{
     const P=this.P.d; gl.bindFramebuffer(gl.FRAMEBUFFER,this.fsh); gl.viewport(0,0,this.SR,this.SR); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); this.bindData(P); gl.uniformMatrix4fv(P.u.uSM,false,SM); gl.uniform1f(P.u.uRes,this.SR); this.draws(P,false); gl.disable(gl.DEPTH_TEST);
     return {L,SM}; }
   paint(W,H,R,fx,L,SM){
-    const gl=this.gl,O=this.opt,e=this.eye,off=this.off,bt=(n,t,s)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,t);gl.bindSampler(n,s||null)},P=this.P.s; this.bindData(P); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); bt(2,this.sh,this.sc); gl.uniform1i(P.u.uSh,2);
+    const gl=this.gl,O=this.opt,e=this.eye,off=this.off,bt=(n,t,s)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,t);gl.bindSampler(n,s||null)},P=this.P.s; this.bindData(P); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); bt(2,this.sh,this.hand?this.sn:this.sc); gl.uniform1i(P.u.uSh,2);
     gl.uniformMatrix3fv(P.u.uR,false,R);gl.uniform3f(P.u.uE,...e);gl.uniform4f(P.u.uP,fx,fx,off[0],off[1]);gl.uniform2f(P.u.uV,W,H);gl.uniform3f(P.u.uL,...L);gl.uniformMatrix4fv(P.u.uSM,false,SM);gl.uniform3fv(P.u.uTone,O.tone.flat());gl.uniform3fv(P.u.uInk,O.ink.flat());gl.uniform1f(P.u.uLoc,O.loc);gl.uniform1f(P.u.uKey,O.key);gl.uniform1f(P.u.uFill,O.fill);gl.uniform1f(P.u.uLift,O.lift);gl.uniform2f(P.u.uAmb,...O.amb);{const m=O.L2,k=Math.hypot(...m);gl.uniform3f(P.u.uL2,m[0]/k,m[1]/k,m[2]/k)} this.draws(P,true);
     return P; }
   render(){
