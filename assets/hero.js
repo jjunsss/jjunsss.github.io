@@ -1,5 +1,5 @@
-import {Figures} from './figures.js?v=6025e1a3';
-import {RIG} from './rig.js?v=6025e1a3';
+import {Figures} from './figures.js?v=55d17205';
+import {RIG} from './rig.js?v=55d17205';
 const U=new URLSearchParams(location.search),still=U.has('still'),V=k=>U.get(k)?.split(',').map(Number);
 const hero=document.querySelector('.hero'),c=hero.querySelector('canvas'),say=hero.querySelector('.say'),words=hero.querySelector('.words'),pauseB=hero.querySelector('.pause'),h1=hero.querySelector('h1'),foot=hero.querySelector('.foot'),layer=hero.querySelector('.boxes');
 // the works. Each one is acted out by the figures: name, what you see, venue, link
@@ -174,7 +174,9 @@ else { document.fonts.ready.then(size); (async()=>{for(let i=0;i<CAST.length;i+=
   // how fast this screen refreshes while nothing is drawn yet: a phone that saves power gives 30 a second, and drawing less would not change that
   let beat=17,idle=[],win=[],sum=0,bad=0,tried=null;
   // too slow for two windows in a row (median, so one hiccup does not count): draw fewer pixels, and if that is not enough, stop moving
-  const pace=raw=>{ win.push(raw);sum+=raw; if(sum<1200||win.length<4)return; const m=win.sort((a,b)=>a-b)[win.length>>1],lim=Math.max(21,beat*1.35); win=[];sum=0; if(tried){const u=tried;tried=null;if(m>.9*u.m&&m<36){beat=m;Q=u.Q;size();bad=0;return}} bad=m>lim?bad+1:0; if(bad<2)return; bad=0; if(Q>.5&&m<150){tried={Q,m};Q=Math.max(.5,Q*(m>2*lim?.67:.82));size()} else if(m>Math.max(45,lim)&&!calm)rest() };
-  document.addEventListener('visibilitychange',()=>{win=[];sum=bad=0});
-  (function loop(now){ if(off)return; requestAnimationFrame(loop); if(!vis||lost){last=now;return} const raw=now-last; last=now; if(idle){if(F.ok){if(idle.length>9)beat=idle.sort((a,b)=>a-b)[idle.length>>1];idle=null}else if(raw>2&&raw<100&&idle.length<240)idle.push(raw)} acc+=raw; if(acc<14.5)return; const dt=Math.min(.05,acc/1000); acc=0; if(t-seen>150&&px===null)return; const a=performance.now(); const b=step(dt); if(dirty)more=3; if((b||more>0)&&F.ok){dirty=false; more--; frame(dt); stat.f++;stat.ms+=performance.now()-a; if(!seenIt&&cur===1&&since>1.2)check();
-pace(raw)} })(performance.now()); }
+  const pace=raw=>{ win.push(raw);sum+=raw; if(sum<1200||win.length<4)return; const m=win.sort((a,b)=>a-b)[win.length>>1],lim=Math.max(21,beat*1.35); win=[];sum=0; if(tried){const u=tried;tried=null;if(m>.9*u.m&&m<36){beat=m;Q=u.Q;size();bad=0;return}} bad=m>lim?bad+1:0; if(!bad)strike=0; if(bad<2)return; bad=0; if(Q>.5&&m<150){tried={Q,m};Q=Math.max(.5,Q*(m>2*lim?.67:.82));size()} else if(m>Math.max(45,lim)&&!calm)idling=[m] };
+  // before giving up: draw nothing for a moment. If the frames are just as far apart then, it is the browser that holds them back (a covered window, a saving mode), not this page: go on
+  let idling=null,trust=0,strike=0; const blame=(raw,now)=>{ idling.push(raw); if(idling.length<10)return; const m=idling[0],p=idling.slice(3).sort((a,b)=>a-b)[3]; idling=null; win=[];sum=0; if(p<m*.6){bad=1;if(++strike>1)rest();return} trust=now+4000; bad=strike=0; if(Q<1){Q=1;size()} };
+  document.addEventListener('visibilitychange',()=>{win=[];sum=bad=0;idling=null});
+  (function loop(now){ if(off)return; requestAnimationFrame(loop); if(!vis||lost){last=now;return} const raw=now-last; last=now; if(idle){if(F.ok){if(idle.length>9)beat=idle.sort((a,b)=>a-b)[idle.length>>1];idle=null}else if(raw>2&&raw<100&&idle.length<240)idle.push(raw)} if(idling){blame(raw,now);return} acc+=raw; if(acc<14.5)return; const dt=Math.min(.05,acc/1000); acc=0; if(t-seen>150&&px===null)return; const a=performance.now(); const b=step(dt); if(dirty)more=3; if((b||more>0)&&F.ok){dirty=false; more--; frame(dt); stat.f++;stat.ms+=performance.now()-a; if(!seenIt&&cur===1&&since>1.2)check();
+if(now>trust)pace(raw)} })(performance.now()); }
