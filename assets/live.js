@@ -1,6 +1,6 @@
 // The small figures that really move. They are drawn with the splats and the light of the first screen, one after the other on one hidden canvas, and copied to their place on the page.
 // Until they are ready, and wherever that is not possible, the still pictures stay.
-import {Figures,VERT_COMMON} from './figures.js?v=55d17205';
+import {Figures,VERT_COMMON} from './figures.js?v=b780c390';
 const pull=async f=>{const r=await fetch(new URL('cast/'+f+'.bin',import.meta.url));if(!r.ok)throw Error(f+' '+r.status);return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())};
 const got={},once=f=>got[f]??=pull(f);
 const PAR=[-1,0,1,2,3,3,5,6,7,3,9,10,11,1,13,14,1,16,17],cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -129,9 +129,9 @@ class Pop extends Act{ o={k:'end',yaw:-10,view:[-1.0,.95,0,.98],mid:.2,wall:-.36
 const S=[]; let run=0,last=0,acc=0,win=[],sum=0,bad=0,beat=17,tried=null;
 const quit=why=>{ if(stage.off)return; stage.off=1; console.warn('moving figures: still pictures shown,',why?.message||why); for(const s of S)s.hide() };
 // too slow for two windows in a row: fewer pixels, then no motion at all. A phone that saves power gives 30 pictures a second, and drawing less would not change that
-const fit=()=>{try{for(const s of S)if(s.box&&!stage.off){s.size();if(s.shown&&s.f)s.draw()}}catch(e){quit(e)}},all=q=>{stage.Q=q;fit()}, pace=raw=>{ win.push(raw);sum+=raw; if(sum<1200||win.length<4)return; const Q=stage.Q||1,m=win.sort((a,b)=>a-b)[win.length>>1],lim=Math.max(21,beat*1.35); win=[];sum=0; if(tried){const u=tried;tried=null;if(m>.9*u.m&&m<36){beat=m;all(u.Q);bad=0;return}} bad=m>lim?bad+1:0; if(!bad)strike=0; if(bad<2)return; bad=0; if(Q>.55&&m<150){tried={Q,m};all(Math.max(.55,Q*(m>2*lim?.67:.82)))}else if(m>Math.max(45,lim))idling=[m] };
+const fit=()=>{try{for(const s of S)if(s.box&&!stage.off){s.size();if(s.shown&&s.f)s.draw()}}catch(e){quit(e)}},all=q=>{stage.Q=q;fit()}, pace=raw=>{ win.push(raw);sum+=raw; if(sum<1200||win.length<4)return; const Q=stage.Q||1,m=win.sort((a,b)=>a-b)[win.length>>1]; if(m<beat)beat=m; const lim=Math.max(21,beat*1.35); win=[];sum=0; if(tried){const u=tried;tried=null;if(m>.9*u.m&&m<36){beat=m;all(u.Q);bad=0;return}} bad=m>lim?bad+1:0; if(!bad)strike=0; if(bad<2)return; bad=0; if(Q>.55&&m<150){tried={Q,m};all(Math.max(.55,Q*(m>2*lim?.67:.82)))}else if(m>Math.max(45,lim))idling=[m] };
 // before giving up: draw nothing for a moment. If the frames are just as far apart then, it is the browser that holds them back, not this page
-let idling=null,trust=0,strike=0; const blame=(raw,now)=>{ idling.push(raw); if(idling.length<10)return; const m=idling[0],p=idling.slice(3).sort((a,b)=>a-b)[3]; idling=null; win=[];sum=0; if(p<m*.6){bad=1;if(++strike>1)quit('too slow');return} trust=now+4000; bad=strike=0; if(stage.Q&&stage.Q<1)all(1) };
+let idling=null,trust=0,strike=0; const blame=(raw,now)=>{ idling.push(raw); if(idling.length<10)return; const m=idling[0],p=idling.slice(3).sort((a,b)=>a-b)[3]; idling=null; win=[];sum=0; if(p<m*.6){bad=1;if(++strike>1)quit('too slow');return} trust=now+4000; beat=p; bad=strike=0; if(stage.Q&&stage.Q<1)all(1) };
 document.addEventListener('visibilitychange',()=>{win=[];last=sum=bad=0;idling=null});
 function tick(now){ run=0; if(stage.off||stage.hold)return; const V=S.filter(s=>s.on&&s.f); if(!V.length){last=acc=0;return} run=requestAnimationFrame(tick); const raw=last?now-last:16; last=now; if(idling){blame(raw,now);return} acc+=raw; if(acc<14.5)return; const dt=Math.min(.05,acc/1000); acc=0; if(document.querySelector('.pause[aria-pressed=true]')){if(!stage.calm){stage.calm=1;S.forEach(s=>s.f&&s.rest?.())}return} stage.calm=0;
   try{ for(const s of V)if(s.step(dt))s.draw() }catch(e){quit(e)} stage.free||now<trust||pace(raw) }
