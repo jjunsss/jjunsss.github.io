@@ -104,7 +104,9 @@ precision highp float; uniform sampler2D uTx; uniform vec2 uV; out vec4 o; void 
 const RING=4;
 export class Figures{
   constructor(canvas,o={}){
-    const gl=this.gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:!!o.keep}); if(!gl)throw Error('no webgl2');
+    // a computer without a working graphics card would draw this on its processor: far too slow, and on Windows one frame is enough for the browser to cut the connection. Then a still picture is better (self.SOFT: for tests)
+    const soft=self.SOFT||o.keep,gl=this.gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:!!o.keep,failIfMajorPerformanceCaveat:!soft}); if(!gl)throw Error('no webgl2 on a graphics card');
+    if(!soft){const x=/Firefox/.test(navigator.userAgent)?0:gl.getExtension('WEBGL_debug_renderer_info'),n=gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)+''; if(/basic render|swiftshader|llvmpipe|softpipe|software/i.test(n))throw Error('no graphics card: '+n)}
     this.c=canvas; this.figs=[]; this.N=0;
     // compile off the main thread where the browser can: read results only once the driver says it is done
     const par=gl.getExtension('KHR_parallel_shader_compile'),jobs=[];

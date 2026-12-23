@@ -1,6 +1,6 @@
 // The small figures that really move. They are drawn with the splats and the light of the first screen, one after the other on one hidden canvas, and copied to their place on the page.
 // Until they are ready, and wherever that is not possible, the still pictures stay.
-import {Figures,VERT_COMMON} from './figures.js?v=c7446732';
+import {Figures,VERT_COMMON} from './figures.js?v=686c2ce0';
 const pull=async f=>{const r=await fetch(new URL('cast/'+f+'.bin',import.meta.url));if(!r.ok)throw Error(f+' '+r.status);return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())};
 const got={},once=f=>got[f]??=pull(f);
 const PAR=[-1,0,1,2,3,3,5,6,7,3,9,10,11,1,13,14,1,16,17],cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -40,7 +40,7 @@ function bend(f,v,rig,at,Z){ const M=f.J,P=f.P||(f.P=new Float32Array(60)),R=f.R
     if(b===0)for(let i=0;i<3;i++)P[i]=v[57+i]/8000-at[i]; else if(b===2)for(let i=0;i<3;i++)P[6+i]=P[i]+v[60+i]/8000; else {const a=rig[p],dx=j[0]-a[0],dy=j[1]-a[1],dz=j[2]-a[2],q=p*9;for(let i=0;i<3;i++)P[b*3+i]=P[p*3+i]+R[q+i*3]*dx+R[q+i*3+1]*dy+R[q+i*3+2]*dz}
     for(let i=0;i<3;i++){M[o+i*4]=R[r+i*3];M[o+i*4+1]=R[r+i*3+1];M[o+i*4+2]=R[r+i*3+2];M[o+i*4+3]=P[b*3+i]-R[r+i*3]*j[0]-R[r+i*3+1]*j[1]-R[r+i*3+2]*j[2]} } }
 // ---- the page side: a canvas in the heading, and how big a metre is there
-const stage={F:null}, ready=()=>stage.p??=(async()=>{const c=document.createElement('canvas');c.width=c.height=64;const F=new Wall(c);c.addEventListener('webglcontextlost',e=>{e.preventDefault();quit('context lost')});await F.ready();stage.F=F;return F})();
+const VER=import.meta.url.split('v=')[1]||'0', stage={F:null}, ready=()=>stage.p??=(async()=>{const c=document.createElement('canvas');c.width=c.height=64;const F=new Wall(c);c.addEventListener('webglcontextlost',()=>{if(!document.hidden)try{localStorage['gl-live']=VER+' '+Date.now()}catch(e){}quit('context lost')});await F.ready();stage.F=F;return F})();
 const DPR=()=>Math.min(devicePixelRatio||1,2)*(stage.Q||1);
 class Scene{ constructor(head){this.head=head;this.fig=head.querySelector('.fig');this.t=0;this.on=false} metre(){return parseFloat(getComputedStyle(this.head).getPropertyValue('--m'))*parseFloat(getComputedStyle(this.head).fontSize)}
   open(c){if(stage.off)throw 0;const d=this.box=document.createElement('div');d.className=c;d.setAttribute('aria-hidden','true');this.v=d.appendChild(document.createElement('canvas'));this.x=this.v.getContext('2d');this.head.append(d)}      // a strip as wide as the window, with the canvas in it
@@ -134,5 +134,6 @@ document.addEventListener('visibilitychange',()=>{win=[];last=sum=bad=0});
 function tick(now){ run=0; if(stage.off||stage.hold)return; const V=S.filter(s=>s.on&&s.f); if(!V.length){last=acc=0;return} run=requestAnimationFrame(tick); const raw=last?now-last:16; last=now; acc+=raw; if(acc<14.5)return; const dt=Math.min(.05,acc/1000); acc=0; if(document.querySelector('.pause[aria-pressed=true]')){if(!stage.calm){stage.calm=1;S.forEach(s=>s.f&&s.rest?.())}return} stage.calm=0;
   try{ for(const s of V)if(s.step(dt))s.draw() }catch(e){quit(e)} stage.free||pace(raw) }
 const go=()=>{if(!run&&!stage.off)run=requestAnimationFrame(tick)};
-export function live(list){ const K={climb:Climb,sit:Read,lie:Nap,podium:Joy,counter:Hide,point:Talk,hang:Click,end:Pop},O=new IntersectionObserver(E=>{for(const e of E){const s=S.find(s=>s.head===e.target);if(s.on&&!e.isIntersecting&&s.f)s.rest?.();s.on=e.isIntersecting;if(s.on)go()}},{rootMargin:'260px 0px'}),A=new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting){A.unobserve(e.target);const s=S.find(s=>s.head===e.target);s.load().then(go).catch(e=>{s.f=null;s.hide();if(e)console.warn('one figure stays still,',e.message||e)})}},{rootMargin:'900px 0px'});
+export function live(list){ try{const[v,t]=(localStorage['gl-live']||'').split(' ');if(v===VER&&Date.now()-t<6048e5)return null}catch(e){}      // drawing these made this browser drop its graphics before
+  const K={climb:Climb,sit:Read,lie:Nap,podium:Joy,counter:Hide,point:Talk,hang:Click,end:Pop},O=new IntersectionObserver(E=>{for(const e of E){const s=S.find(s=>s.head===e.target);if(s.on&&!e.isIntersecting&&s.f)s.rest?.();s.on=e.isIntersecting;if(s.on)go()}},{rootMargin:'260px 0px'}),A=new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting){A.unobserve(e.target);const s=S.find(s=>s.head===e.target);s.load().then(go).catch(e=>{s.f=null;s.hide();if(e)console.warn('one figure stays still,',e.message||e)})}},{rootMargin:'900px 0px'});
   for(const h of list){const k=Object.keys(K).find(k=>h.classList.contains(k));if(!k)continue;S.push(new K[k](h));O.observe(h);A.observe(h)} addEventListener('resize',fit); document.fonts.ready.then(fit); return {S,stage,sample} }

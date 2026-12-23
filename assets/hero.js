@@ -1,5 +1,5 @@
-import {Figures} from './figures.js?v=c7446732';
-import {RIG} from './rig.js?v=c7446732';
+import {Figures} from './figures.js?v=686c2ce0';
+import {RIG} from './rig.js?v=686c2ce0';
 const U=new URLSearchParams(location.search),still=U.has('still'),V=k=>U.get(k)?.split(',').map(Number);
 const hero=document.querySelector('.hero'),c=hero.querySelector('canvas'),say=hero.querySelector('.say'),words=hero.querySelector('.words'),pauseB=hero.querySelector('.pause'),h1=hero.querySelector('h1'),foot=hero.querySelector('.foot'),layer=hero.querySelector('.boxes');
 // the works. Each one is acted out by the figures: name, what you see, venue, link
@@ -24,13 +24,16 @@ const CAST=[
 {const B=CAST[2].p,b=(f,b,t,y,s,m)=>B.push({f,c:3,b,t,r:[y*q,0,0],s,m});
  b('bird',12,hand('birder',12,[-.5,.16,.85],.10),150,.74); b('bird',8,hand('birder',8,[.7,.12,.7],.10),-120,.74); b('bird',5,[J.birder[6][0]-.03,J.birder[6][1]+.055,-.02],-35,.62); b('wing',0,[-.70,1.80,.12],70,.78,1); b('wing',0,[.62,1.60,.05],-62,.70,2);
  CAST[3].p.push({f:'camera',c:0,b:8,t:[(J.shooter[8][0]+J.shooter[12][0])/2+.012,1.585,.262],r:[0,0,0]});}
-const mq=matchMedia('(prefers-reduced-motion:reduce)'); let calm=mq.matches,paused=false;
+const mq=matchMedia('(prefers-reduced-motion:reduce)'); // who asked the system for less motion gets still scenes, until the play button is pressed
+const quiet=()=>mq.matches&&!self.moves; let calm=quiet(),slow=false,paused=false;
 if(!words.children.length)words.innerHTML=ROW.map(i=>`<button type="button" aria-pressed="false" data-i="${i}">${WORK[i][0]}</button>`).join(' '); const W=i=>words.querySelector(`[data-i="${i}"]`);
 // anything missing or broken (WebGL2, DecompressionStream, the network, the driver): a still picture takes the place of the figures
+// drawing once made the browser drop its graphics: do not do that to the same visitor again (for a week, or until there is a new version)
+const VER=import.meta.url.split('v=')[1]||'0',fell=k=>{try{const[v,t]=(localStorage['gl-'+k]||'').split(' ');return v===VER&&Date.now()-t<6048e5}catch(e){return false}},fall=k=>{try{localStorage['gl-'+k]=VER+' '+Date.now()}catch(e){}};
 let F,off=false; const flat=e=>{ if(off)return; off=true; hero.classList.add('flat'); const i=hero.querySelector('.poster'); i.src=i.dataset.src; if(e)console.warn('figures: still picture shown,',e.message||e) };
 const NIGHT=document.documentElement.classList.contains('night');       // a dark room: the figures are lit from above and stand in a pool of light
 function build(){ F=window.F=new Figures(c,{keep:still}); Object.assign(F.opt,NIGHT?{gscale:.5,key:.86,fill:.30,amb:[.05,.07],tone:[[.10,.105,.13],[.56,.575,.62],[.97,.975,.99]],ink:[[0,.015,.17],[.05,.18,.93],[.52,.64,1]],pool:[.105,.11,.13,1]}:{gscale:.5,key:.76,fill:.39,amb:[.08,.10],tone:[[.29,.31,.37],[.755,.77,.80],[1,.997,.988]],ink:[[0,.02,.24],[.025,.155,.77],[.40,.54,1]]}); F.S[0]=0 }
-try{ if(!('DecompressionStream'in self))throw Error('no DecompressionStream'); if(navigator.connection?.saveData)throw Error('data saver is on'); build() }catch(e){ flat(e); throw e } const fig={};
+try{ if(!('DecompressionStream'in self))throw Error('no DecompressionStream'); if(navigator.connection?.saveData)throw Error('data saver is on'); if(!still&&fell('hero'))throw Error('this browser lost its graphics here before'); build() }catch(e){ flat(e); throw e } const fig={};
 const PH=matchMedia('(max-width:559px),(max-width:699px) and (orientation:portrait)'); // the same rule as in the page's styles
 let vis=true,dirty=true,w=0,h=0,D=1,Q=1,ppm=200,t=0,cur=0,since=0,nx=0,next=9e9,hold=0,px=null,py=0,pan=0,ready=false;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},ease=x=>x<.5?4*x*x*x:1-Math.pow(2-2*x,3)/2;
@@ -69,7 +72,7 @@ function still1(){since=9;pan=F.eye[0]=F.tgt[0]=view(cur||want||1);sun(0,.67);F.
 // the opening is over: every work has arrived
 function open(){born=1e3;F.B.fill(0);F.B[7]=1;F.G.fill(1);for(const x of words.querySelectorAll('button')){x.classList.add('in');x.classList.remove('new')}}
 // this machine cannot keep up: from here on nothing moves by itself
-function rest(){calm=true;hero.classList.add('slow');open();for(const f of F.figs)f.grow=1;ask(cur||want||1,1)}
+function rest(){calm=slow=true;hero.classList.add('slow');open();for(const f of F.figs)f.grow=1;ask(cur||want||1,1)}
 // ---- skeleton: rotation vectors per joint -> one matrix per bone, relative to the baked pose
 function fk(f){ const R=f.q,P=f.rig,M=f.J; for(let b=0;b<P.length;b++){ const x=R[b*3],y=R[b*3+1],z=R[b*3+2],a=Math.hypot(x,y,z),o=b*12,s=a<1e-6?1:Math.sin(a)/a,k=a<1e-6?.5:(1-Math.cos(a))/(a*a),cs=Math.cos(a);
     const L=[cs+k*x*x,k*x*y-s*z,k*x*z+s*y, k*x*y+s*z,cs+k*y*y,k*y*z-s*x, k*x*z-s*y,k*y*z+s*x,cs+k*z*z],j=P[b],T=[j[0]-L[0]*j[0]-L[1]*j[1]-L[2]*j[2],j[1]-L[3]*j[0]-L[4]*j[1]-L[5]*j[2],j[2]-L[6]*j[0]-L[7]*j[1]-L[8]*j[2]],p=f.par[b]*12;
@@ -138,10 +141,11 @@ let turnAt=0,aim=0; function step(dt){ t+=dt; since+=dt; let busy=learn(dt);
   // two figures per frame get their depth order refreshed
   for(let i=0;i<2&&F.figs.length;i++){const f=F.figs[turnAt++%F.figs.length];if(f.rig)F.settle(f)}
   return true; }
-addEventListener('resize',size); mq.addEventListener('change',()=>{calm=mq.matches;dirty=true});
+addEventListener('resize',size); mq.addEventListener('change',()=>{calm=slow||quiet();knob();dirty=true});
 const choose=i=>{if(paused)pauseB.click();hold=t+14;open();ask(i,0,false)};
 words.addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.i)});
-pauseB.addEventListener('click',()=>{paused=!paused;pauseB.setAttribute('aria-pressed',paused);pauseB.setAttribute('aria-label',paused?'Play motion':'Pause motion')});
+const knob=()=>{const p=paused||calm;pauseB.setAttribute('aria-pressed',p);pauseB.setAttribute('aria-label',p?'Play motion':'Pause motion')}; knob();
+pauseB.addEventListener('click',()=>{ const go=calm; if(go)calm=false;else paused=!paused; if(mq.matches){self.moves=!paused;try{localStorage.motion=paused?'off':'on'}catch(e){}} knob(); if(go){ask(cur||1,1);dispatchEvent(new Event('motion'))} });
 const look=e=>{const b=hero.getBoundingClientRect();px=(e.clientX-b.left)/w*2-1;py=(e.clientY-b.top)/h}; hero.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')look(e)}); hero.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')px=null});
 // phones: everybody looks at the finger, and a stroke sideways goes to the next or the previous work
 let fid=null,fx0=0,fy0=0,ft=0,drag=false,tug=0,rel=0;
@@ -161,8 +165,9 @@ if(still){ await document.fonts.load('560 100px Archivo','Junsu Kim'); size(); a
 else { document.fonts.ready.then(size); (async()=>{for(let i=0;i<CAST.length;i+=3)await Promise.all(CAST.slice(i,i+3).map((a,j)=>load(a,(i+j)*.05)))})().catch(e=>{if(!ready)flat(e);else console.warn('figures:',e.message)});
   if(calm){for(const x of words.querySelectorAll('button'))x.classList.add('in');(async()=>{while(!off&&(!ready||count<CAST.length))await new Promise(r=>setTimeout(r,60));if(!off)ask(1,1)})()}
   // the browser may drop the graphics context (long sleep, driver reset): wait for it, then put everybody back
-  let lost=false; c.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});
-  c.addEventListener('webglcontextrestored',async()=>{ try{ build(); count=0; for(const k in fig)delete fig[k]; size(); await Promise.all(CAST.map(a=>load(a,0))); for(const f of F.figs)f.grow=1; open(); lost=false; ask(cur||1,1); dirty=true }catch(e){flat(e)} });
+  // but only once, and not for long: if it does not come back, or goes again soon after, the still picture takes over
+  let lost=false,wait=0,last1=-1e9; c.addEventListener('webglcontextlost',e=>{ if(off)return; const n=performance.now(),again=n-last1<6e4||n-(window.tP||n)<4e3; last1=n; lost=true; if(vis&&!document.hidden&&n-(window.tP||n)<2e4)fall('hero'); if(again)return flat('context lost'); e.preventDefault(); wait=setTimeout(()=>flat('context lost'),document.hidden?2e4:2500) });
+  c.addEventListener('webglcontextrestored',async()=>{ if(off)return; clearTimeout(wait); try{ build(); count=0; for(const k in fig)delete fig[k]; size(); await Promise.all(CAST.map(a=>load(a,0))); for(const f of F.figs)f.grow=1; open(); lost=false; ask(cur||1,1); dirty=true }catch(e){flat(e)} });
   // once, when the teacher is on screen: did the driver really draw it?
   let seenIt=0; const check=()=>{ seenIt=1; const f=fig.teacher,b=f&&boxOf(f); if(!b)return; const x=Math.round((b[0]+b[2])/2*D)-16,y=Math.round((h-(b[1]*.45+b[3]*.55))*D)-16; if(x<0||y<0||x+32>c.width||y+32>c.height)return; const p=new Uint8Array(4096); F.gl.readPixels(x,y,32,32,F.gl.RGBA,F.gl.UNSIGNED_BYTE,p); let k=0; for(let i=3;i<4096;i+=4)k+=p[i]>100; window.drawn=k/1024; if(k<100)flat('nothing was drawn') };
   let last=0,acc=0,seen=0,more=0; for(const x of['pointermove','pointerdown','keydown','scroll','touchstart'])addEventListener(x,()=>{seen=t},{passive:true}); new IntersectionObserver(e=>{vis=e[0].intersectionRatio>.08},{threshold:[0,.08,.1]}).observe(hero); window.stat={f:0,ms:0}; const LT=[];if(location.hash==='#fps'){try{new PerformanceObserver(l=>{for(const e of l.getEntries())LT.push(e.duration)}).observe({type:'longtask',buffered:true})}catch(e){}const o=document.body.appendChild(document.createElement('output'));o.style.cssText='position:fixed;z-index:9;left:50%;top:8px;background:#fff;color:#000;font:14px monospace;padding:4px 8px';let R=[],p=performance.now();(function q(n){R.push(n-p);p=n;if(R.length>=240){const s=[...R].sort((a,b)=>a-b);const fcp=performance.getEntriesByName('first-contentful-paint')[0]; o.textContent=`${F.N} splats, text ${fcp?fcp.startTime.toFixed(0):'?'}ms, people ${(window.tP||0).toFixed(0)}ms, all ${(window.tA||0).toFixed(0)}ms, long ${LT.map(x=>x.toFixed(0)).join('/')||'0'}ms | display ${(1000*R.length/R.reduce((a,b)=>a+b)).toFixed(0)}/s, p99 ${s[237].toFixed(1)}ms, max ${s[239].toFixed(1)}ms, js ${(stat.ms/stat.f).toFixed(2)}ms, ${c.width}x${c.height}, Q ${Q.toFixed(2)}`;R=[]}requestAnimationFrame(q)})(p)}

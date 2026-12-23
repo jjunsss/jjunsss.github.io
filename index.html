@@ -26,6 +26,8 @@
 // Samsung Internet (and a few other browsers) repaint light pages by force while the phone is in dark mode: there the page brings its own night look
 {const d=document.documentElement,p=d.appendChild(document.createElement('i'));p.style.cssText='display:none;background-color:canvas;color-scheme:light';const forced=getComputedStyle(p).backgroundColor!=='rgb(255, 255, 255)';p.remove();
 if(forced||/SamsungBrowser/.test(navigator.userAgent)&&matchMedia('(prefers-color-scheme:dark)').matches){d.classList.add('night');document.querySelector('[name=theme-color]').content='#1c1d21'}}
+// less motion, if the system asks for it: everything stands still until the play button on the first screen is pressed, and that is remembered
+try{self.moves=localStorage.motion==='on'}catch(e){} const quiet=()=>matchMedia('(prefers-reduced-motion:reduce)').matches&&!self.moves;
 </script>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -33,8 +35,8 @@ if(forced||/SamsungBrowser/.test(navigator.userAgent)&&matchMedia('(prefers-colo
 <link rel="manifest" href="/site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Junsu Kim">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="assets/figures.js?v=c7446732">
-<link rel="modulepreload" href="assets/rig.js?v=c7446732">
+<link rel="modulepreload" href="assets/figures.js?v=686c2ce0">
+<link rel="modulepreload" href="assets/rig.js?v=686c2ce0">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -103,7 +105,7 @@ a,button{-webkit-tap-highlight-color:transparent}a{color:inherit;text-underline-
 .words button{all:unset;cursor:pointer;font-size:clamp(20px,12px + .56vw,24px);font-weight:500;letter-spacing:-.015em;line-height:1.5;color:var(--off);transition:color .35s}
 .words button{opacity:0;transition:color .35s,opacity .3s}.words button.in{opacity:1}.words button.new{color:var(--blue)}.words button:hover{color:var(--ink)}.words button[aria-pressed=true]{color:var(--blue)}.words button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .row{display:flex;justify-content:flex-end;align-items:center;gap:6px}.pause{all:unset;flex:none;width:32px;height:32px;display:grid;place-items:center;cursor:pointer;border-radius:50%}.pause:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.pause:focus-visible{outline:2px solid var(--blue)}.pause .off,.pause[aria-pressed=true] .on{display:none}.pause[aria-pressed=true] .off{display:block}.pause path{fill:currentColor}
-.flat canvas,.flat .ask{display:none}.flat .poster{display:block}.poster{display:none;position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.flat canvas,.flat .ask,.slow .pause{display:none}.flat .poster{display:block}.poster{display:none;position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
 @media(max-width:559px),(max-width:699px) and (orientation:portrait){
 .poster{inset:auto 0 112px;height:calc(100% - 112px);object-position:8% 100%}
 .hero{min-height:500px;container:hero/size}
@@ -683,10 +685,10 @@ addEventListener('scroll',()=>{r||=requestAnimationFrame(draw)},{passive:true});
 // the section figures are small: fetch them once the first screen is done, so they are there before you scroll
 if(innerWidth>699)addEventListener('load',()=>setTimeout(()=>$$('.fig img').forEach(i=>{i.loading='eager'}),2500));
 // they really move. Each is drawn live as soon as it comes near, if the first screen could be drawn too and has everything it needs. Until then, and with reduced motion, the still picture stays
-{const Q=$$('.sh'),H=$('.hero'),go=n=>{if(H.matches('.flat,.slow')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(!H.matches('.all')&&n<24&&scrollY<innerHeight/2)return setTimeout(go,250,n+1);import('./assets/live.js?v=c7446732').then(m=>{window.live=m.live(Q)}).catch(()=>{})},O=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting)){O.disconnect();go(0)}},{rootMargin:'1200px 0px'});Q.forEach(h=>O.observe(h))}
+{const Q=$$('.sh'),H=$('.hero'),go=n=>{if(window.live||H.matches('.flat,.slow')||quiet())return;if(!H.matches('.all')&&n<24&&scrollY<innerHeight/2)return setTimeout(go,250,n+1);import('./assets/live.js?v=686c2ce0').then(m=>{window.live=m.live(Q)}).catch(()=>{})},O=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting)){O.disconnect();go(0)}},{rootMargin:'1200px 0px'});Q.forEach(h=>O.observe(h));addEventListener('motion',()=>go(0))}
 // the year in the middle of the screen has the blue, and hands it on as you read
 const N=new IntersectionObserver(E=>{for(const e of E)e.target.classList.toggle('now',e.isIntersecting)},{rootMargin:'-42% 0px -57%'});$$('.y').forEach(y=>N.observe(y));
-const V=new IntersectionObserver(E=>{for(const e of E){const v=e.target;if(e.isIntersecting&&!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{});else v.pause()}},{rootMargin:'100px'});$$('video').forEach(v=>V.observe(v));}
+const V=new IntersectionObserver(E=>{for(const e of E){const v=e.target;if(e.isIntersecting&&!quiet())v.play().catch(()=>{});else v.pause()}},{rootMargin:'100px'});$$('video').forEach(v=>V.observe(v));addEventListener('motion',()=>$$('video').forEach(v=>{V.unobserve(v);V.observe(v)}))}
 </script>
-<script type="module" src="assets/hero.js?v=c7446732"></script>
+<script type="module" src="assets/hero.js?v=686c2ce0"></script>
 </body></html>
