@@ -35,8 +35,8 @@ try{self.moves=localStorage.motion==='on'}catch(e){} const quiet=()=>matchMedia(
 <link rel="manifest" href="/site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Junsu Kim">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="assets/figures.js?v=f7abdf2d">
-<link rel="modulepreload" href="assets/rig.js?v=f7abdf2d">
+<link rel="modulepreload" href="assets/figures.js?v=449c7f42">
+<link rel="modulepreload" href="assets/rig.js?v=449c7f42">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -174,7 +174,7 @@ li img{width:100%;height:auto;margin-top:4px}#press li img{aspect-ratio:4/3;obje
 .im{display:block}.im>*{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}
 .pj h3{margin-top:calc(20*var(--u));font-size:calc(28*var(--u));letter-spacing:-.03em}.pj p{margin:.4em 0 0;font-size:calc(17*var(--u));line-height:1.5;max-width:33em;color:var(--mute)}.pj .ve{margin-top:6px;color:var(--ink)}
 .sub{margin:calc(84*var(--u)) 0 calc(40*var(--u));font-size:calc(34*var(--u))}
-.ga{display:flex;flex-wrap:wrap;align-items:flex-start;gap:calc(34*var(--u)) calc(20*var(--u))}.ga button{all:unset;cursor:zoom-in;flex:var(--r) 1 var(--d)}.ga button:focus-visible{outline:2px solid var(--blue);outline-offset:4px}.ga img{display:block;width:100%;height:auto;aspect-ratio:var(--r);object-fit:cover}.ga span{display:block;margin-top:.6em;font-size:calc(16*var(--u));line-height:1.35;color:var(--mute)}
+.ga{display:flex;flex-wrap:wrap;align-items:flex-start;gap:calc(34*var(--u)) calc(20*var(--u))}.ga button{all:unset;cursor:zoom-in;flex:var(--r) 1 var(--d)}.ga button:focus-visible{outline:2px solid var(--blue);outline-offset:4px}.ga img{pointer-events:none;display:block;width:100%;height:auto;aspect-ratio:var(--r);object-fit:cover}.ga span{display:block;margin-top:.6em;font-size:calc(16*var(--u));line-height:1.35;color:var(--mute)}
 /* end */
 footer{padding-bottom:calc(48px + var(--sb))}.end{margin-bottom:0}.mail{margin:0 0 .42em -.02em;font-size:calc(50*var(--u));font-weight:540;font-stretch:112%;letter-spacing:-.045em;line-height:1;text-decoration:none}.mail:hover{color:var(--blue)}
 .fin{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 40px;padding-top:calc(26*var(--u));font-size:calc(17*var(--u))}.fin div{display:flex;flex-wrap:wrap;gap:6px 24px}.fin p{margin:0;color:var(--mute)}.cr{margin:20px 0 0;max-width:64ch;font-size:calc(14.5*var(--u));line-height:1.55;color:var(--mute)}
@@ -705,7 +705,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-full]');if
 // the next photo: a stroke sideways, or the arrow keys
 D.addEventListener('touchstart',e=>{const t=e.touches;sx=t.length===1?t[0].clientX:NaN;sy=t[0].clientY},{passive:true});D.addEventListener('touchend',e=>{const t=e.changedTouches[0],x=t.clientX-sx;if(Math.abs(x)>50&&Math.abs(x)>1.5*Math.abs(t.clientY-sy)&&!(visualViewport?.scale>1.05))step(x<0?1:-1)});D.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 // the bar names the section in view
-const L=$$('.bar nav a'),S=L.map(a=>$(a.hash));let cur;const mark=()=>{const y=innerHeight*.35;let k=-1;S.forEach((s,i)=>{if(s.getBoundingClientRect().top<y)k=i});if(k===cur)return;cur=k;L.forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));if(k>=0){const a=L[k],b=a.parentElement;if(b.scrollWidth>b.clientWidth)b.scrollTo({left:a.offsetLeft-b.clientWidth/2+a.offsetWidth/2})}};let q;addEventListener('scroll',()=>{q||=requestAnimationFrame(()=>{q=0;mark()})},{passive:true});mark();
+const L=$$('.bar nav a'),S=L.map(a=>$(a.hash));let cur,pin=-1,still=1,wait;
+// what was clicked in the menu stays marked until the reader scrolls on. Near the end of the page the reading line moves down, or the last section could never be reached
+const rest=()=>{clearTimeout(wait);wait=setTimeout(()=>still=1,250)};L.forEach((a,i)=>a.addEventListener('click',()=>{pin=i;still=0;rest();mark()}));
+const mark=()=>{const h=innerHeight,left=document.documentElement.scrollHeight-h-scrollY,y0=Math.min(h*.35,340),y=y0+(h*.9-y0)*Math.max(0,1-left/(h*.5));let k=-1;S.forEach((s,i)=>{if(s.getBoundingClientRect().top<y)k=i});if(pin>=0)k=pin;if(k===cur)return;cur=k;L.forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));if(k>=0){const a=L[k],b=a.parentElement;if(b.scrollWidth>b.clientWidth)b.scrollTo({left:a.offsetLeft-b.clientWidth/2+a.offsetWidth/2})}};let q;addEventListener('scroll',()=>{if(pin>=0){if(still)pin=-1;else rest()}q||=requestAnimationFrame(()=>{q=0;mark()})},{passive:true});mark();
 // the name: when the first screen leaves, it gets smaller and moves from the wall into the header
 {const H=$('.hero'),N=$('h1',H),B=$('.bar'),M=$('.me',B),phone=matchMedia('(max-width:759px)'),calm=matchMedia('(prefers-reduced-motion:reduce)'),SWAP=.55;let g=null,r=0;
 const spot=e=>{const i=document.createElement('i');i.style.cssText='display:inline-block;width:0;height:0';e.prepend(i);const b=i.getBoundingClientRect();i.remove();return b},ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -718,10 +721,10 @@ addEventListener('scroll',()=>{r||=requestAnimationFrame(draw)},{passive:true});
 // the section figures are small: fetch them once the first screen is done, so they are there before you scroll
 if(innerWidth>699)addEventListener('load',()=>setTimeout(()=>$$('.fig img').forEach(i=>{i.loading='eager'}),2500));
 // they really move. Each is drawn live as soon as it comes near, if the first screen could be drawn too and has everything it needs. Until then, and with reduced motion, the still picture stays
-{const Q=$$('.sh'),H=$('.hero'),go=n=>{if(window.live||H.matches('.flat,.slow')||quiet())return;if(!H.matches('.all')&&n<24&&scrollY<innerHeight/2)return setTimeout(go,250,n+1);import('./assets/live.js?v=f7abdf2d').then(m=>{window.live=m.live(Q)}).catch(()=>{})},O=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting)){O.disconnect();go(0)}},{rootMargin:'1200px 0px'});Q.forEach(h=>O.observe(h));addEventListener('motion',()=>go(0))}
+{const Q=$$('.sh'),H=$('.hero'),go=n=>{if(window.live||H.matches('.flat,.slow')||quiet())return;if(!H.matches('.all')&&n<24&&scrollY<innerHeight/2)return setTimeout(go,250,n+1);import('./assets/live.js?v=449c7f42').then(m=>{window.live=m.live(Q)}).catch(()=>{})},O=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting)){O.disconnect();go(0)}},{rootMargin:'1200px 0px'});Q.forEach(h=>O.observe(h));addEventListener('motion',()=>go(0))}
 // the year in the middle of the screen has the blue, and hands it on as you read
 const N=new IntersectionObserver(E=>{for(const e of E)e.target.classList.toggle('now',e.isIntersecting)},{rootMargin:'-42% 0px -57%'});$$('.y').forEach(y=>N.observe(y));
 const V=new IntersectionObserver(E=>{for(const e of E){const v=e.target;if(e.isIntersecting&&!quiet())v.play().catch(()=>{});else v.pause()}},{rootMargin:'100px'});$$('video').forEach(v=>V.observe(v));addEventListener('motion',()=>$$('video').forEach(v=>{V.unobserve(v);V.observe(v)}))}
 </script>
-<script type="module" src="assets/hero.js?v=f7abdf2d"></script>
+<script type="module" src="assets/hero.js?v=449c7f42"></script>
 </body></html>
