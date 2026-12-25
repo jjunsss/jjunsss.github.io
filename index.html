@@ -35,8 +35,8 @@ try{self.moves=localStorage.motion==='on'}catch(e){} const quiet=()=>matchMedia(
 <link rel="manifest" href="/site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Junsu Kim">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="assets/figures.js?v=6a359da0">
-<link rel="modulepreload" href="assets/rig.js?v=6a359da0">
+<link rel="modulepreload" href="assets/figures.js?v=f7abdf2d">
+<link rel="modulepreload" href="assets/rig.js?v=f7abdf2d">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -149,7 +149,7 @@ h2{margin:0 0 .24em -.03em;font-size:1em;font-weight:540;font-stretch:112%;lette
 /* the climber is drawn live: he walks the whole width of the window, behind the letters */
 .way{position:absolute;left:calc(-1*var(--hl));right:calc(-1*var(--hr));bottom:calc(-.07*var(--m));height:calc(2.62*var(--m));overflow:hidden;pointer-events:none}.way canvas{position:absolute;left:0;bottom:0}.fig.live{visibility:hidden}.fall{bottom:calc(-2.7*var(--m));height:calc(4.5*var(--m))}#publications .pick,#publications .y{position:relative;z-index:1}.climb h2{position:relative;z-index:1}
 .podium:has(.live) i:nth-child(3),.podium:has(.live) i:nth-child(4){border-top-color:transparent}
-.hop{display:inline-block;transform-origin:50% 82%;white-space:pre}.end .mail,.hang{position:relative;z-index:1}
+.ball{position:absolute;z-index:2;white-space:pre;visibility:hidden;transform-origin:50% 60%}.hop{display:inline-block;transform-origin:50% 82%;white-space:pre}.end .mail,.hang{position:relative;z-index:1}
 /* the letters he adds in his sleep, and the mark where he writes */
 .lie h2{position:relative}.ex{position:absolute;left:100%;bottom:0;white-space:pre}.ex i{display:inline-block;width:.055em;height:.78em;margin-left:.07em;background:var(--blue);vertical-align:-.06em}
 .climb i{transition:left .9s,right .9s,width .9s}.climb:has(.live) i:first-child{left:calc(-1*var(--hl));width:calc(var(--s) + var(--hl))}.climb:has(.live) i:nth-child(4){right:calc(-1*var(--hr))}
@@ -718,10 +718,10 @@ addEventListener('scroll',()=>{r||=requestAnimationFrame(draw)},{passive:true});
 // the section figures are small: fetch them once the first screen is done, so they are there before you scroll
 if(innerWidth>699)addEventListener('load',()=>setTimeout(()=>$$('.fig img').forEach(i=>{i.loading='eager'}),2500));
 // they really move. Each is drawn live as soon as it comes near, if the first screen could be drawn too and has everything it needs. Until then, and with reduced motion, the still picture stays
-{const Q=$$('.sh'),H=$('.hero'),go=n=>{if(window.live||H.matches('.flat,.slow')||quiet())return;if(!H.matches('.all')&&n<24&&scrollY<innerHeight/2)return setTimeout(go,250,n+1);import('./assets/live.js?v=6a359da0').then(m=>{window.live=m.live(Q)}).catch(()=>{})},O=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting)){O.disconnect();go(0)}},{rootMargin:'1200px 0px'});Q.forEach(h=>O.observe(h));addEventListener('motion',()=>go(0))}
+{const Q=$$('.sh'),H=$('.hero'),go=n=>{if(window.live||H.matches('.flat,.slow')||quiet())return;if(!H.matches('.all')&&n<24&&scrollY<innerHeight/2)return setTimeout(go,250,n+1);import('./assets/live.js?v=f7abdf2d').then(m=>{window.live=m.live(Q)}).catch(()=>{})},O=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting)){O.disconnect();go(0)}},{rootMargin:'1200px 0px'});Q.forEach(h=>O.observe(h));addEventListener('motion',()=>go(0))}
 // the year in the middle of the screen has the blue, and hands it on as you read
 const N=new IntersectionObserver(E=>{for(const e of E)e.target.classList.toggle('now',e.isIntersecting)},{rootMargin:'-42% 0px -57%'});$$('.y').forEach(y=>N.observe(y));
 const V=new IntersectionObserver(E=>{for(const e of E){const v=e.target;if(e.isIntersecting&&!quiet())v.play().catch(()=>{});else v.pause()}},{rootMargin:'100px'});$$('video').forEach(v=>V.observe(v));addEventListener('motion',()=>$$('video').forEach(v=>{V.unobserve(v);V.observe(v)}))}
 </script>
-<script type="module" src="assets/hero.js?v=6a359da0"></script>
+<script type="module" src="assets/hero.js?v=f7abdf2d"></script>
 </body></html>

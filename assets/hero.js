@@ -1,5 +1,5 @@
-import {Figures} from './figures.js?v=6a359da0';
-import {RIG} from './rig.js?v=6a359da0';
+import {Figures} from './figures.js?v=f7abdf2d';
+import {RIG} from './rig.js?v=f7abdf2d';
 const U=new URLSearchParams(location.search),still=U.has('still'),V=k=>U.get(k)?.split(',').map(Number);
 const hero=document.querySelector('.hero'),c=hero.querySelector('canvas'),say=hero.querySelector('.say'),words=hero.querySelector('.words'),pauseB=hero.querySelector('.pause'),h1=hero.querySelector('h1'),foot=hero.querySelector('.foot'),layer=hero.querySelector('.boxes');
 // the works, each one acted out by the figures. Their names and titles are in the page. 1 STAND, 2 HumanSkill-4D, 3 Diffusion-FSCIL, 4 SDDGR, 5 Where Is the Bee?, 6 VLM-PL, 7 Can Synthetic Images, 8 B-RIGHT, 10 Class-Wise Buffer
