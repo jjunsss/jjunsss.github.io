@@ -165,7 +165,7 @@ ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:repe
 h4{margin:0;font-weight:530;font-stretch:103%;font-size:calc(22*var(--u));line-height:1.3;letter-spacing:-.018em;text-wrap:pretty}h4[lang=ko]{letter-spacing:-.025em;word-break:keep-all}h4 a,.pj h3 a{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .4s,color .35s}h4 a:hover,.pj h3 a:hover{background-size:100% 1px}
 .au{margin:.5em 0 0;color:var(--mute);font-size:calc(17*var(--u))}.au b{color:var(--ink);font-weight:540}.ve{margin:.3em 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:.2em .85em;font-size:calc(17*var(--u))}
 /* what was won wears the same blue label as the detections in the first screen */
-.ve b{padding:.08em .5em;background:var(--box);color:#fff;font-size:.88em;font-weight:540;line-height:1.5}
+.lk{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:inherit}.ve b{padding:.08em .5em;background:var(--box);color:#fff;font-size:.88em;font-weight:540;line-height:1.5}
 .su{margin:.7em 0 0;max-width:62ch;font-size:calc(17*var(--u));color:var(--mute)}.ph1{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}.ph1:hover{text-decoration-color:currentColor}.ph1:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 .also{margin:.7em 0 0;font-size:calc(16*var(--u));line-height:1.8;color:var(--mute);word-break:keep-all}.also span{color:var(--ink)}
 li img{width:100%;height:auto;margin-top:4px}#press li img{aspect-ratio:4/3;object-fit:cover;object-position:50% 40%}
@@ -183,7 +183,7 @@ footer{padding-bottom:calc(48px + var(--sb))}.end{margin-bottom:0}.mail{margin:0
 @media(min-width:760px) and (min-height:500px),(min-width:1000px){
 main,footer{--yc:108px;font-size:16px;line-height:1.45}html{scroll-padding-top:72px}
 #about{grid-template-columns:var(--yc) minmax(0,1fr);gap:0;padding-top:104px}#about>img{grid-column:1/-1;grid-row:1;width:232px;height:290px;aspect-ratio:auto}#about>div{grid-column:1/-1;grid-row:1;display:block;margin-left:272px}
-.lede{margin-top:-.12em;max-width:33em;font-size:30px;line-height:1.18}.bio{columns:2;column-gap:40px;margin-top:22px;max-width:1180px;font-size:16px;line-height:1.55}.bio p{break-inside:avoid}.bio p+p{margin-top:0}
+.lede{margin-top:-.12em;max-width:33em;font-size:30px;line-height:1.18}.bio{margin-top:22px;max-width:760px;font-size:16px;line-height:1.55}.bio p+p{margin-top:.7em}
 .sh{--m:1.95em;margin-top:64px;margin-bottom:14px;font-size:38px}h2{margin-bottom:.28em}.podium{--m:1.62em;--at:calc(100% - 1.25*var(--m))}.point,.climb{--m:1.85em}.hang{--m:1.75em}
 #gallery .sh{margin-bottom:calc(.99*var(--m))}
 .cite{left:max(calc(25% + var(--g)/4),276px);bottom:.62em;font-size:16px}.cite b{font-size:1.75em}
@@ -193,7 +193,7 @@ main,footer{--yc:108px;font-size:16px;line-height:1.45}html{scroll-padding-top:7
 h4{font-size:17px;line-height:1.35}.au,.ve,.su,.de,.also{font-size:15px;line-height:1.4}
 /* a paper: picture, title over names, and on the right where it appeared */
 li{grid-template-columns:112px minmax(0,1fr) 270px;gap:0 22px;padding:7px 0}li>div{display:contents}li>img{grid-column:1;grid-row:1/span 2;width:112px;height:56px;margin:0;object-fit:cover;background:#fff}
-h4{grid-column:2;grid-row:1;align-self:end}.au{grid-column:2;grid-row:2;margin:3px 0 0}li>div>.ve{grid-column:3;grid-row:1/span 2;align-self:center;margin:0}.ve span{order:-1}.su{grid-column:2/-1;grid-row:3;margin:6px 0 4px;max-width:92ch}
+h4{grid-column:2;grid-row:1;align-self:end}.au{grid-column:2;grid-row:2;margin:3px 0 0}li>div>.ve{grid-column:3;grid-row:1/span 2;align-self:center;margin:0}.ve span:not(.lk){order:-2}.ve b{order:-1}.su{grid-column:2/-1;grid-row:3;margin:6px 0 4px;max-width:92ch}
 #publications .nt{padding:4px 0}
 /* a post, a prize, a talk: one line */
 .r li{grid-template-columns:270px minmax(0,1fr);padding:5px 0}.r h4{grid-column:1;align-self:start}.de{grid-column:2;display:flex;flex-wrap:wrap;gap:0 18px;padding-top:2px}.de p,.de .ro{margin:0;padding:0}
@@ -206,7 +206,7 @@ h4{grid-column:2;grid-row:1;align-self:end}.au{grid-column:2;grid-row:2;margin:3
 @media(min-width:1500px){li{grid-template-columns:112px minmax(0,1fr) 340px}}
 @media(min-width:1200px) and (max-width:1499px){#publications h4{font-size:16px}#publications .au,#publications .ve{font-size:14.5px}#publications li{padding:5px 0}}
 @media(min-width:1300px){.ga{flex-wrap:nowrap}.ga button{flex:var(--r) 1 0}}
-@media(min-width:760px) and (max-width:1199px) and (min-height:500px),(min-width:1000px) and (max-width:1199px){main,footer{--yc:98px}.y h3{font-size:19px}.two{grid-template-columns:minmax(0,1fr)}.two>div:last-child{margin-top:18px}li{grid-template-columns:104px minmax(0,1fr) 200px;gap:0 18px}li>img{width:104px;height:52px}h4{font-size:16px}.r li,.two .r li{grid-template-columns:230px minmax(0,1fr)}.bio{columns:1}.bio p+p{margin-top:.7em}}
+@media(min-width:760px) and (max-width:1199px) and (min-height:500px),(min-width:1000px) and (max-width:1199px){main,footer{--yc:98px}.y h3{font-size:19px}.two{grid-template-columns:minmax(0,1fr)}.two>div:last-child{margin-top:18px}li{grid-template-columns:104px minmax(0,1fr) 200px;gap:0 18px}li>img{width:104px;height:52px}h4{font-size:16px}.r li,.two .r li{grid-template-columns:230px minmax(0,1fr)}}
 @media(min-width:760px) and (max-width:959px) and (min-height:500px){main,footer{--yc:86px}.y h3{font-size:17px}.sit{--at:calc(100% - .75*var(--m))}li{grid-template-columns:104px minmax(0,1fr)}li>div>.ve{grid-column:2;grid-row:3;margin-top:3px}.su{grid-row:4}#about>img{width:188px;height:235px}#about>div{margin-left:220px}.lede{font-size:26px}.bio{font-size:15.5px}.r li,.two .r li{grid-template-columns:200px minmax(0,1fr)}.pj{gap:0 16px}.pj h3{font-size:17px}.pj p,.pj .ve{font-size:14px}}
 @media(min-width:1400px){.bar{--slot:calc((100vw - var(--hl) - var(--hr))*.25 + var(--g)/4)}}
 @media(min-width:700px) and (max-width:1199px),(min-width:560px) and (max-width:1199px) and (orientation:landscape){.foot{grid-template-columns:minmax(0,21em) minmax(0,1fr)}.bar .ln{opacity:calc(1 - 2*var(--p))}.bar.in .ln{visibility:hidden;position:absolute}}
@@ -287,7 +287,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
   <li id="paper-stand" data-t="cl fm"><div>
     <h4><a href="https://arxiv.org/abs/2611.33749" target="_blank" rel="noopener">Teaching Students to Stand on Their Own: Distilling Vision Foundation Models for Fine-Grained Few-Shot Class-Incremental Learning</a></h4>
     <p class="au"><b>J. Kim</b>, S. Baek</p>
-    <p class="ve"><span>ArXiv 2026</span><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
+    <p class="ve"><span>ArXiv 2026</span><span class="lk"><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></span></p>
     <p class="su" hidden>Distills a vision foundation model into a small ResNet-12 student for fine-grained few-shot class-incremental learning, using relation and difference distillation on composite images and length-calibrated prototypes.</p>
     </div>
     <img src="assets/img/paper-stand.webp" alt="" width="823" height="406" loading="lazy" decoding="async">
@@ -296,7 +296,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
   <li id="paper-humanskill-4d" data-t="hu fm"><div>
     <h4><a href="https://arxiv.org/abs/2610.24452" target="_blank" rel="noopener">HumanSkill-4D: Training-Free Language Querying of Animatable Gaussian Avatars in Space and Time</a></h4>
     <p class="au"><b>J. Kim</b>, N. Kim, D. Han, S. Baek</p>
-    <p class="ve"><span>ArXiv 2026</span><a href="https://jjunsss.github.io/HumanSkill-4D/" target="_blank" rel="noopener">Project</a><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
+    <p class="ve"><span>ArXiv 2026</span><span class="lk"><a href="https://jjunsss.github.io/HumanSkill-4D/" target="_blank" rel="noopener">Project</a><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></span></p>
     <p class="su" hidden>A training-free framework where an MLLM selects the body parts or garments a query names and the frames where its motion holds, giving one selection across space and time on Gaussian avatars.</p>
     </div>
     <img src="assets/img/paper-humanskill-4d.webp" alt="" width="800" height="400" loading="lazy" decoding="async">
@@ -305,7 +305,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
   <li data-t="de"><div>
     <h4><a href="https://arxiv.org/pdf/2608.08580" target="_blank" rel="noopener">Where Is the Bee? Detecting Tiny Pollinators with a Single Collaborative-Head Transformer</a></h4>
     <p class="au"><b>J. Kim</b>, S. Baek</p>
-    <p class="ve"><b>1st Place</b><span>ECCV 2026 Challenge · Technical Report</span><a href="https://github.com/jjunsss/BeeHunters" target="_blank" rel="noopener">Code</a><a href="https://www.ksilbo.co.kr/news/articleView.html?idxno=1069221" target="_blank" rel="noopener">Press</a><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
+    <p class="ve"><span>ECCV 2026 Challenge · Technical Report</span><span class="lk"><b>1st Place</b><a href="https://github.com/jjunsss/BeeHunters" target="_blank" rel="noopener">Code</a><a href="https://www.ksilbo.co.kr/news/articleView.html?idxno=1069221" target="_blank" rel="noopener">Press</a><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></span></p>
     <p class="su" hidden>A single-model, first-place BuzzSpot Challenge solution for tiny pollinator detection, combining Co-DINO with a Swin-L backbone, crop-mosaic training, and class-weighted ETF supervision.</p>
     </div>
     <img src="assets/img/paper-where-is-the-bee.webp" alt="" width="840" height="477" loading="lazy" decoding="async">
@@ -320,7 +320,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
   <li data-t="be hu"><div>
     <h4><a href="https://arxiv.org/abs/2501.16724" target="_blank" rel="noopener">B-RIGHT: Benchmark Re-evaluation for Integrity in Generalized Human-Object Interaction Testing</a></h4>
     <p class="au"><b>J. Kim*</b>, Y. Jang*, H. Kim, E. Lee, E. Kim, S. Baek, J. Yoo</p>
-    <p class="ve"><span>BMVC 2025</span><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
+    <p class="ve"><span>BMVC 2025</span><span class="lk"><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></span></p>
     <p class="su" hidden>A systematic re-evaluation of existing HOI benchmarks, revealing integrity issues and proposing new evaluation protocols for generalized human-object interaction testing.</p>
     </div>
     <img src="assets/img/paper-b-right.webp" alt="" width="849" height="639" loading="lazy" decoding="async">
@@ -329,7 +329,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
   <li data-t="cl"><div>
     <h4><a href="https://www.arxiv.org/pdf/2507.13739" target="_blank" rel="noopener">Can Synthetic Images Conquer Forgetting? Beyond Unexplored Doubts in Few-Shot Class-Incremental Learning</a></h4>
     <p class="au"><b>J. Kim</b>, Y. Ku, S. Baek</p>
-    <p class="ve"><span>ICCV-W 2025</span><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
+    <p class="ve"><span>ICCV-W 2025</span><span class="lk"><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></span></p>
     <p class="su" hidden>Investigates whether synthetic image generation can effectively address catastrophic forgetting in few-shot class-incremental learning, challenging common assumptions in the field.</p>
     </div>
     <img src="assets/img/paper-fscil-synthetic.webp" alt="" width="891" height="508" loading="lazy" decoding="async">
@@ -338,7 +338,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
   <li data-t="be hu fm"><div>
     <h4><a href="https://www.arxiv.org/pdf/2507.13314" target="_blank" rel="noopener">Revisiting Reliability in the Reasoning-based Pose Estimation Benchmark</a></h4>
     <p class="au"><b>J. Kim</b>, N. Kim, J. Lee, I. Park, D. Han, S. Baek</p>
-    <p class="ve"><span>ICCV-W 2025</span><a href="https://github.com/jjunsss/RPE-Refined" target="_blank" rel="noopener">Code &amp; Data</a><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
+    <p class="ve"><span>ICCV-W 2025</span><span class="lk"><a href="https://github.com/jjunsss/RPE-Refined" target="_blank" rel="noopener">Code &amp; Data</a><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></span></p>
     <p class="su" hidden>Audits the RPE benchmark, uncovers annotation and image-index mismatches that undermine reproducibility, and releases corrected ground-truth annotations with evaluation code.</p>
     </div>
     <img src="assets/img/paper-pose-benchmark.webp" alt="" width="832" height="467" loading="lazy" decoding="async">
@@ -347,7 +347,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
   <li id="paper-dfscil" data-t="cl fm"><div>
     <h4><a href="https://www.arxiv.org/abs/2503.23402" target="_blank" rel="noopener">Beyond Synthetic Replays: Turning Diffusion Features into Few-Shot Class-Incremental Learning Knowledge</a></h4>
     <p class="au"><b>J. Kim</b>, Y. Ku, D. Han, S. Baek</p>
-    <p class="ve"><span>ArXiv 2025</span><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
+    <p class="ve"><span>ArXiv 2025</span><span class="lk"><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></span></p>
     <p class="su" hidden>Bridges diffusion models with few-shot class incremental learning, leveraging generative priors to overcome data scarcity and catastrophic forgetting simultaneously.</p>
     </div>
     <img src="assets/img/paper-diffusion-fscil.webp" alt="" width="596" height="439" loading="lazy" decoding="async">
@@ -362,7 +362,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
   <li id="paper-sddgr" data-t="cl de fm"><div>
     <h4><a href="https://arxiv.org/abs/2402.17323" target="_blank" rel="noopener">SDDGR: Stable Diffusion-based Deep Generative Replay for Class Incremental Object Detection</a></h4>
     <p class="au"><b>J. Kim</b>, H. Cho, J. Kim, Y. Tiruneh, S. Baek</p>
-    <p class="ve"><b>Highlight · Top 2.8%</b><span>CVPR 2024</span><a href="https://news.unist.ac.kr/a-breakthrough-in-ai-technology-for-improved-object-detection-and-classification/" target="_blank" rel="noopener">Press</a><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
+    <p class="ve"><b>Highlight · Top 2.8%</b><span>CVPR 2024</span><span class="lk"><a href="https://news.unist.ac.kr/a-breakthrough-in-ai-technology-for-improved-object-detection-and-classification/" target="_blank" rel="noopener">Press</a><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></span></p>
     <p class="su" hidden>Proposes using Stable Diffusion as a generative replay mechanism for class incremental object detection, effectively mitigating catastrophic forgetting while maintaining high-quality synthetic data generation.</p>
     </div>
     <img src="assets/img/paper-sddgr.webp" alt="" width="883" height="598" loading="lazy" decoding="async">
@@ -371,7 +371,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
   <li data-t="cl de fm"><div>
     <h4><a href="https://arxiv.org/abs/2403.05346" target="_blank" rel="noopener">VLM-PL: Advanced Pseudo Labeling Approach for Class Incremental Object Detection with Vision-Language Model</a></h4>
     <p class="au"><b>J. Kim</b>, Y. Ku, J. Kim, J. Cha, S. Baek</p>
-    <p class="ve"><span>CVPR-W 2024</span><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
+    <p class="ve"><span>CVPR-W 2024</span><span class="lk"><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></span></p>
     <p class="su" hidden>Leverages vision-language models for advanced pseudo labeling in class incremental object detection, improving detection accuracy on novel classes without forgetting.</p>
     </div>
     <img src="assets/img/paper-vlm-pl.webp" alt="" width="886" height="539" loading="lazy" decoding="async">
@@ -380,7 +380,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
   <li data-t="cl de"><div>
     <h4><a href="https://arxiv.org/abs/2312.09139" target="_blank" rel="noopener">Class-Wise Buffer Management for Incremental Object Detection: An Effective Buffer Training Strategy</a></h4>
     <p class="au"><b>J. Kim</b>, S. Hong, C. Kim, J. Kim, Y. Tiruneh, J. On, J. Song, S. Choi, S. Baek</p>
-    <p class="ve"><span>ICASSP 2024</span><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></p>
+    <p class="ve"><span>ICASSP 2024</span><span class="lk"><button type="button" class="ph1 sm" aria-expanded="false">Summary</button></span></p>
     <p class="su" hidden>Introduces a class-wise buffer management strategy for incremental object detection that optimizes exemplar selection and training to balance old and new class performance.</p>
     </div>
     <img src="assets/img/paper-class-wise-buffer.webp" alt="" width="882" height="545" loading="lazy" decoding="async">
@@ -413,12 +413,12 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
   <li class="nt" data-t=""><div>
     <h4>Multi-Task Learning Approach to Autonomous Driving Techniques</h4>
     <p class="au">I. Lee, <b>J. Kim</b>, H. Lee, Y. Kim, D. Lee, H. Lee</p>
-    <p class="ve"><b>Best Paper Award</b><span>IEIE Fall 2021</span><a href="https://www.busan.com/view/busan/view.php?code=20220109000025" target="_blank" rel="noopener">Press</a></p>
+    <p class="ve"><b>Best Paper Award</b><span>IEIE Fall 2021</span><span class="lk"><a href="https://www.busan.com/view/busan/view.php?code=20220109000025" target="_blank" rel="noopener">Press</a></span></p>
   </div></li>
   <li class="nt" data-t=""><div>
     <h4>Deep Learning-Based Self-Driving Systems for Swarm Vehicles</h4>
     <p class="au">H. Kim, <b>J. Kim</b>, I. Lee, H. Lee</p>
-    <p class="ve"><b>Best Paper Award</b><span>KICS Summer 2021</span><a href="https://www.busan.com/view/busan/view.php?code=20220109000025" target="_blank" rel="noopener">Press</a></p>
+    <p class="ve"><b>Best Paper Award</b><span>KICS Summer 2021</span><span class="lk"><a href="https://www.busan.com/view/busan/view.php?code=20220109000025" target="_blank" rel="noopener">Press</a></span></p>
   </div></li>
   <li class="nt" data-t=""><div>
     <h4>AI Edge Server Design for Swarm Vehicular Networks</h4>
@@ -698,7 +698,7 @@ li img{grid-column:2;grid-row:2/span 2;align-self:start;margin-top:9px}
 // topics paint the matching papers
 const P=$('#publications');$('.pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.getAttribute('aria-pressed')==='true'?'':b.dataset.k;for(const x of $$('.pick button'))x.setAttribute('aria-pressed',x.dataset.k===k);k?P.dataset.f=k:delete P.dataset.f;for(const l of $$('li',P))l.classList.toggle('on',!!k&&l.dataset.t.split(' ').includes(k))};
 // short summaries unfold in place
-P.addEventListener('click',e=>{const b=e.target.closest('.sm');if(b){const s=b.parentElement.nextElementSibling;s.hidden=!s.hidden;b.setAttribute('aria-expanded',!s.hidden)}});
+P.addEventListener('click',e=>{const b=e.target.closest('.sm');if(b){const s=b.closest('.ve').nextElementSibling;s.hidden=!s.hidden;b.setAttribute('aria-expanded',!s.hidden)}});
 // photos open large
 const D=$('.lb'),G=$$('.ga [data-full]');let at=-1,sx=0,sy=0;const show=b=>{const i=$('img',D);at=G.indexOf(b);i.src=b.dataset.full;i.alt=$('p',D).textContent=b.dataset.cap},step=d=>{if(at>=0)show(G[(at+d+G.length)%G.length])};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-full]');if(b){show(b);D.showModal()}});D.addEventListener('click',e=>{if(e.target===D)D.close()});
